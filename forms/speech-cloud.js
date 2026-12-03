@@ -122,6 +122,8 @@
     async function createChild({ name, birth, gender }) { return (await childFor({ name, birth, gender })).child; }
     /** Which apps the child has: the apps on linked devices then offer the child in «أطفال من العيادة». */
     async function setApps(childId, apps) { const { store, db } = await load(); await store.setDoc(store.doc(db, 'children', childId), { apps: [...new Set(apps)], updated: new Date().toISOString() }, { merge: true }); }
+    /** Boy or girl ('male' | 'female'): the apps speak to the child with the right words. */
+    async function setGender(childId, gender) { const { store, db } = await load(); await store.setDoc(store.doc(db, 'children', childId), { gender, updated: new Date().toISOString() }, { merge: true }); }
     async function rename(childId, name) { const { store, db } = await load(); await store.setDoc(store.doc(db, 'children', childId), { name: String(name).trim(), updated: new Date().toISOString() }, { merge: true }); }
     /** Progress the apps sent: one entry per app and device, with the app's saved child record. */
     async function records(childId) {
@@ -173,5 +175,5 @@
         return until.toISOString();
     }
     root.SpeechCloud = { parentKey, ticket, setUntil, load, onUser, signIn, signOut, user, explain, children, assessments, saveAssessment, childFor, normalizeName, formatCode, validCode, checkDigit,
-        createChild, setApps, rename, records, removeAssessment, removeChild, makeJoinCode, devices, removeDevice };
+        createChild, setApps, setGender, rename, records, removeAssessment, removeChild, makeJoinCode, devices, removeDevice };
 })(globalThis);
