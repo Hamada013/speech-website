@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8fafc">
+<title>إدراك الكلام | Speech perception</title>
+<meta name="description" content="اختبار غير رسمي لإدراك الكلام بعد زراعة القوقعة أو السماعة، من عمر سنتين للكبار: أصوات لنج، الصور، التكرار والجمل. Informal speech perception check for children and adults.">
+<link rel="preload" as="image" href="assets/logo.webp">
+<link rel="icon" type="image/png" href="assets/logo-96.png">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/data.js" defer></script>
+<script src="../../speech-cloud.js" defer></script>
+<script src="assets/run.js" defer></script>
+<script src="assets/results.js" defer></script>
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<!-- Launch animation: the logo arrives, hearing icons float around it, then it fades into the home screen. -->
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-stage">
+    <span class="float f1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18c-2-1.5-3-3.5-3-6.5a7 7 0 0 1 14 0c0 3-2 4-3 5.5-.7 1-.7 2.7-2.4 3-1.3.3-2.3-.3-2.6-1.3"/><path d="M9.5 11.5a2.5 2.5 0 0 1 5 0c0 1.6-1.6 2-1.6 3.2"/></svg></span>
+    <span class="float f2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></span>
+    <span class="float f3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+    <span class="float f4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span>
+    <span class="float f5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-6 4 12 2-6h7"/></svg></span>
+    <span class="float f6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg></span>
+    <img class="splash-logo" src="assets/logo.webp" alt="">
+  </div>
+  <p class="splash-title" data-ar="إدراك الكلام" data-en="Speech perception">إدراك الكلام</p>
+</div>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="./">
+      <img src="assets/logo.webp" alt="">
+      <span><b data-ar="إدراك الكلام" data-en="Speech perception">إدراك الكلام</b><small data-ar="تقييم غير رسمي" data-en="Informal check">تقييم غير رسمي</small></span>
+    </a>
+    <button id="lang" class="lang" type="button">EN</button>
+    <button class="tool" type="button" id="open-dashboard" data-label-ar="لوحة النماذج" data-label-en="Forms dashboard" aria-label="لوحة النماذج" title="لوحة النماذج">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg>
+    </button>
+    <a class="tool" href="../index.html" data-label-ar="الرجوع إلى تقييمات السمع" data-label-en="Back to hearing forms" aria-label="الرجوع إلى تقييمات السمع" title="الرجوع إلى تقييمات السمع">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
+    </a>
+  </header>
+
+  <div class="view-home" data-view="home">
+  <main class="home">
+    <img class="logo" src="assets/logo.webp" alt="">
+    <h1 data-ar="إدراك الكلام" data-en="Speech perception">إدراك الكلام</h1>
+    <p data-ar="صورة سريعة عن سماع الكلام" data-en="A quick picture of how speech is heard">صورة سريعة عن سماع الكلام</p>
+    <nav class="actions" aria-label="Actions">
+      <button class="card main" type="button" data-go="new">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span><span data-ar="اختبار جديد" data-en="New test">اختبار جديد</span><small data-ar="اختر الحالة والجلسة" data-en="Choose the case and session">اختر الحالة والجلسة</small></span>
+      </button>
+      <button class="card" type="button" data-go="ling">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-6 4 12 2-6h7"/></svg>
+        <span data-ar="أصوات لنج" data-en="Ling sounds">أصوات لنج</span><small data-ar="فحص سريع" data-en="Quick check">فحص سريع</small>
+      </button>
+      <button class="card" type="button" data-go="questions">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3.5 19c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5M15 14c3 0 5.5 1.5 5.5 5"/></svg>
+        <span data-ar="الأسئلة" data-en="Questionnaires">الأسئلة</span><small data-ar="الأهل والكبار" data-en="Parents and adults">الأهل والكبار</small>
+      </button>
+      <button class="card" type="button" data-go="resume">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 11h6M9 15h4"/></svg>
+        <span data-ar="متابعة اختبار" data-en="Continue a test">متابعة اختبار</span><small id="resume-note" data-ar="جلسة لم تكتمل" data-en="Unfinished session">جلسة لم تكتمل</small>
+      </button>
+      <button class="card" type="button" data-go="guide">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+        <span data-ar="طريقة الاختبار" data-en="How to test">طريقة الاختبار</span><small data-ar="دليل قصير" data-en="Short guide">دليل قصير</small>
+      </button>
+    </nav>
+  </main>
+
+  <footer class="foot">
+    <section class="suite-card" dir="rtl" aria-label="المعالج">
+      <p class="suite-card-name" dir="ltr">SLP. AhmadGhanem<small>Speech-language therapist</small></p>
+      <a href="https://wa.me/963988451245" target="_blank" rel="noopener" aria-label="واتساب +963 988 451 245" title="واتساب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.2 9.3c.3 2 1.6 3.4 3.6 4.1l1.1-1.1 1.8.8-.4 1.6c-3.4.2-6.6-3-6.4-6.4l1.6-.4.8 1.8z"/></svg></a>
+      <a href="https://ahmadghanem-slp.pages.dev" target="_blank" rel="noopener" aria-label="الموقع ahmadghanem-slp.pages.dev" title="الموقع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17"/></svg></a>
+    </section>
+  </footer>
+  </div>
+
+  <!-- New test: case, session and tests. Two columns on a tablet; one scrolling column on a phone. -->
+  <main class="view setup" data-view="new" hidden>
+    <div class="bar">
+      <button class="tool back" type="button" data-go="home" data-label-ar="رجوع" data-label-en="Back" aria-label="رجوع" title="رجوع"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      <h1 data-ar="اختبار جديد" data-en="New test">اختبار جديد</h1>
+    </div>
+    <div class="setup-body">
+      <div class="panel case-panel">
+        <h2 data-ar="الحالة" data-en="Case">الحالة</h2>
+        <div id="case-chosen" class="case-chosen" hidden></div>
+        <div id="case-pick" class="case-pick">
+          <div id="cloud-note" class="note" hidden></div>
+          <input id="case-search" class="search" type="search" autocomplete="off" data-ph-ar="ابحث بالاسم أو الرقم" data-ph-en="Search by name or number" placeholder="ابحث بالاسم أو الرقم">
+          <div id="case-list" class="case-list" role="listbox" aria-label="الحالات"></div>
+        </div>
+      </div>
+      <div class="panel session-panel">
+        <div class="field"><h2 data-ar="الجلسة" data-en="Session">الجلسة</h2><div class="chips" id="f-session"></div></div>
+        <div class="field two">
+          <div><h2 data-ar="الأذن" data-en="Ear">الأذن</h2><div class="chips" id="f-ear"></div></div>
+          <div><h2 data-ar="الجهاز" data-en="Device">الجهاز</h2><div class="chips" id="f-device"></div></div>
+        </div>
+        <div class="field two">
+          <div><h2 data-ar="لغة الاختبار" data-en="Test language">لغة الاختبار</h2><div class="chips" id="f-lang"></div></div>
+          <div><h2 data-ar="العمر" data-en="Age">العمر</h2><div class="chips" id="f-group"></div></div>
+        </div>
+        <div class="field"><h2 data-ar="الاختبارات" data-en="Tests">الاختبارات</h2><div class="tests" id="f-tests"></div></div>
+        <div class="field"><h2 data-ar="أخطاء نطق معروفة (تُحسب صحيحة)" data-en="Known speech errors (counted correct)">أخطاء نطق معروفة (تُحسب صحيحة)</h2>
+          <div class="errors-row"><div class="chips" id="f-errors"></div>
+          <div class="add-error"><input id="err-from" maxlength="2" aria-label="الصوت الصحيح" placeholder="ش"><span aria-hidden="true">←</span><input id="err-to" maxlength="2" aria-label="ما يقوله الطفل" placeholder="س"><button type="button" id="err-add" class="chip" data-ar="+ إضافة" data-en="+ Add">+ إضافة</button></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="start-row">
+      <span id="total" class="muted"></span>
+      <button id="start" class="start" type="button" disabled data-ar="ابدأ" data-en="Start">ابدأ</button>
+    </div>
+  </main>
+
+  <main class="view guide" data-view="guide" hidden>
+    <div class="bar">
+      <button class="tool back" type="button" data-go="home" data-label-ar="رجوع" data-label-en="Back" aria-label="رجوع" title="رجوع"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      <h1 data-ar="طريقة الاختبار" data-en="How to test">طريقة الاختبار</h1>
+    </div>
+    <div class="guide-body">
+      <article class="g-card"><h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M18.4 5.6l-2.1 2.1M21 12h-3"/><circle cx="12" cy="14" r="5"/></svg><span data-ar="قبل البدء" data-en="Before you start">قبل البدء</span></h2><ul><li data-ar="تأكد أن الجهاز شغّال وبطاريته جيدة." data-en="Check the device is on and the battery is good.">تأكد أن الجهاز شغّال وبطاريته جيدة.</li><li data-ar="غرفة هادئة. اجلس بجانب الطفل على بعد متر تقريباً، من جهة الأذن المفحوصة." data-en="A quiet room. Sit beside the child about 1 m away, on the side of the ear being tested.">غرفة هادئة. اجلس بجانب الطفل على بعد متر تقريباً، من جهة الأذن المفحوصة.</li><li data-ar="صوت كلام عادي. غطِّ فمك أو اجلس بجانبه حتى لا يقرأ الشفاه." data-en="Normal speaking voice. Cover your mouth or sit beside them so they cannot lip-read.">صوت كلام عادي. غطِّ فمك أو اجلس بجانبه حتى لا يقرأ الشفاه.</li></ul></article>
+      <article class="g-card"><h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-6 4 12 2-6h7"/></svg><span data-ar="أصوات لنج" data-en="Ling sounds">أصوات لنج</span></h2><ul><li data-ar="قل كل صوت مرة واحدة بصوت عادي." data-en="Say each sound once in a normal voice.">قل كل صوت مرة واحدة بصوت عادي.</li><li data-ar="في محاولات «بدون صوت» لا تقل شيئاً: إذا لمس الطفل صورة فهو لم يسمع فعلاً." data-en="On «no sound» tries say nothing: a tap then means the child did not really hear.">في محاولات «بدون صوت» لا تقل شيئاً: إذا لمس الطفل صورة فهو لم يسمع فعلاً.</li></ul></article>
+      <article class="g-card"><h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg><span data-ar="اختبارات الصور" data-en="Picture tests">اختبارات الصور</span></h2><ul><li data-ar="ابدأ بتعريف الصور: سمِّ كل صورة عندما تقف اليد عليها." data-en="Start with the picture intro: name each picture when the hand stops on it.">ابدأ بتعريف الصور: سمِّ كل صورة عندما تقف اليد عليها.</li><li data-ar="قل الكلمة مرة واحدة (مرة ثانية فقط إذا لم ينتبه). لا تنظر إلى الصورة الصحيحة." data-en="Say the word once (again only if the child was not attending). Do not look at the right picture.">قل الكلمة مرة واحدة (مرة ثانية فقط إذا لم ينتبه). لا تنظر إلى الصورة الصحيحة.</li><li data-ar="إذا لم يُجب الطفل اضغط «لم يُجب» واختر السبب: لا تُحسب المحاولة." data-en="If the child does not answer, tap «No answer» and pick why: the try is not scored.">إذا لم يُجب الطفل اضغط «لم يُجب» واختر السبب: لا تُحسب المحاولة.</li></ul></article>
+      <article class="g-card"><h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg><span data-ar="التكرار والجمل" data-en="Repeating and sentences">التكرار والجمل</span></h2><ul><li data-ar="الطفل يكرر ما سمع، وأنت تسجّل." data-en="The child says it back and you score it.">الطفل يكرر ما سمع، وأنت تسجّل.</li><li data-ar="خطأ النطق المعروف عند الطفل يُحسب صحيحاً: نقيس السمع وليس النطق." data-en="The child's known speech errors count as right: we measure hearing, not speech.">خطأ النطق المعروف عند الطفل يُحسب صحيحاً: نقيس السمع وليس النطق.</li><li data-ar="في الجمل لا تُحسب إلا الكلمات المهمة (عند الكبار كل الكلمات)." data-en="In sentences only the key words are scored (every word for adults).">في الجمل لا تُحسب إلا الكلمات المهمة (عند الكبار كل الكلمات).</li></ul></article>
+      <article class="g-card"><h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span data-ar="الخطوة التالية" data-en="Next step">الخطوة التالية</span></h2><ul><li data-ar="25% أو أقل: جرّب اختباراً أسهل." data-en="25% or less: try an easier test.">25% أو أقل: جرّب اختباراً أسهل.</li><li data-ar="من 26 إلى 79%: أعد الاختبار نفسه في الزيارة القادمة." data-en="26–79%: repeat the same test next visit.">من 26 إلى 79%: أعد الاختبار نفسه في الزيارة القادمة.</li><li data-ar="80% أو أكثر في زيارتين: انتقل لاختبار أصعب." data-en="80% or more on two visits: move to a harder test.">80% أو أكثر في زيارتين: انتقل لاختبار أصعب.</li></ul></article>
+      <article class="g-card"><h2><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg><span data-ar="تذكير" data-en="Remember">تذكير</span></h2><ul><li data-ar="تقييم غير رسمي يعطي صورة عن سماع الكلام، ولا يحل محل تخطيط السمع." data-en="An informal check that gives a picture of how speech is heard; it does not replace audiometry.">تقييم غير رسمي يعطي صورة عن سماع الكلام، ولا يحل محل تخطيط السمع.</li><li data-ar="الصوت المباشر يرفع النتائج قليلاً: قارن بنفس الفاحص والغرفة." data-en="Live voice raises scores a little: compare with the same examiner and room.">الصوت المباشر يرفع النتائج قليلاً: قارن بنفس الفاحص والغرفة.</li></ul></article>
+    </div>
+  </main>
+</div>
+<!-- The test: full screen for the child; the thin top strip is for the therapist. -->
+<main class="run" data-view="run" hidden aria-live="polite"></main>
+<!-- Filled just before printing (PDF). -->
+<div id="print-area" aria-hidden="true"></div>
+</body>
+</html>

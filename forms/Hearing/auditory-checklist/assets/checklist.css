@@ -1,0 +1,58 @@
+/* Auditory skills checklist: extra styles on top of the speech-perception stylesheet (../speech-perception/assets/app.css). */
+.check .bar h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.check .bar .count { font-variant-numeric: tabular-nums; }
+.check-body { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+
+/* Level tabs: number + % in the level's colour. */
+.levels { flex: none; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; padding: 0 12px 10px; }
+.lv { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); --band: #9fb3c2; }
+.lv b { font-size: 16px; }
+.lv small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lv.band-high { --band: #3e8174; } .lv.band-mid { --band: #c98a1b; } .lv.band-low { --band: #c2553f; }
+.lv:not(.band-none) { border-bottom: 4px solid var(--band); }
+.lv.on { border-color: var(--hear); background: var(--hear-soft); box-shadow: 0 0 0 2px var(--hear) inset; }
+.lv.on small { color: var(--ink); }
+
+.lv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.lv-head h2 { margin: 0; font-size: 19px; }
+.lv-pct { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.lv-pct.band-high { color: #2b6a5e; } .lv-pct.band-mid { color: #8a5a0c; } .lv-pct.band-low { color: #a2412d; }
+
+/* Items: the text, then four big answers. */
+.item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 20px; }
+.item.rated { background: #fbfdfc; }
+.item-text { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: flex-start; }
+.item-text p { margin: 0; font-size: 16px; font-weight: 600; }
+.item-text small { display: block; color: var(--muted); font-size: 13.5px; }
+.num { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--hear-soft); color: var(--hear); font-weight: 800; font-size: 13px; }
+.was { display: inline-block; margin-top: 4px; font-style: normal; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: #eef3f7; color: var(--muted); }
+.was.r2 { background: var(--accent-soft); color: var(--accent-ink); } .was.r1 { background: #fbf2e1; color: #7a4f0a; }
+.rate { flex: none; display: grid; grid-template-columns: repeat(4, auto); gap: 6px; }
+.rate button { min-height: 48px; min-width: 72px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.rate .skip { min-width: 64px; font-size: 12.5px; font-weight: 600; color: var(--muted); border-style: dashed; }
+.rate .r2.on { background: #3e8174; border-color: #3e8174; color: #fff; }
+.rate .r1.on { background: #9a6410; border-color: #9a6410; color: #fff; }
+.rate .r0.on { background: #a2412d; border-color: #a2412d; color: #fff; }
+.rate .skip.on { background: #eef3f7; border-style: solid; color: var(--ink); }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.start-row .nav { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; }
+.start-row .nav:disabled { opacity: .4; }
+html[dir="ltr"] .start-row .nav svg { transform: scaleX(-1); }
+
+/* Results */
+.results .res .detail b.up { color: #2b6a5e; } .results .res .detail b.down { color: #a2412d; }
+.goals { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: 14px 16px; }
+.goals h2 { margin: 0 0 6px; font-size: 17px; color: #2f6a96; }
+.goals ol { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 4px; }
+.goals small { color: var(--muted); }
+.goals p { margin: 8px 0 0; }
+[data-view=results] .bar h1 { flex: 1; }
+.en-list { direction: ltr; text-align: left; }
+
+@media (max-width: 760px) {
+    .levels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .item { flex-direction: column; align-items: stretch; }
+    .rate { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+    .rate button { min-width: 0; }
+}
+@media print { .rp ol { margin: 4px 0; padding-inline-start: 22px; } }

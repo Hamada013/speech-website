@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- Case history (تاريخ الحالة): one form, three versions (child 0–12, teen 13–17, adult 18+), short essential questions.
+     Same look as إدراك الكلام (its stylesheet is shared); saves under the case in the clinic cloud (forms dashboard).
+     Replaces forms/child-case-history and forms/adult-case-history (2026-12-10). -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8fafc">
+<title>تاريخ الحالة | Case history</title>
+<meta name="description" content="تاريخ حالة قصير لأطفال ويافعين وبالغين في النطق واللغة، يُحفظ في ملف الحالة. Short speech and language case history for children, teens and adults.">
+<link rel="icon" type="image/png" href="../Hearing/speech-perception/assets/logo-96.png">
+<link rel="stylesheet" href="../Hearing/speech-perception/assets/app.css">
+<link rel="stylesheet" href="assets/case-history.css">
+<script src="assets/questions.js" defer></script>
+<script src="../speech-cloud.js" defer></script>
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="./">
+      <img src="../Hearing/speech-perception/assets/logo.webp" alt="">
+      <span><b data-ar="تاريخ الحالة" data-en="Case history">تاريخ الحالة</b><small data-ar="مقابلة أولى" data-en="First interview">مقابلة أولى</small></span>
+    </a>
+    <button id="lang" class="lang" type="button">EN</button>
+    <button class="tool" type="button" id="open-dashboard" data-label-ar="لوحة النماذج" data-label-en="Forms dashboard" aria-label="لوحة النماذج" title="لوحة النماذج">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg>
+    </button>
+    <a class="tool" href="../../forms.html" data-label-ar="الرجوع إلى النماذج" data-label-en="Back to forms" aria-label="الرجوع إلى النماذج" title="الرجوع إلى النماذج">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
+    </a>
+  </header>
+
+  <div class="view-home" data-view="home">
+  <main class="home">
+    <img class="logo" src="../Hearing/speech-perception/assets/logo.webp" alt="">
+    <h1 data-ar="تاريخ الحالة" data-en="Case history">تاريخ الحالة</h1>
+    <p data-ar="طفل · يافع · بالغ" data-en="Child · Teen · Adult">طفل · يافع · بالغ</p>
+    <nav class="actions" aria-label="Actions">
+      <button class="card main" type="button" data-go="new">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span><span data-ar="مقابلة جديدة" data-en="New interview">مقابلة جديدة</span><small data-ar="اختر الحالة" data-en="Choose the case">اختر الحالة</small></span>
+      </button>
+      <button class="card" type="button" data-go="resume">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 11h6M9 15h4"/></svg>
+        <span data-ar="متابعة مقابلة" data-en="Continue">متابعة مقابلة</span><small id="resume-note"></small>
+      </button>
+    </nav>
+  </main>
+  <footer class="foot">
+    <section class="suite-card" dir="rtl" aria-label="المعالج">
+      <p class="suite-card-name" dir="ltr">SLP. AhmadGhanem<small>Speech-language therapist</small></p>
+      <a href="https://wa.me/963988451245" target="_blank" rel="noopener" aria-label="واتساب +963 988 451 245" title="واتساب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.2 9.3c.3 2 1.6 3.4 3.6 4.1l1.1-1.1 1.8.8-.4 1.6c-3.4.2-6.6-3-6.4-6.4l1.6-.4.8 1.8z"/></svg></a>
+      <a href="https://ahmadghanem-slp.pages.dev" target="_blank" rel="noopener" aria-label="الموقع ahmadghanem-slp.pages.dev" title="الموقع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17"/></svg></a>
+    </section>
+  </footer>
+  </div>
+
+  <!-- New interview: the case, the version (by age), who answers. -->
+  <main class="view setup" data-view="new" hidden>
+    <div class="bar">
+      <button class="tool back" type="button" data-go="home" data-label-ar="رجوع" data-label-en="Back" aria-label="رجوع" title="رجوع"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      <h1 data-ar="مقابلة جديدة" data-en="New interview">مقابلة جديدة</h1>
+    </div>
+    <div class="setup-body">
+      <div class="panel case-panel">
+        <h2 data-ar="الحالة" data-en="Case">الحالة</h2>
+        <div id="case-chosen" class="case-chosen" hidden></div>
+        <div id="case-pick" class="case-pick">
+          <div id="cloud-note" class="note" hidden></div>
+          <input id="case-search" class="search" type="search" autocomplete="off" data-ph-ar="ابحث بالاسم أو الرقم" data-ph-en="Search by name or number" placeholder="ابحث بالاسم أو الرقم" aria-label="ابحث بالاسم أو الرقم">
+          <div id="case-list" class="case-list" role="listbox" aria-label="الحالات"></div>
+        </div>
+      </div>
+      <div class="panel session-panel">
+        <div class="field"><h2 data-ar="النسخة" data-en="Version">النسخة</h2><div class="chips" id="f-version"></div><p class="muted" id="f-version-note"></p></div>
+        <div class="field"><h2 data-ar="من يجيب" data-en="Who answers">من يجيب</h2><div class="chips" id="f-informant"></div></div>
+      </div>
+    </div>
+    <div class="start-row">
+      <span class="muted" data-ar="كل سؤال اختياري" data-en="Every question is optional">كل سؤال اختياري</span>
+      <button id="start" class="start" type="button" disabled data-ar="ابدأ" data-en="Start">ابدأ</button>
+    </div>
+  </main>
+
+  <!-- The interview: one part at a time. -->
+  <main class="view check" data-view="form" hidden></main>
+
+  <!-- Review: the answers in short, PDF and cloud save. -->
+  <main class="view check" data-view="review" hidden></main>
+</div>
+<div id="print-area" aria-hidden="true"></div>
+</body>
+</html>

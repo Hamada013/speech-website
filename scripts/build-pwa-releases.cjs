@@ -17,11 +17,6 @@ function aphasiaInventory(root=ROOT){
  return [...context.self.APHASIA_RELEASE.files.map(file=>file.url),'release.js'].map(file=>prefix+file);
 }
 
-function lingInventory(root=ROOT){
- const prefix='forms/Hearing/ling_test/',base=path.join(root,prefix),release=JSON.parse(fs.readFileSync(path.join(base,'release.json'),'utf8'));
- for(const file of release.files)if(sha(fs.readFileSync(path.join(base,file)))!==release.integrity[file])throw Error('Stale Ling shell: '+file);
- return [...release.files,'sw.js','release.js','release.json'].map(file=>prefix+file);
-}
 function asdAssessmentInventory(root=ROOT){
  const files=[];
  for(const app of ['BALF','M-CHAT']){
@@ -42,10 +37,8 @@ function build(){
  cp.execFileSync(process.execPath,[path.join(__dirname,'sync-shared.cjs')],{stdio:'inherit'});
  cp.execFileSync(process.execPath,[path.join(ROOT,'forms/speech/articulation/scripts/build-pwa.cjs')],{stdio:'inherit'});
  cp.execFileSync(process.execPath,[path.join(ROOT,'forms/aphasia/langiuage-cognitive/scripts/build-release.cjs')],{stdio:'inherit'});
- cp.execFileSync(process.execPath,[path.join(ROOT,'forms/Hearing/ling_test/scripts/build-pwa.cjs')],{stdio:'inherit'});
  cp.execFileSync(process.execPath,[path.join(ROOT,'forms/ASD/assessment-shared/build-pwa.cjs')],{stdio:'inherit'});
  asdAssessmentInventory();
- lingInventory();
  articulationInventory();
  return [];
 }
@@ -63,6 +56,13 @@ const MOVED=[['tools/follow-direction/','/follow-direction/'],['tools/Fluency Fl
  ['tools/ihki-hilou/','/tools/ihki-hilou/'],['tools/seq/','/tools/seq/'],['tools/verb/','/tools/verb/'],['tools/aswati/','/tools/aswati/'],
  ['tools/articulation/','/tools/articulation/',['syllable/matching.html','syllable/syllable.html']],
  ['forms/ASD/VB-MAPP/','/vb-mapp/'],
+ // The Ling six-sound test was retired on 2026-12-10: إدراك الكلام has the Ling sounds.
+ ['forms/Hearing/ling_test/','/speech-website/forms/Hearing/speech-perception/'],
+ // The old exported checklist (2026-12-10) became our own auditory skills checklist.
+ ['forms/Hearing/Auditory Skills Checklist/','/speech-website/forms/Hearing/auditory-checklist/'],
+ // The child and adult case histories (2026-12-10) became one short form with child, teen and adult versions.
+ ['forms/child-case-history/','/speech-website/forms/case-history/'],
+ ['forms/adult-case-history/','/speech-website/forms/case-history/'],
 ];
 const forwardPage=(target,keepPath)=>`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${target}"><link rel="canonical" href="${target}"><title>انتقل التطبيق · App moved</title><script>location.replace(${JSON.stringify(target)}${keepPath?'+location.search+location.hash':''})</script></head><body><p><a href="${target}">${target}</a></p></body></html>\n`;
 // The old VSS suite: its home goes to the tools page, each activity to its own app. The old
@@ -108,13 +108,12 @@ function stageSite(){
  // Tracked site files preserve all existing pages. Runtime inventories also
  // include new local app assets when checking a release before its first commit.
  const tracked=cp.execFileSync('git',['ls-files','-z'],{cwd:ROOT}).toString().split('\0').filter(Boolean);
- const files=new Set([...tracked,...articulationInventory(),...aphasiaInventory(),...lingInventory(),...asdAssessmentInventory()]);
+ const files=new Set([...tracked,...articulationInventory(),...aphasiaInventory(),...asdAssessmentInventory()]);
  const omitted=new Set(['node_modules','.git','.github','.aws','.agents','.codex','.vscode','output','tmp','tests','scripts','__pycache__']);
  let total=0;
  for(const file of [...files].sort()){
   const parts=file.split('/'),name=parts.at(-1);
   if(parts.some(part=>omitted.has(part))||name==='.DS_Store'||name==='AGENTS.md'||name.startsWith('.env')||name==='package-lock.json'||name==='package.json')continue;
-  if(file.startsWith('forms/Hearing/ling_test/research/'))continue;
   if(file.startsWith('forms/speech/articulation/research/'))continue;
   if(file.startsWith('forms/aphasia/langiuage-cognitive/research/')&&file!=='forms/aphasia/langiuage-cognitive/research/SETUP.md')continue;
   const source=path.join(ROOT,file);if(!fs.existsSync(source))continue;
@@ -126,14 +125,13 @@ function stageSite(){
  articulationInventory(destination);
  aphasiaInventory(destination);
  writeMovedApps(destination);
- lingInventory(destination);
  asdAssessmentInventory(destination);
  console.log(`Pages artifact: ${total} files in output/pages; every app shell and media revision verified.`);
  return destination;
 }
 if(require.main===module){
  const releases=process.argv.includes('--check')?[]:build();
- if(process.argv.includes('--check')){articulationInventory();aphasiaInventory();lingInventory();asdAssessmentInventory();}
+ if(process.argv.includes('--check')){articulationInventory();aphasiaInventory();asdAssessmentInventory();}
  if(process.argv.includes('--site'))stageSite();
 }
 module.exports={build,stageSite,asdAssessmentInventory};

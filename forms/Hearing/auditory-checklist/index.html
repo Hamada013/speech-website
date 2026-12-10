@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- Auditory skills checklist (قائمة المهارات السمعية): our own 40 items in 8 levels, rated 0 / 1 / 2 each visit.
+     Same look as إدراك الكلام (its stylesheet is shared); saves under the case in the clinic cloud (forms dashboard). -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8fafc">
+<title>المهارات السمعية | Auditory skills</title>
+<meta name="description" content="قائمة ملاحظة المهارات السمعية للأطفال ضعاف السمع: من الانتباه للصوت إلى المحادثة، مع المقارنة بين الزيارات. Auditory skills checklist for children with hearing loss.">
+<link rel="icon" type="image/png" href="../speech-perception/assets/logo-96.png">
+<link rel="stylesheet" href="../speech-perception/assets/app.css">
+<link rel="stylesheet" href="assets/checklist.css">
+<script src="assets/items.js" defer></script>
+<script src="../../speech-cloud.js" defer></script>
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="./">
+      <img src="../speech-perception/assets/logo.webp" alt="">
+      <span><b data-ar="المهارات السمعية" data-en="Auditory skills">المهارات السمعية</b><small data-ar="قائمة ملاحظة" data-en="Observation checklist">قائمة ملاحظة</small></span>
+    </a>
+    <button id="lang" class="lang" type="button">EN</button>
+    <button class="tool" type="button" id="open-dashboard" data-label-ar="لوحة النماذج" data-label-en="Forms dashboard" aria-label="لوحة النماذج" title="لوحة النماذج">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg>
+    </button>
+    <a class="tool" href="../index.html" data-label-ar="الرجوع إلى تقييمات السمع" data-label-en="Back to hearing forms" aria-label="الرجوع إلى تقييمات السمع" title="الرجوع إلى تقييمات السمع">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
+    </a>
+  </header>
+
+  <div class="view-home" data-view="home">
+  <main class="home">
+    <img class="logo" src="../speech-perception/assets/logo.webp" alt="">
+    <h1 data-ar="المهارات السمعية" data-en="Auditory skills">المهارات السمعية</h1>
+    <p data-ar="من الانتباه للصوت إلى المحادثة" data-en="From noticing sound to conversation">من الانتباه للصوت إلى المحادثة</p>
+    <nav class="actions" aria-label="Actions">
+      <button class="card main" type="button" data-go="new">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span><span data-ar="تقييم جديد" data-en="New check">تقييم جديد</span><small data-ar="اختر الحالة" data-en="Choose the case">اختر الحالة</small></span>
+      </button>
+      <button class="card" type="button" data-go="resume">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 11h6M9 15h4"/></svg>
+        <span data-ar="متابعة تقييم" data-en="Continue a check">متابعة تقييم</span><small id="resume-note"></small>
+      </button>
+      <button class="card" type="button" data-go="guide">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+        <span data-ar="طريقة التقييم" data-en="How to rate">طريقة التقييم</span><small data-ar="دليل قصير" data-en="Short guide">دليل قصير</small>
+      </button>
+    </nav>
+  </main>
+  <footer class="foot">
+    <section class="suite-card" dir="rtl" aria-label="المعالج">
+      <p class="suite-card-name" dir="ltr">SLP. AhmadGhanem<small>Speech-language therapist</small></p>
+      <a href="https://wa.me/963988451245" target="_blank" rel="noopener" aria-label="واتساب +963 988 451 245" title="واتساب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.2 9.3c.3 2 1.6 3.4 3.6 4.1l1.1-1.1 1.8.8-.4 1.6c-3.4.2-6.6-3-6.4-6.4l1.6-.4.8 1.8z"/></svg></a>
+      <a href="https://ahmadghanem-slp.pages.dev" target="_blank" rel="noopener" aria-label="الموقع ahmadghanem-slp.pages.dev" title="الموقع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17"/></svg></a>
+    </section>
+  </footer>
+  </div>
+
+  <!-- New check: the case, then the visit details. -->
+  <main class="view setup" data-view="new" hidden>
+    <div class="bar">
+      <button class="tool back" type="button" data-go="home" data-label-ar="رجوع" data-label-en="Back" aria-label="رجوع" title="رجوع"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      <h1 data-ar="تقييم جديد" data-en="New check">تقييم جديد</h1>
+    </div>
+    <div class="setup-body">
+      <div class="panel case-panel">
+        <h2 data-ar="الحالة" data-en="Case">الحالة</h2>
+        <div id="case-chosen" class="case-chosen" hidden></div>
+        <div id="case-pick" class="case-pick">
+          <div id="cloud-note" class="note" hidden></div>
+          <input id="case-search" class="search" type="search" autocomplete="off" data-ph-ar="ابحث بالاسم أو الرقم" data-ph-en="Search by name or number" placeholder="ابحث بالاسم أو الرقم" aria-label="ابحث بالاسم أو الرقم">
+          <div id="case-list" class="case-list" role="listbox" aria-label="الحالات"></div>
+        </div>
+      </div>
+      <div class="panel session-panel">
+        <div class="field"><h2 data-ar="مصدر المعلومات" data-en="Source">مصدر المعلومات</h2><div class="chips" id="f-informant"></div></div>
+        <div class="field"><h2 data-ar="الجهاز" data-en="Device">الجهاز</h2><div class="chips" id="f-device"></div></div>
+        <div class="field" id="f-last-box" hidden><h2 data-ar="التقييم السابق" data-en="Last check">التقييم السابق</h2><p class="muted" id="f-last"></p>
+          <div class="chips" id="f-start"></div></div>
+        <p class="muted" data-ar="قيّم بالسمع فقط، دون قراءة الشفاه أو الإشارة. البند غير المجرّب يبقى «لم يُقيَّم»." data-en="Rate by hearing alone, without lip-reading or signs. An item not tried stays «not rated».">قيّم بالسمع فقط، دون قراءة الشفاه أو الإشارة. البند غير المجرّب يبقى «لم يُقيَّم».</p>
+      </div>
+    </div>
+    <div class="start-row">
+      <span class="muted" data-ar="40 بنداً في 8 مستويات" data-en="40 items in 8 levels">40 بنداً في 8 مستويات</span>
+      <button id="start" class="start" type="button" disabled data-ar="ابدأ" data-en="Start">ابدأ</button>
+    </div>
+  </main>
+
+  <!-- The checklist: one level at a time. -->
+  <main class="view check" data-view="check" hidden></main>
+
+  <!-- Results: % per level, change since the last check, suggested goals, PDF and cloud save. -->
+  <main class="view check" data-view="results" hidden></main>
+
+  <main class="view guide" data-view="guide" hidden>
+    <div class="bar">
+      <button class="tool back" type="button" data-go="home" data-label-ar="رجوع" data-label-en="Back" aria-label="رجوع" title="رجوع"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      <h1 data-ar="طريقة التقييم" data-en="How to rate">طريقة التقييم</h1>
+    </div>
+    <div class="guide-body">
+      <article class="g-card"><h2 data-ar="التقييم" data-en="Rating">التقييم</h2><ul>
+        <li data-ar="متقن: يظهر دائماً تقريباً، في 3 مواقف مختلفة أو أكثر." data-en="Mastered: almost always, in 3 or more different situations.">متقن: يظهر دائماً تقريباً، في 3 مواقف مختلفة أو أكثر.</li>
+        <li data-ar="ناشئ: أحياناً، أو بمساعدة، أو في موقف واحد فقط." data-en="Emerging: sometimes, with help, or in one situation only.">ناشئ: أحياناً، أو بمساعدة، أو في موقف واحد فقط.</li>
+        <li data-ar="لا يظهر: لم نره بعد." data-en="Not yet: not seen yet.">لا يظهر: لم نره بعد.</li>
+        <li data-ar="لم يُقيَّم: لم نجرّبه في هذه الزيارة، ولا يُحسب." data-en="Not rated: not tried this visit; not counted.">لم يُقيَّم: لم نجرّبه في هذه الزيارة، ولا يُحسب.</li></ul></article>
+      <article class="g-card"><h2 data-ar="بالسمع فقط" data-en="Hearing alone">بالسمع فقط</h2><ul>
+        <li data-ar="غطِّ فمك أو اجلس بجانب الطفل حتى لا يقرأ الشفاه." data-en="Cover your mouth or sit beside the child so he cannot lip-read.">غطِّ فمك أو اجلس بجانب الطفل حتى لا يقرأ الشفاه.</li>
+        <li data-ar="اسأل الأهل عن البيت: «هل يفعلها دائماً أم أحياناً؟»." data-en="Ask the parents about home: «Always, or sometimes?».">اسأل الأهل عن البيت: «هل يفعلها دائماً أم أحياناً؟».</li></ul></article>
+      <article class="g-card"><h2 data-ar="النتيجة" data-en="Result">النتيجة</h2><ul>
+        <li data-ar="نسبة كل مستوى = النقاط ÷ (2 × البنود المقيَّمة)." data-en="Each level's % = points ÷ (2 × rated items).">نسبة كل مستوى = النقاط ÷ (2 × البنود المقيَّمة).</li>
+        <li data-ar="80% أو أكثر: المستوى متقن." data-en="80% or more: the level is mastered.">80% أو أكثر: المستوى متقن.</li>
+        <li data-ar="البنود غير المتقنة من أول مستوى غير متقن تُقترح أهدافاً للتأهيل." data-en="Items not mastered in the first unmastered level are suggested as goals.">البنود غير المتقنة من أول مستوى غير متقن تُقترح أهدافاً للتأهيل.</li></ul></article>
+      <article class="g-card"><h2 data-ar="المراجع" data-en="Sources">المراجع</h2><ul class="en-list">
+        <li>Erber, N. P. (1982). Auditory Training. AG Bell.</li>
+        <li>Estabrooks, W., MacIver-Lux, K., &amp; Rhoades, E. A. (2016). Auditory-Verbal Therapy. Plural.</li>
+        <li>Ling, D. (2002). Speech and the Hearing-Impaired Child (2nd ed.). AG Bell.</li>
+        <li>ASHA Practice Portal: Permanent Childhood Hearing Loss.</li></ul></article>
+    </div>
+  </main>
+</div>
+<div id="print-area" aria-hidden="true"></div>
+</body>
+</html>

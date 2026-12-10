@@ -4,9 +4,7 @@ const ROOT=path.resolve(__dirname,'..'),SHARED=path.join(__dirname,'shared'),che
 const copies=[
  // Research collectors share one reset confirmation.
  ['workbook-reset.js','forms/speech/articulation/assets/workbook-reset.js'],
- ['workbook-reset.js','forms/aphasia/langiuage-cognitive/assets/workbook-reset.js'],
- ['styled-dropdowns.js','forms/Hearing/ling_test/assets/styled-dropdowns.js'],
- ['styled-dropdowns.css','forms/Hearing/ling_test/assets/styled-dropdowns.css']
+ ['workbook-reset.js','forms/aphasia/langiuage-cognitive/assets/workbook-reset.js']
 ];
 for(const [file,to] of copies){
  const source=fs.readFileSync(path.join(SHARED,file)),target=path.join(ROOT,to);

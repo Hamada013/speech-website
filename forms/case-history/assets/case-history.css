@@ -1,0 +1,62 @@
+/* Case history: extra styles on top of the speech-perception stylesheet (../Hearing/speech-perception/assets/app.css). */
+.check .bar h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.check-body { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.chip .ages { font-size: 13px; font-weight: 500; opacity: .85; }
+
+/* Part tabs: number and name; a dot of colour once a part has answers. */
+.parts-nav { flex: none; display: flex; gap: 6px; padding: 0 12px 10px; overflow-x: auto; scrollbar-width: none; }
+.pt { flex: none; min-height: 48px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); font-size: 14.5px; font-weight: 600; }
+.pt b { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #eef3f7; font-size: 12.5px; }
+.pt.some b { background: var(--accent-soft); color: var(--accent-ink); }
+.pt.on { border-color: var(--hear); background: var(--hear-soft); box-shadow: 0 0 0 2px var(--hear) inset; }
+
+/* One part: its questions as white rows. */
+.part-box { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: 14px 16px; }
+.part-box h2 { margin: 0 0 8px; font-size: 19px; }
+.part-box h2 small { font-size: 14px; font-weight: 500; color: var(--muted); }
+.qs { display: flex; flex-direction: column; }
+.qs.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+.qs.grid .q-yn { grid-column: 1 / -1; }
+.q { padding: 12px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.qs > .q:first-child, .qs.grid > .q:nth-child(2) { border-top: 0; }
+.q label, .q .q-label { font-size: 16px; font-weight: 700; color: var(--ink); }
+.q input, .q textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font: inherit; font-size: 16px; color: var(--ink); }
+.q textarea { min-height: 72px; resize: vertical; line-height: 1.6; }
+.q input:focus, .q textarea:focus { border-color: var(--hear); outline: 2px solid var(--hear); outline-offset: 0; }
+.q-in { display: flex; align-items: center; gap: 10px; }
+.q .num-in { max-width: 120px; text-align: center; font-variant-numeric: tabular-nums; }
+.unit { color: var(--muted); font-size: 15px; }
+.q .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.q .chip { min-height: 48px; padding: 0 16px; font-size: 15px; }
+.q .detail { margin-top: 2px; }
+.q input[type="date"] { max-width: 220px; }
+
+/* Review */
+.review .rv { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: 12px 16px; }
+.rv header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rv h2 { margin: 0; font-size: 17px; color: #2f6a96; }
+.rv dl { margin: 8px 0 0; display: grid; gap: 6px; }
+.rv dl div { display: grid; grid-template-columns: minmax(140px, 34%) 1fr; gap: 12px; padding-top: 6px; border-top: 1px solid var(--line); }
+.rv dt { color: var(--muted); font-size: 14.5px; }
+.rv dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.rv .muted { margin: 6px 0 0; }
+[data-view=review] .bar h1 { flex: 1; }
+.start-row .nav { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; }
+.start-row .nav:disabled { opacity: .4; }
+html[dir="ltr"] .start-row .nav svg { transform: scaleX(-1); }
+
+@media (max-width: 760px) {
+    .qs.grid { grid-template-columns: 1fr; }
+    .qs.grid > .q:nth-child(2) { border-top: 1px solid var(--line); }
+    .rv dl div { grid-template-columns: 1fr; gap: 2px; }
+}
+@media print {
+    .rp section { break-inside: avoid; }
+    .rp section h2 { margin: 14px 0 4px; }
+    .rp section table th { width: 38%; }
+}
+
+/* Home: the two buttons side by side, the same size. */
+.home .actions .card.main { grid-column: auto; flex-direction: column; gap: 6px; }
+.home .actions .card { min-height: clamp(130px, 20vh, 170px); font-size: 17px; }
+.home .actions .card.main span { text-align: center; }
