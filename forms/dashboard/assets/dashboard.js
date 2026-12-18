@@ -31,14 +31,14 @@
     };
     // Forms that save here. Every other form: remind the user to choose whether it should sync before adding it.
     const FORMS = {
-        'speech-perception': { cat: 'hearing', name: 'إدراك الكلام', url: '../Hearing/speech-perception/index.html', withCase: true },
-        'auditory-checklist': { cat: 'hearing', name: 'المهارات السمعية', url: '../Hearing/auditory-checklist/index.html', withCase: true },
-        'case-history': { cat: 'history', name: 'تاريخ الحالة', url: '../case-history/index.html', withCase: true },
-        'ssi-4': { cat: 'fluency', name: 'شدة التأتأة SSI-4', url: '../stuttering/ssi-4/index.html', withCase: true },
-        'oases': { cat: 'fluency', name: 'تأثير التأتأة OASES', url: '../stuttering/oases/index.html', withCase: true },
-        'my-speech': { cat: 'fluency', name: 'أنا وكلامي', url: '../stuttering/my-speech/index.html', withCase: true },
+        'speech-perception': { cat: 'hearing', name: 'إدراك الكلام', about: 'تمييز الكلام وفهمه بالسمع', url: '../Hearing/speech-perception/index.html', withCase: true },
+        'auditory-checklist': { cat: 'hearing', name: 'المهارات السمعية', about: 'قائمة المهارات السمعية حسب المستوى', url: '../Hearing/auditory-checklist/index.html', withCase: true },
+        'case-history': { cat: 'history', name: 'تاريخ الحالة', about: 'معلومات الحالة قبل أي تقييم', url: '../case-history/index.html', withCase: true },
+        'ssi-4': { cat: 'fluency', name: 'شدة التأتأة SSI-4', about: 'الشدة من عينة كلام مسجلة', url: '../stuttering/ssi-4/index.html', withCase: true },
+        'oases': { cat: 'fluency', name: 'تأثير التأتأة OASES', about: 'أثر التأتأة من النموذج الورقي · من 7 سنوات', url: '../stuttering/oases/index.html', withCase: true },
+        'my-speech': { cat: 'fluency', name: 'أنا وكلامي', about: 'استبيان على الشاشة عن أثر التأتأة · من 7 سنوات', url: '../stuttering/my-speech/index.html', withCase: true },
         // VB-MAPP is its own app (repo vb-mapp, same site); it sends every finished assessment here (2026-12-10).
-        'vb-mapp': { cat: 'asd', name: 'VB-MAPP', url: 'https://hamada013.github.io/vb-mapp/', withCase: true }
+        'vb-mapp': { cat: 'asd', name: 'VB-MAPP', about: 'معالم السلوك اللفظي والعوائق', url: 'https://hamada013.github.io/vb-mapp/', withCase: true }
     };
     function catOf(form) {
         if (FORMS[form]) return FORMS[form].cat;
@@ -251,11 +251,29 @@
     // ---- Dialogs ----
     const dialog = $('#fd-dialog');
     function openDialog(html) { dialog.innerHTML = html; dialog.showModal(); dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close()); }
+    // Case history first, then one tab per group of tests (hearing, fluency, autism…), each test with its last date for this case.
+    const GROUP_KEY = 'speech-dashboard-new-group';
     function newAssessment(c) {
+        const done = formsOf(c.id), last = id => done.find(a => a.form === id), href = (id, f) => `${f.url}${f.withCase ? `?case=${encodeURIComponent(c.id)}` : ''}`;
+        const groups = Object.keys(CATS).filter(k => k !== 'history' && Object.values(FORMS).some(f => f.cat === k));
+        const here = decodeURIComponent(location.hash.split('/')[2] || ''); let group = groups.includes(here) ? here : groups.includes(localStorage.getItem(GROUP_KEY)) ? localStorage.getItem(GROUP_KEY) : groups[0];
+        const when = id => { const a = last(id); return a ? `آخر مرة: <bdi dir="ltr">${esc(dayOf(a))}</bdi>` : 'لم يُجرَ بعد'; };
+        const choice = ([id, f]) => `<a class="fd-choice" href="${href(id, f)}" style="--cat:${CATS[f.cat].color}"><span><b>${esc(f.name)}</b><small>${esc(f.about || '')}</small></span><em class="${last(id) ? '' : 'new'}">${when(id)}</em></a>`;
+        const ch = FORMS['case-history'], history = last('case-history');
         openDialog(`<h2 id="fd-dialog-title">تقييم جديد · ${esc(c.name)}</h2>
-            <div class="fd-choices">${Object.entries(FORMS).map(([id, f]) => `<a class="fd-choice" href="${f.url}${f.withCase ? `?case=${encodeURIComponent(c.id)}` : ''}" style="--cat:${CATS[f.cat].color}"><b>${esc(f.name)}</b><small>${f.withCase ? 'الحالة مختارة مسبقاً' : 'اختر الحالة داخل النموذج'}</small></a>`).join('')}</div>
-            <p class="fd-note">هذه النماذج تُحفظ هنا. باقي النماذج لا تُحفظ في اللوحة بعد.</p>
+            <a class="fd-first${history ? ' done' : ''}" href="${href('case-history', ch)}" style="--cat:${CATS.history.color}"><span class="fd-step">1</span><span><b>${esc(ch.name)}</b><small>${history ? `${when('case-history')} · افتحها للتحديث` : 'ابدأ بها قبل أي اختبار'}</small></span>${icon(I.arrow || '<path d="M15 6l-6 6 6 6"/>')}</a>
+            <div class="fd-step-row"><span class="fd-step">2</span><b>الاختبارات</b></div>
+            <div class="fd-groups" role="tablist" aria-label="مجموعات الاختبارات">${groups.map(k => `<button type="button" role="tab" id="fd-g-${k}" aria-controls="fd-g-panel" aria-selected="${k === group}" tabindex="${k === group ? 0 : -1}" data-group="${k}" style="--cat:${CATS[k].color}">${esc(CATS[k].name)} <small>${Object.values(FORMS).filter(f => f.cat === k).length}</small></button>`).join('')}</div>
+            <div class="fd-choices" id="fd-g-panel" role="tabpanel"></div>
             <footer><button type="button" class="fd-soft" data-close>إغلاق</button></footer>`);
+        const panel = dialog.querySelector('#fd-g-panel'), tabs = [...dialog.querySelectorAll('[data-group]')];
+        const show = (k, focus) => {
+            group = k; try { localStorage.setItem(GROUP_KEY, k); } catch { /* private mode */ }
+            tabs.forEach(t => { const on = t.dataset.group === k; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+            panel.setAttribute('aria-labelledby', 'fd-g-' + k); panel.innerHTML = Object.entries(FORMS).filter(([, f]) => f.cat === k).map(choice).join('');
+        };
+        tabs.forEach((t, i) => { t.onclick = () => show(t.dataset.group); t.onkeydown = e => { const step = { ArrowLeft: 1, ArrowRight: -1, Home: -i, End: tabs.length - 1 - i }[e.key]; if (step != null) { e.preventDefault(); show(tabs[(i + step + tabs.length) % tabs.length].dataset.group, true); } }; });
+        show(group);
     }
     function addCase() {
         openDialog(`<h2 id="fd-dialog-title">إضافة حالة</h2><form class="fd-form">

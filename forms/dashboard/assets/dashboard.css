@@ -142,10 +142,21 @@ svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; s
 .fd-seg button[aria-pressed=true] { border-color: var(--accent); background: #e7f3f0; color: #22584f; }
 .fd-error { margin: 6px 0 0; color: var(--danger); font-weight: 700; }
 .fd-form .fd-note { margin: 0 0 4px; }
-.fd-choices { display: grid; gap: 8px; }
-.fd-choice { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; border-inline-start: 5px solid var(--cat); background: var(--wash); text-decoration: none; }
-.fd-choice:hover { background: #e6e9ee; }
-.fd-choice small { color: var(--muted); }
+.fd-dialog:has(.fd-groups) { width: min(560px, calc(100% - 32px)); }
+.fd-first { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--cat) 10%, #fff); border: 2px solid var(--cat); text-decoration: none; color: var(--ink); }
+.fd-first.done { border-color: color-mix(in srgb, var(--cat) 35%, #fff); } .fd-first b { display: block; font-size: 17px; } .fd-first small { color: var(--muted); } .fd-first > svg { width: 22px; height: 22px; color: var(--cat); }
+.fd-first:hover { background: color-mix(in srgb, var(--cat) 16%, #fff); }
+.fd-step { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--cat, var(--ink)); color: #fff; font-weight: 800; font-size: 15px; }
+.fd-step-row { display: flex; align-items: center; gap: 10px; margin: 18px 0 8px; font-size: 16px; } .fd-step-row .fd-step { background: var(--ink); }
+.fd-groups { display: flex; gap: 6px; margin-bottom: 10px; padding: 4px; border-radius: 16px; background: var(--wash); }
+.fd-groups button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
+.fd-groups button small { font-size: 12px; opacity: .8; } .fd-groups button[aria-selected=true] { background: var(--sheet); color: var(--cat); box-shadow: var(--lift); }
+.fd-groups button:focus-visible, .fd-choice:focus-visible, .fd-first:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.fd-choices { display: grid; gap: 8px; min-height: 216px; align-content: start; }
+.fd-choice { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; border-inline-start: 5px solid var(--cat); background: var(--wash); text-decoration: none; color: var(--ink); }
+.fd-choice:hover { background: #e6e9ee; } .fd-choice span { display: grid; gap: 2px; } .fd-choice small { color: var(--muted); }
+.fd-choice em { flex: none; font-style: normal; font-size: 12.5px; color: var(--muted); white-space: nowrap; } .fd-choice em.new { color: var(--cat); font-weight: 700; }
+@media (max-width: 560px) { .fd-choice { flex-direction: column; align-items: flex-start; gap: 4px; } }
 .fd-pick { display: grid; gap: 4px; max-height: 210px; overflow: auto; }
 .fd-pick button { display: grid; text-align: start; min-height: 52px; padding: 6px 12px; border: 1.5px solid transparent; border-radius: 12px; background: var(--wash); }
 .fd-pick button.on { border-color: var(--accent); background: #e7f3f0; }
@@ -228,3 +239,6 @@ svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; s
     .rp .pl-bars, .rp .fd-chart { break-inside: avoid; }
     .rp .pl-bar { font-size: 10pt; }
 }
+
+/* The hidden chart table is wider than a phone: keep it inside its chart so the page never scrolls sideways. */
+.fd-chart { position: relative; overflow: clip; }
