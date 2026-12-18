@@ -41,13 +41,27 @@
     const ageText = y => y == null ? '' : lang === 'ar' ? `${y} ${y >= 3 && y <= 10 ? 'سنوات' : 'سنة'}` : `${y} y`;
     const fmtCode = code => String(code || '').replace(/\D/g, '').replace(/^(\d{3})(\d{3})$/, '$1-$2');
     const norm = s => (window.SpeechCloud?.normalizeName || (x => String(x).trim().toLowerCase()))(s);
+    // A case that is not on the reports page yet: it is added there when the result is first saved (decided 2026-12-18).
+    const caseKey = () => run.case.id || 'new:' + run.case.name;
+    function newCaseForm(name) {
+        const list = $('#case-list'); $('#cloud-note').hidden = true; let gender = '';
+        list.innerHTML = `<form class="new-case" id="new-case"><label for="nc-name">${T('اسم الحالة', 'Name')}</label><input id="nc-name" value="${esc(name)}" maxlength="60" autocomplete="off" dir="auto" required>
+            <label for="nc-birth">${T('تاريخ الميلاد', 'Date of birth')} <small>${T('(اختياري)', '(optional)')}</small></label><input id="nc-birth" type="date" max="${new Date().toISOString().slice(0, 10)}">
+            <div class="chips" role="group" aria-label="${T('الجنس (اختياري)', 'Gender (optional)')}">${[['male', 'ذكر', 'Male'], ['female', 'أنثى', 'Female']].map(([v, ar, en]) => `<button type="button" class="chip" data-g="${v}" aria-pressed="false">${T(ar, en)}</button>`).join('')}</div>
+            <p class="muted">${T('تُضاف الحالة إلى التقارير عند حفظ النتيجة. إن كان الاسم مكتوباً بشكل مختلف عن حالة قديمة، ادمجهما لاحقاً من لوحة النماذج.', 'The case is added to the reports when the result is saved. If the name is spelled differently from an older case, merge them later on the forms dashboard.')}</p>
+            <div class="nc-acts"><button type="submit" class="start">${T('متابعة', 'Continue')}</button><button type="button" class="chip" id="nc-cancel">${T('إلغاء', 'Cancel')}</button></div></form>`;
+        list.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gender = gender === b.dataset.g ? '' : b.dataset.g; list.querySelectorAll('[data-g]').forEach(o => { o.classList.toggle('on', o.dataset.g === gender); o.setAttribute('aria-pressed', String(o.dataset.g === gender)); }); });
+        $('#nc-cancel').onclick = renderCases; $('#nc-name').focus();
+        $('#new-case').onsubmit = e => { e.preventDefault(); const n = $('#nc-name').value.normalize('NFKC').replace(/\s+/g, ' ').trim(); if (!n) return; chooseCase({ id: null, name: n, birth: $('#nc-birth').value || null, gender: gender || null, fresh: true }); };
+    }
     function renderCases() {
         const note = $('#cloud-note'), list = $('#case-list'); note.hidden = true; list.innerHTML = '';
+        const fresh = () => { const q = ($('#case-search').value || '').trim(); list.insertAdjacentHTML('beforeend', `<button type="button" class="case-row new" id="case-new"><b>+ ${T('حالة جديدة', 'New case')}</b><small>${q ? `${T('باسم', 'named')} «${esc(q)}»` : T('بلا تاريخ حالة بعد', 'No case history yet')}</small></button>`); $('#case-new').onclick = () => newCaseForm(q); };
         if (cloud.state === 'loading') { list.innerHTML = `<p class="muted pad">${T('جارٍ التحميل…', 'Loading…')}</p>`; return; }
         if (cloud.state === 'signed-out') {
             note.hidden = false;
             note.innerHTML = `${T('سجّل الدخول بحساب العيادة لعرض الحالات.', 'Sign in with the clinic account to see the cases.')} <button type="button" class="chip" id="sign-in">${T('تسجيل الدخول', 'Sign in')}</button>`;
-            $('#sign-in').onclick = () => window.SpeechCloud.signIn().catch(() => {}); return;
+            $('#sign-in').onclick = () => window.SpeechCloud.signIn().catch(() => {}); return fresh();
         }
         if (cloud.state === 'error') { note.hidden = false; note.textContent = cloud.error; return; }
         if (cloud.demo) { note.hidden = false; note.textContent = T('معاينة بحالات تجريبية.', 'Preview with sample cases.'); }
@@ -56,12 +70,13 @@
         list.innerHTML = rows.map(c => `<button type="button" class="case-row" data-id="${esc(c.id)}"><b>${esc(c.name)}</b><small>${ltr(fmtCode(c.code))}${c.birth ? ' · ' + ageText(ageOf(c.birth)) : ''}</small></button>`).join('')
             || `<p class="muted pad">${T('لا توجد حالة بهذا الاسم. أضفها من لوحة النماذج (+).', 'No case with this name. Add it on the forms dashboard (+).')}</p>`;
         list.querySelectorAll('.case-row').forEach(row => row.onclick = () => chooseCase(cloud.list.find(c => c.id === row.dataset.id)));
+        fresh();
     }
 
     // ---- Setup ----
     const setup = { form: 'adult', ...get(KEY.setup, {}) };
     function chooseCase(c) {
-        setup.case = c ? { id: c.id, name: c.name, code: c.code, birth: c.birth || null, gender: c.gender || null, ...(c.demo ? { demo: true } : {}) } : null;
+        setup.case = c ? { id: c.id, name: c.name, code: c.code || null, birth: c.birth || null, gender: c.gender || null, ...(c.demo ? { demo: true } : {}), ...(c.fresh ? { fresh: true } : {}) } : null;
         const y = c && ageOf(c.birth); if (y != null) setup.form = y < 13 ? 'child' : y < 18 ? 'teen' : 'adult';
         put(KEY.setup, setup); renderSetup();
     }
@@ -74,7 +89,7 @@
         const chosen = $('#case-chosen'), c = setup.case, y = c && ageOf(c.birth);
         $('.setup-body').classList.toggle('has-case', !!c); chosen.hidden = !c; $('#case-pick').hidden = !!c;
         if (c) {
-            chosen.innerHTML = `<div class="who"><span class="av">${esc(c.name.trim()[0] || '')}</span><div><b>${esc(c.name)}</b><small>${ltr(fmtCode(c.code))}${y != null ? ' · ' + ageText(y) : ''}</small></div></div><button type="button" class="chip" id="case-change">${T('تغيير', 'Change')}</button>`;
+            chosen.innerHTML = `<div class="who"><span class="av">${esc(c.name.trim()[0] || '')}</span><div><b>${esc(c.name)}</b><small>${c.fresh ? T('حالة جديدة · تُضاف عند الحفظ', 'New case · added when saved') : ltr(fmtCode(c.code))}${y != null ? ' · ' + ageText(y) : ''}</small></div></div><button type="button" class="chip" id="case-change">${T('تغيير', 'Change')}</button>`;
             $('#case-change').onclick = () => chooseCase(null);
         } else renderCases();
         chips('f-form', FORMS, 'form');
@@ -127,14 +142,14 @@
         } catch { past.id = null; /* offline: this device's visits still show */ }
     }
     function visitsBefore() {
-        const local = (get(KEY.history, {})[run.case.id] || []).filter(v => v.started < run.started), ids = new Set([run.cloudId, ...local.map(v => v.cloudId)].filter(Boolean));
-        const other = run.case.demo ? DEMO_PAST[run.case.id] || [] : past.id === run.case.id ? past.list.filter(v => !ids.has(v.cloudId) && v.date <= run.date) : [];
+        const local = (get(KEY.history, {})[caseKey()] || []).filter(v => v.started < run.started), ids = new Set([run.cloudId, ...local.map(v => v.cloudId)].filter(Boolean));
+        const other = run.case.demo ? DEMO_PAST[caseKey()] || [] : past.id === run.case.id ? past.list.filter(v => !ids.has(v.cloudId) && v.date <= run.date) : [];
         return [...local, ...other].filter(v => v.form === run.form).sort((a, b) => a.date.localeCompare(b.date) || a.started.localeCompare(b.started));
     }
     const visit = r => ({ started: run.started, cloudId: run.cloudId, form: run.form, date: run.date, score: r.score, areas: r.areas.map(s => s.score) });
     function remember(r) {
-        if (!r.done) return; const all = get(KEY.history, {}), list = (all[run.case.id] || []).filter(v => v.started !== run.started);
-        all[run.case.id] = [...list, visit(r)]; put(KEY.history, all);
+        if (!r.done) return; const all = get(KEY.history, {}), list = (all[caseKey()] || []).filter(v => v.started !== run.started);
+        all[caseKey()] = [...list, visit(r)]; put(KEY.history, all);
     }
 
     // ---- Results (therapist) ----
@@ -199,6 +214,7 @@
         const details = { form: 'my-speech', title: 'أنا وكلامي', date: me.date, examiner: me.examiner, child: { id: me.case.id, name: me.case.name, birth: me.case.birth || undefined }, sections: sections(r) };
         try {
             if (!(await window.SpeechCloud.user())) await window.SpeechCloud.signIn();
+            if (!me.case.id) { const made = await window.SpeechCloud.createChild({ name: me.case.name, birth: me.case.birth || undefined, gender: me.case.gender || undefined }), old = 'new:' + me.case.name, all = get(KEY.history, {}); Object.assign(me.case, { id: made.id, code: made.code }); delete me.case.fresh; if (all[old]) { all[made.id] = [...(all[made.id] || []), ...all[old]]; delete all[old]; put(KEY.history, all); } details.child.id = made.id; if (run === me) save(); }
             me.cloudId = (await window.SpeechCloud.saveAssessment({ ...details, assessmentId: me.cloudId || undefined })).assessmentId;
             say(T('حُفظ في ملف الحالة.', 'Saved to the case file.')); if (location.hash === '#results') renderResults();
         } catch (error) {
@@ -213,7 +229,7 @@
     function show() {
         let name = location.hash.slice(1) || 'home'; if (!$(`[data-view="${name}"]`) || (['ask', 'thanks', 'results'].includes(name) && !run)) name = 'home';
         if (name === 'results' && !open) name = 'thanks';
-        if (run && !DEMO) loadPast(run.case.id);
+        if (run?.case.id && !DEMO) loadPast(run.case.id);
         document.querySelectorAll('[data-view]').forEach(el => { el.hidden = el.dataset.view !== name; });
         if (name === 'new') { loadCases(); renderSetup(); } else if (name === 'ask') { cur = Math.max(0, firstEmpty()); renderAsk(true); } else if (name === 'thanks') renderThanks(); else if (name === 'results') renderResults();
         $('[data-go="resume"]').classList.toggle('dim', !run); $('#resume-note').textContent = run ? run.case.name : T('لا يوجد', 'None');
