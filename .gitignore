@@ -10,3 +10,7 @@ node_modules/
 # Generated screenshots, test reports and local assistant settings.
 /tmp/
 /.kilo/
+
+# Python cache of the SSI-4 helper, and PRO-ED score tables (never published).
+__pycache__/
+/forms/stuttering/ssi-4/assets/tables.local.js

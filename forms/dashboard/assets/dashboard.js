@@ -34,6 +34,9 @@
         'speech-perception': { cat: 'hearing', name: 'إدراك الكلام', url: '../Hearing/speech-perception/index.html', withCase: true },
         'auditory-checklist': { cat: 'hearing', name: 'المهارات السمعية', url: '../Hearing/auditory-checklist/index.html', withCase: true },
         'case-history': { cat: 'history', name: 'تاريخ الحالة', url: '../case-history/index.html', withCase: true },
+        'ssi-4': { cat: 'fluency', name: 'شدة التأتأة SSI-4', url: '../stuttering/ssi-4/index.html', withCase: true },
+        'oases': { cat: 'fluency', name: 'تأثير التأتأة OASES', url: '../stuttering/oases/index.html', withCase: true },
+        'my-speech': { cat: 'fluency', name: 'أنا وكلامي', url: '../stuttering/my-speech/index.html', withCase: true },
         // VB-MAPP is its own app (repo vb-mapp, same site); it sends every finished assessment here (2026-12-10).
         'vb-mapp': { cat: 'asd', name: 'VB-MAPP', url: 'https://hamada013.github.io/vb-mapp/', withCase: true }
     };
@@ -182,34 +185,39 @@
     const COLORS = ['#0e7490', '#a14a0a', '#6d4fc2', '#15803d', '#b0174f', '#4b5563', '#2563eb', '#9f1239'];
     // Each form with % results gets its own chart: speech-perception (per test), auditory-checklist and VB-MAPP (per level).
     // A tab shows the charts of its own kind of form; the summary and the PDF show them all.
-    const CHARTS = [['speech-perception', 'إدراك الكلام عبر الزيارات'], ['auditory-checklist', 'المهارات السمعية حسب المستوى'], ['vb-mapp', 'VB-MAPP: المعالم حسب المستوى']];
+    const CHARTS = [['speech-perception', 'إدراك الكلام عبر الزيارات'], ['auditory-checklist', 'المهارات السمعية حسب المستوى'], ['vb-mapp', 'VB-MAPP: المعالم حسب المستوى'],
+        ['ssi-4', 'شدة التأتأة SSI-4 عبر الزيارات'], ['oases', 'تأثير التأتأة OASES عبر الزيارات'], ['my-speech', 'أنا وكلامي: أثر التأتأة عبر الزيارات']];
+    // SSI-4 saves points («24 من 56»), not %, and lower is better: its graph has its own axis and no 80% line.
+    const POINTS = { 'ssi-4': { max: 56, ticks: [0, 14, 28, 42, 56], note: 'الدرجة من 56، الأقل أفضل' },
+        'oases': { min: 1, max: 5, ticks: [1, 2, 3, 4, 5], note: 'من 1 إلى 5، الأقل أفضل' },
+        'my-speech': { max: 100, ticks: [0, 25, 50, 75, 100], note: 'من 0 إلى 100، الأقل أفضل' } };
     const charts = (forms, paper = false, cat = '') => CHARTS.filter(([form]) => !cat || FORMS[form].cat === cat).map(([form, title]) => chart(forms, paper, form, title)).join('');
     function chart(forms, paper = false, form = 'speech-perception', title = CHARTS[0][1]) {
         const visits = forms.filter(a => a.form === form).slice().reverse();
         if (!visits.length) return '';
         const series = new Map();
         visits.forEach((a, x) => (a.sections || []).find(s => s.title === 'النتائج')?.items.forEach(it => {
-            const m = /(\d+)%/.exec(it.value); if (!m) return;
+            const m = (POINTS[form] ? /^(\d+(?:\.\d+)?) من/ : /(\d+)%/).exec(it.value); if (!m) return;
             if (!series.has(it.label)) series.set(it.label, []);
             series.get(it.label).push({ x, y: Number(m[1]) });
         }));
-        return lineChart(visits.map(dayOf), [...series], title, paper, 'الاختبار');
+        return lineChart(visits.map(dayOf), [...series], title, paper, 'الاختبار', POINTS[form]);
     }
-    // One line per series over dates (x = index into dates), y in %, dashed 80% line, legend with the latest %, and a hidden table.
-    function lineChart(dates, series, title, paper = false, rowHead = 'البند') {
+    // One line per series over dates (x = index into dates), y in % with a dashed 80% line (or in points on its own axis), legend with the latest %, and a hidden table.
+    function lineChart(dates, series, title, paper = false, rowHead = 'البند', points = null) {
         if (!dates.length || !series.length) return '';
         const small = !paper && innerWidth < 600, W = small ? 380 : 640, H = small ? 240 : 230, L = 40, R = 16, T = 14, B = 34, n = dates.length;
-        const px = x => n === 1 ? (L + W - R) / 2 : L + x * (W - L - R) / (n - 1), py = y => T + (100 - y) * (H - T - B) / 100;
-        const grid = [0, 25, 50, 100].map(v => `<line x1="${L}" x2="${W - R}" y1="${py(v)}" y2="${py(v)}" class="g"/><text x="${L - 8}" y="${py(v) + 4}" class="t" text-anchor="end">${v}%</text>`).join('')
-            + `<line x1="${L}" x2="${W - R}" y1="${py(80)}" y2="${py(80)}" class="g80"/><text x="${L - 8}" y="${py(80) + 4}" class="t t80" text-anchor="end">80%</text>`;
+        const px = x => n === 1 ? (L + W - R) / 2 : L + x * (W - L - R) / (n - 1), max = points?.max || 100, min = points?.min || 0, unit = points ? '' : '%', py = y => T + (max - y) * (H - T - B) / (max - min);
+        const grid = (points?.ticks || [0, 25, 50, 100]).map(v => `<line x1="${L}" x2="${W - R}" y1="${py(v)}" y2="${py(v)}" class="g"/><text x="${L - 8}" y="${py(v) + 4}" class="t" text-anchor="end">${v}${unit}</text>`).join('')
+            + (points ? '' : `<line x1="${L}" x2="${W - R}" y1="${py(80)}" y2="${py(80)}" class="g80"/><text x="${L - 8}" y="${py(80) + 4}" class="t t80" text-anchor="end">80%</text>`);
         // Date labels: every one when few, otherwise about six spread evenly.
         const every = Math.max(1, Math.ceil(n / (small ? 4 : 7)));
         const xs = dates.map((d, x) => x % every && x !== n - 1 ? '' : `<text x="${px(x)}" y="${H - 10}" class="t" text-anchor="middle">${esc(String(d).slice(5))}</text>`).join('');
         const color = (s, i) => s[2] || COLORS[i % COLORS.length];
         const lines = series.map((s, i) => { const pts = s[1]; return `<g style="--c:${color(s, i)}">${pts.length > 1 ? `<polyline points="${pts.map(p => `${px(p.x)},${py(p.y)}`).join(' ')}"/>` : ''}${pts.map(p => `<circle cx="${px(p.x)}" cy="${py(p.y)}" r="4.5"/>`).join('')}</g>`; }).join('');
-        const legend = series.map((s, i) => `<li style="--c:${color(s, i)}"><span aria-hidden="true"></span>${esc(s[0])} <b>${s[1].length ? s[1][s[1].length - 1].y + '%' : '—'}</b></li>`).join('');
+        const legend = series.map((s, i) => `<li style="--c:${color(s, i)}"><span aria-hidden="true"></span>${esc(s[0])} <b>${s[1].length ? s[1][s[1].length - 1].y + unit : '—'}</b></li>`).join('');
         const table = `<table class="sr-only"><caption>${esc(title)}</caption><tr><th>${esc(rowHead)}</th>${dates.map(d => `<th>${esc(d)}</th>`).join('')}</tr>${series.map(([name, pts]) => `<tr><th>${esc(name)}</th>${dates.map((_, x) => `<td>${pts.find(p => p.x === x)?.y ?? '—'}</td>`).join('')}</tr>`).join('')}</table>`;
-        return `<figure class="fd-chart"><figcaption>${esc(title)} <small>الخط المتقطع: <bdi dir="ltr">80%</bdi></small></figcaption>
+        return `<figure class="fd-chart"><figcaption>${esc(title)} <small>${points ? points.note : 'الخط المتقطع: <bdi dir="ltr">80%</bdi>'}</small></figcaption>
             <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}: ${n} ${n === 1 ? 'نقطة' : 'نقاط'}" dir="ltr">${grid}${xs}${lines}</svg>
             <ul class="fd-legend">${legend}</ul>${table}</figure>`;
     }
@@ -447,6 +455,15 @@
                 { title: 'الأهداف المقترحة', items: goals.map((value, i) => ({ label: `هدف ${i + 1}`, value })) }] });
         store.d4.push(vb(day(150), 1, [24, 6, 0], [30, 31], ['يطلب 5 أشياء مختلفة دون مساعدة.', 'يسمّي 10 أشياء مألوفة.']),
             vb(day(20), 2, [36, 19, 4], [59, 22], ['يطلب 10 أشياء مختلفة دون مساعدة.', 'يقلد 8 حركات في أثناء اللعب.']));
+        // Three SSI-4 visits for عمر, in the shape the SSI-4 form sends.
+        const ssi = (d, f, du, ph, sev, pc) => ({ form: 'ssi-4', title: 'شدة التأتأة SSI-4', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T13:00:00Z',
+            sections: [{ title: 'النتائج', items: [['المجموع', `${f + du + ph} من 56`], ['التكرار', `${f} من 18`], ['المدة', `${du} من 18`], ['المظاهر المصاحبة', `${ph} من 20`], ['الشدة', sev], ['المئين', pc]].map(([label, value]) => ({ label, value })) }] });
+        store.d2.push(ssi(day(120), 15, 10, 9, 'شديدة', '78–88'), ssi(day(60), 13, 10, 7, 'متوسطة', '61–77'), ssi(day(4), 11, 8, 5, 'خفيفة', '24–40'));
+        const oa = (d, all, rows) => ({ form: 'oases', title: 'تأثير التأتأة OASES-A', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T13:30:00Z',
+            sections: [{ title: 'النتائج', items: [['التأثير العام', all], ['معلومات عامة', rows[0]], ['ردود الفعل', rows[1]], ['التواصل اليومي', rows[2]], ['جودة الحياة', rows[3]]].map(([label, v]) => ({ label, value: `${v.toFixed(2)} من 5` })) }] });
+        store.d2.push(oa(day(118), 3.22, [3.2, 3.55, 3.07, 2.8]), oa(day(58), 2.7, [2.8, 2.9, 2.6, 2.3]));
+        const me = (d, v) => ({ form: 'my-speech', title: 'أنا وكلامي', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T14:00:00Z', sections: [{ title: 'النتائج', items: ['المؤشر العام', 'مشاعري', 'ما أفعله', 'المواقف', 'حياتي وثقتي'].map((label, i) => ({ label, value: `${v[i]} من 100` })) }] });
+        store.d2.push(me(day(117), [68, 75, 70, 65, 60]), me(day(57), [56, 60, 60, 55, 50]));
         // A sample rehab plan for ليان: three goals, eight weekly sessions.
         const g = ['يميز بين صوتين من البيئة مختلفين جداً.', 'يتعرف على كلمات تختلف في عدد المقاطع من مجموعة صور.', 'ينفذ أمراً بسيطاً مألوفاً بالسمع فقط.'];
         const marks = [[40, 20, null], [60, 20, null], [60, 40, null], [80, 40, 20], [80, 60, 20], [100, 60, 40], [null, 60, 40], [null, 80, 60]];

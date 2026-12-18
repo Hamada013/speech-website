@@ -1,0 +1,126 @@
+<!doctype html>
+<!-- SSI-4 (شدة التأتأة): records a reading or speaking sample, fills the words, syllables and possible stutters with Whisper on
+     the therapist's own Mac (helper/), and lets the therapist correct every word. Same look as إدراك الكلام (shared stylesheet).
+     SSI-4 is owned by PRO-ED: its score tables are not in this repository. Not to be published without permission. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8fafc">
+<meta name="robots" content="noindex">
+<title>شدة التأتأة SSI-4 | Stuttering severity</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="stylesheet" href="../../Hearing/speech-perception/assets/app.css">
+<link rel="stylesheet" href="assets/ssi4.css">
+<script src="assets/passages.js" defer></script>
+<script src="../../speech-cloud.js" defer></script>
+<script src="assets/tables.local.js" defer></script>
+<script src="assets/score.js" defer></script>
+<script src="assets/charts.js" defer></script>
+<script src="assets/form-pdf.js" defer></script>
+<script src="assets/recorder.js" defer></script>
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="./">
+      <img src="assets/logo.svg" alt="">
+      <span><b data-ar="شدة التأتأة" data-en="Stuttering severity">شدة التأتأة</b><small>SSI-4</small></span>
+    </a>
+    <button id="lang" class="lang" type="button">EN</button>
+    <button class="tool" type="button" id="open-dashboard" data-label-ar="لوحة النماذج" data-label-en="Forms dashboard" aria-label="لوحة النماذج" title="لوحة النماذج">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg>
+    </button>
+    <a class="tool" href="../index.html" data-label-ar="الرجوع إلى تقييمات الطلاقة" data-label-en="Back to fluency forms" aria-label="الرجوع إلى تقييمات الطلاقة" title="الرجوع إلى تقييمات الطلاقة">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
+    </a>
+  </header>
+
+  <div class="view-home" data-view="home">
+  <main class="home">
+    <img class="logo" src="assets/logo.svg" alt="">
+    <h1 data-ar="شدة التأتأة" data-en="Stuttering severity">شدة التأتأة</h1>
+    <p data-ar="سجّل العينة، وراجع ما امتلأ تلقائياً" data-en="Record the sample, then check what was filled in">سجّل العينة، وراجع ما امتلأ تلقائياً</p>
+    <nav class="actions" aria-label="Actions">
+      <button class="card main" type="button" data-go="new">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span><span data-ar="تقييم جديد" data-en="New assessment">تقييم جديد</span><small data-ar="اختر الحالة" data-en="Choose the case">اختر الحالة</small></span>
+      </button>
+      <button class="card" type="button" data-go="resume">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 11h6M9 15h4"/></svg>
+        <span data-ar="متابعة تقييم" data-en="Continue">متابعة تقييم</span><small id="resume-note"></small>
+      </button>
+      <button class="card" type="button" data-go="guide">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+        <span data-ar="طريقة العد" data-en="How to count">طريقة العد</span><small data-ar="دليل قصير" data-en="Short guide">دليل قصير</small>
+      </button>
+    </nav>
+  </main>
+  <footer class="foot">
+    <section class="suite-card" dir="rtl" aria-label="المعالج">
+      <p class="suite-card-name" dir="ltr">SLP. AhmadGhanem<small>Speech-language therapist</small></p>
+      <a href="https://wa.me/963988451245" target="_blank" rel="noopener" aria-label="واتساب +963 988 451 245" title="واتساب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.2 9.3c.3 2 1.6 3.4 3.6 4.1l1.1-1.1 1.8.8-.4 1.6c-3.4.2-6.6-3-6.4-6.4l1.6-.4.8 1.8z"/></svg></a>
+      <a href="https://ahmadghanem-slp.pages.dev" target="_blank" rel="noopener" aria-label="الموقع ahmadghanem-slp.pages.dev" title="الموقع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17"/></svg></a>
+    </section>
+  </footer>
+  </div>
+
+  <main class="view setup" data-view="new" hidden>
+    <div class="bar"><button class="tool back" type="button" data-go="home" data-label-ar="رجوع" data-label-en="Back" aria-label="رجوع" title="رجوع"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button><h1 data-ar="تقييم جديد" data-en="New assessment">تقييم جديد</h1></div>
+    <div class="setup-body">
+      <div class="panel case-panel">
+        <h2 data-ar="الحالة" data-en="Case">الحالة</h2>
+        <div id="case-chosen" class="case-chosen" hidden></div>
+        <div id="case-pick" class="case-pick">
+          <div id="cloud-note" class="note" hidden></div>
+          <input id="case-search" class="search" type="search" autocomplete="off" data-ph-ar="ابحث بالاسم أو الرقم" data-ph-en="Search by name or number" placeholder="ابحث بالاسم أو الرقم" aria-label="ابحث بالاسم أو الرقم">
+          <div id="case-list" class="case-list"></div>
+        </div>
+      </div>
+      <div class="panel session-panel">
+        <div class="field"><h2 data-ar="الفئة" data-en="Age group">الفئة</h2><div class="chips" id="f-group"></div></div>
+        <div class="field"><h2 data-ar="لغة العينة" data-en="Language of the samples">لغة العينة</h2><div class="chips" id="f-speech"></div></div>
+        <div class="field"><h2 data-ar="القراءة" data-en="Reading">القراءة</h2><div class="chips" id="f-reader"></div></div>
+        <div class="field" id="f-passage-box"><h2 data-ar="نص القراءة" data-en="Reading passage">نص القراءة</h2><div class="chips" id="f-band"></div><div class="chips" id="f-passage"></div></div>
+      </div>
+    </div>
+    <div class="start-row"><span class="muted" id="plan-note"></span>
+      <button id="start" class="start" type="button" disabled data-ar="ابدأ" data-en="Start">ابدأ</button></div>
+  </main>
+
+  <main class="view" data-view="samples" hidden></main>
+  <main class="view" data-view="record" hidden></main>
+  <main class="view" data-view="words" hidden></main>
+  <main class="view" data-view="physical" hidden></main>
+  <main class="view" data-view="results" hidden></main>
+
+  <main class="view guide" data-view="guide" hidden>
+    <div class="bar"><button class="tool back" type="button" data-go="home" data-label-ar="رجوع" data-label-en="Back" aria-label="رجوع" title="رجوع"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button><h1 data-ar="طريقة العد" data-en="How to count">طريقة العد</h1></div>
+    <div class="guide-body">
+      <article class="g-card"><h2 data-ar="يُحسب تأتأة" data-en="Counts as stuttering">يُحسب تأتأة</h2><ul>
+        <li data-ar="تكرار صوت أو مقطع: «بـ بـ باب»." data-en="Repeating a sound or syllable.">تكرار صوت أو مقطع: «بـ بـ باب».</li>
+        <li data-ar="إطالة صوت: «سسسمك»." data-en="Stretching a sound.">إطالة صوت: «سسسمك».</li>
+        <li data-ar="توقف بلا صوت مع شد قبل الكلمة أو داخلها." data-en="A silent, tense block before or inside a word.">توقف بلا صوت مع شد قبل الكلمة أو داخلها.</li></ul></article>
+      <article class="g-card"><h2 data-ar="لا يُحسب" data-en="Does not count">لا يُحسب</h2><ul>
+        <li data-ar="إعادة صياغة الجملة أو تكرار عبارة كاملة." data-en="Rephrasing, or repeating a whole phrase.">إعادة صياغة الجملة أو تكرار عبارة كاملة.</li>
+        <li data-ar="«يعني»، «اممم»، أو وقفة تفكير عادية." data-en="Fillers or an ordinary thinking pause.">«يعني»، «اممم»، أو وقفة تفكير عادية.</li>
+        <li data-ar="راجع قواعد العد في دليل الاختبار الأصلي." data-en="Check the counting rules in the test manual.">راجع قواعد العد في دليل الاختبار الأصلي.</li></ul></article>
+      <article class="g-card"><h2 data-ar="العينة" data-en="The sample">العينة</h2><ul>
+        <li data-ar="من 150 إلى 500 مقطع لكل عينة." data-en="150 to 500 syllables per sample.">من 150 إلى 500 مقطع لكل عينة.</li>
+        <li data-ar="النسبة = مرات التأتأة ÷ عدد المقاطع × 100." data-en="%SS = stuttering events ÷ syllables × 100.">النسبة = مرات التأتأة ÷ عدد المقاطع × 100.</li>
+        <li data-ar="المدة = متوسط أطول 3 تأتآت، لأقرب عُشر ثانية." data-en="Duration = mean of the 3 longest events, to a tenth of a second.">المدة = متوسط أطول 3 تأتآت، لأقرب عُشر ثانية.</li></ul></article>
+      <article class="g-card"><h2 data-ar="الدرجة" data-en="The score">الدرجة</h2><ul>
+        <li data-ar="التكرار (18) + المدة (18) + المظاهر المصاحبة (20) = 56." data-en="Frequency (18) + duration (18) + physical signs (20) = 56.">التكرار (18) + المدة (18) + المظاهر المصاحبة (20) = 56.</li>
+        <li data-ar="من يقرأ: درجة للقراءة ودرجة لمتوسط عينات الكلام. من لا يقرأ: متوسط عينات الكلام." data-en="Readers: one score for reading and one for the mean of the speaking samples. Nonreaders: the mean of the speaking samples.">من يقرأ: درجة للقراءة ودرجة لمتوسط عينات الكلام. من لا يقرأ: متوسط عينات الكلام.</li>
+        <li data-ar="طبيعية الكلام تُسجّل ولا تدخل في المجموع." data-en="Speech naturalness is recorded but not added to the total.">طبيعية الكلام تُسجّل ولا تدخل في المجموع.</li></ul></article>
+      <article class="g-card"><h2 data-ar="المرجع" data-en="Source">المرجع</h2><ul class="en-src"><li>Riley, G. D. (2009). Stuttering Severity Instrument (4th ed.). PRO-ED.</li><li>Emalex Biosciences (2022). Statistical analysis plan EBS-101-COFD-201, p. 26 (SSI-4 scoring). ClinicalTrials.gov NCT04492956.</li></ul></article>
+      <article class="g-card"><h2 data-ar="التعبئة التلقائية" data-en="Automatic filling">التعبئة التلقائية</h2><ul>
+        <li data-ar="تعمل على جهاز المعالج فقط، ولا يُرسل الصوت إلى الإنترنت." data-en="Runs on your own Mac; the audio is never sent to the internet.">تعمل على جهاز المعالج فقط، ولا يُرسل الصوت إلى الإنترنت.</li>
+        <li data-ar="البرنامج يقترح، وقد يفوته تكرار أو يخطئ بكلمة. استمع وصحّح قبل اعتماد النتيجة." data-en="It only suggests: it can miss a repetition or mishear a word. Listen and correct before you use the result.">البرنامج يقترح، وقد يفوته تكرار أو يخطئ بكلمة. استمع وصحّح قبل اعتماد النتيجة.</li></ul></article>
+    </div>
+  </main>
+</div>
+<div id="print-area" aria-hidden="true"></div>
+</body>
+</html>

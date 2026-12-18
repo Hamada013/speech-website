@@ -63,6 +63,11 @@ const MOVED=[['tools/follow-direction/','/follow-direction/'],['tools/Fluency Fl
  // The child and adult case histories (2026-12-10) became one short form with child, teen and adult versions.
  ['forms/child-case-history/','/speech-website/forms/case-history/'],
  ['forms/adult-case-history/','/speech-website/forms/case-history/'],
+ // The old stuttering forms were retired on 2026-12-17; new ones are being built one by one.
+ ['forms/stuttering/pediatric_stuttering_assessment/','/speech-website/forms/stuttering/'],
+ ['forms/stuttering/DAF/','/speech-website/forms/stuttering/'],
+ ['forms/stuttering/SSI4/','/speech-website/forms/stuttering/ssi-4/'],
+ ['forms/stuttering/SSI4 Ar/','/speech-website/forms/stuttering/ssi-4/'],
 ];
 const forwardPage=(target,keepPath)=>`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${target}"><link rel="canonical" href="${target}"><title>انتقل التطبيق · App moved</title><script>location.replace(${JSON.stringify(target)}${keepPath?'+location.search+location.hash':''})</script></head><body><p><a href="${target}">${target}</a></p></body></html>\n`;
 // The old VSS suite: its home goes to the tools page, each activity to its own app. The old

@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- «أنا وكلامي»: our own questionnaire about living with stuttering, for children, teenagers and adults. The client answers on screen. No norms. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8fafc">
+<meta name="robots" content="noindex">
+<title>أنا وكلامي | Me and my speech</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="stylesheet" href="../../Hearing/speech-perception/assets/app.css">
+<link rel="stylesheet" href="../ssi-4/assets/ssi4.css">
+<link rel="stylesheet" href="assets/my-speech.css">
+<script src="../../speech-cloud.js" defer></script>
+<script src="assets/questions.js" defer></script>
+<script src="assets/charts.js" defer></script>
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="./">
+      <img src="assets/logo.svg" alt="">
+      <span><b data-ar="أنا وكلامي" data-en="Me and my speech">أنا وكلامي</b><small data-ar="أثر التأتأة" data-en="Living with stuttering">أثر التأتأة</small></span>
+    </a>
+    <button id="lang" class="lang" type="button">EN</button>
+    <button class="tool" type="button" id="open-dashboard" data-label-ar="لوحة النماذج" data-label-en="Forms dashboard" aria-label="لوحة النماذج" title="لوحة النماذج">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg>
+    </button>
+    <a class="tool" href="../index.html" data-label-ar="الرجوع إلى تقييمات الطلاقة" data-label-en="Back to fluency forms" aria-label="الرجوع إلى تقييمات الطلاقة" title="الرجوع إلى تقييمات الطلاقة">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
+    </a>
+  </header>
+
+  <div class="view-home" data-view="home">
+  <main class="home">
+    <img class="logo" src="assets/logo.svg" alt="">
+    <h1 data-ar="أنا وكلامي" data-en="Me and my speech">أنا وكلامي</h1>
+    <p data-ar="كيف تؤثر التأتأة في يومي؟" data-en="How does stuttering affect my day?">كيف تؤثر التأتأة في يومي؟</p>
+    <nav class="actions" aria-label="Actions">
+      <button class="card main" type="button" data-go="new">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span><span data-ar="تقييم جديد" data-en="New assessment">تقييم جديد</span><small data-ar="اختر الحالة" data-en="Choose the case">اختر الحالة</small></span>
+      </button>
+      <button class="card" type="button" data-go="resume">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 11h6M9 15h4"/></svg>
+        <span data-ar="متابعة تقييم" data-en="Continue">متابعة تقييم</span><small id="resume-note"></small>
+      </button>
+      <button class="card" type="button" data-go="guide">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+        <span data-ar="طريقة الاستخدام" data-en="How to use it">طريقة الاستخدام</span><small data-ar="دليل قصير" data-en="Short guide">دليل قصير</small>
+      </button>
+    </nav>
+  </main>
+  <footer class="foot">
+    <section class="suite-card" dir="rtl" aria-label="المعالج">
+      <p class="suite-card-name" dir="ltr">SLP. AhmadGhanem<small>Speech-language therapist</small></p>
+      <a href="https://wa.me/963988451245" target="_blank" rel="noopener" aria-label="واتساب +963 988 451 245" title="واتساب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.2 9.3c.3 2 1.6 3.4 3.6 4.1l1.1-1.1 1.8.8-.4 1.6c-3.4.2-6.6-3-6.4-6.4l1.6-.4.8 1.8z"/></svg></a>
+      <a href="https://ahmadghanem-slp.pages.dev" target="_blank" rel="noopener" aria-label="الموقع ahmadghanem-slp.pages.dev" title="الموقع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17"/></svg></a>
+    </section>
+  </footer>
+  </div>
+
+  <main class="view setup" data-view="new" hidden>
+    <div class="bar"><button class="tool back" type="button" data-go="home" data-label-ar="رجوع" data-label-en="Back" aria-label="رجوع" title="رجوع"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button><h1 data-ar="تقييم جديد" data-en="New assessment">تقييم جديد</h1></div>
+    <div class="setup-body">
+      <div class="panel case-panel">
+        <h2 data-ar="الحالة" data-en="Case">الحالة</h2>
+        <div id="case-chosen" class="case-chosen" hidden></div>
+        <div id="case-pick" class="case-pick">
+          <div id="cloud-note" class="note" hidden></div>
+          <input id="case-search" class="search" type="search" autocomplete="off" data-ph-ar="ابحث بالاسم أو الرقم" data-ph-en="Search by name or number" placeholder="ابحث بالاسم أو الرقم" aria-label="ابحث بالاسم أو الرقم">
+          <div id="case-list" class="case-list"></div>
+        </div>
+      </div>
+      <div class="panel session-panel">
+        <div class="field"><h2 data-ar="النموذج" data-en="Form">النموذج</h2><div class="chips" id="f-form"></div><p class="warn" id="age-warn" hidden></p></div>
+        <p class="muted" data-ar="أعطِ الجهاز للعميل بعد الضغط على «ابدأ». اقرأ الأسئلة للطفل إن احتاج." data-en="Hand the device over after pressing Start. Read the questions aloud to a child who needs it.">أعطِ الجهاز للعميل بعد الضغط على «ابدأ». اقرأ الأسئلة للطفل إن احتاج.</p>
+      </div>
+    </div>
+    <div class="start-row"><span class="muted" id="plan-note"></span>
+      <button id="start" class="start" type="button" disabled data-ar="ابدأ" data-en="Start">ابدأ</button></div>
+  </main>
+
+  <main class="view" data-view="ask" hidden></main>
+  <main class="view" data-view="thanks" hidden></main>
+  <main class="view" data-view="results" hidden></main>
+
+  <main class="view guide" data-view="guide" hidden>
+    <div class="bar"><button class="tool back" type="button" data-go="home" data-label-ar="رجوع" data-label-en="Back" aria-label="رجوع" title="رجوع"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button><h1 data-ar="طريقة الاستخدام" data-en="How to use it">طريقة الاستخدام</h1></div>
+    <div class="guide-body">
+      <article class="g-card"><h2 data-ar="ما هو" data-en="What it is">ما هو</h2><ul><li data-ar="استبيان خاص بنا عن أثر التأتأة في الحياة." data-en="Our own questionnaire about living with stuttering.">استبيان خاص بنا عن أثر التأتأة في الحياة.</li><li data-ar="ليس اختباراً معيارياً ولا يحدد الشدة." data-en="Not a normed test; it does not rate severity.">ليس اختباراً معيارياً ولا يحدد الشدة.</li></ul></article>
+      <article class="g-card"><h2 data-ar="متى" data-en="When">متى</h2><ul><li data-ar="قبل العلاج، ثم كل 3 إلى 6 أشهر تقريباً، وعند نهايته." data-en="Before therapy, about every 3 to 6 months, and at the end.">قبل العلاج، ثم كل 3 إلى 6 أشهر تقريباً، وعند نهايته.</li></ul></article>
+      <article class="g-card"><h2 data-ar="الحساب" data-en="The index">الحساب</h2><ul><li data-ar="كل إجابة من 0 إلى 4، وعبارات القوة تُعكس." data-en="Each answer counts 0 to 4; strengths are reversed.">كل إجابة من 0 إلى 4، وعبارات القوة تُعكس.</li><li data-ar="المؤشر = المتوسط من 100، والأقل أفضل." data-en="The index is the mean out of 100; lower is better.">المؤشر = المتوسط من 100، والأقل أفضل.</li><li data-ar="يلزم نصف أسئلة كل مجال على الأقل." data-en="At least half of each area must be answered.">يلزم نصف أسئلة كل مجال على الأقل.</li></ul></article>
+      <article class="g-card"><h2 data-ar="مع الطفل" data-en="With a child">مع الطفل</h2><ul><li data-ar="16 سؤالاً بثلاث إجابات." data-en="16 questions with three answers.">16 سؤالاً بثلاث إجابات.</li><li data-ar="اقرأ العبارة كما هي، ولا تقترح جواباً." data-en="Read the statement as it is and do not suggest an answer.">اقرأ العبارة كما هي، ولا تقترح جواباً.</li></ul></article>
+    </div>
+  </main>
+</div>
+<div id="print-area" aria-hidden="true"></div>
+</body>
+</html>
