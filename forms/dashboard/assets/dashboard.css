@@ -409,3 +409,9 @@ html[dir=ltr] .fd-dr > svg:last-child { transform: scaleX(-1); }
 .pl-logo { width: 32px; height: 32px; border-radius: 10px; box-shadow: 0 0 0 2px var(--c); }
 .pl-area .fd-done .pl-goals { margin-top: 6px; }
 .pl-sign { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 99px; background: var(--wash); color: var(--muted); font-size: 13px; }
+/* App goals under their long-term goal (logo once). */
+.pl-long { border: 1px solid var(--line, #e5e7eb); border-inline-start: 4px solid var(--c); border-radius: 14px; padding: 10px 12px; margin: 10px 0; background: #fff; }
+.pl-long > header { display: flex; padding-bottom: 6px; align-items: center; gap: 10px; margin-bottom: 4px; }
+.pl-long > header span { display: grid; } .pl-long > header b { font-size: 1rem; } .pl-long > header small { color: var(--muted); font-size: .8rem; }
+.pl-long .pl-goals { margin: 0; } .pl-long .pl-goal.pl-app { grid-template-columns: minmax(0, 1fr) auto; } .pl-long .pl-goal.pl-app > span:empty { display: none; } .pl-long .pl-goal { border: 0; border-top: 1px solid #f1f5f9; border-radius: 0; box-shadow: none; padding-inline: 0; }
+.pl-long-next { margin: 6px 0 0; font-size: .88rem; color: var(--muted); line-height: 1.7; } .pl-long-next > span:first-child { font-weight: 700; color: var(--c); }

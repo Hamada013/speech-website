@@ -30,7 +30,7 @@
     const CATS = {
         history: { name: 'تاريخ الحالة', en: 'Case history', color: '#6d4fc2' }, hearing: { name: 'السمع', en: 'Hearing', color: '#0e7490' },
         language: { name: 'اللغة', en: 'Language', color: '#a14a0a' }, speech: { name: 'الكلام', en: 'Speech', color: '#b0174f' },
-        fluency: { name: 'الطلاقة', en: 'Fluency', color: '#15803d' }, voice: { name: 'الصوت', en: 'Voice', color: '#4338ca' },
+        fluency: { name: 'الطلاقة', en: 'Fluency', color: '#15803d' }, pragmatics: { name: 'استعمال اللغة في التواصل', en: 'Language use (pragmatics)', color: '#be185d' }, voice: { name: 'الصوت', en: 'Voice', color: '#4338ca' },
         aphasia: { name: 'الحبسة', en: 'Aphasia', color: '#9f1239' }, asd: { name: 'التوحد', en: 'Autism', color: '#0369a1' }, other: { name: 'أخرى', en: 'Other', color: '#5b6472' }
     };
     // Forms that save here. Every other form: remind the user to choose whether it should sync before adding it.
@@ -47,6 +47,8 @@
         // M-CHAT and BLAF (ASD/assessment-shared, one app) save through ASD/assessment-shared/cloud.mjs (2026-12-21).
         'm-chat': { cat: 'asd', name: 'M-CHAT', about: 'تحري التوحد، النسخة الأصلية 23 بنداً · 16–30 شهراً', en: 'M-CHAT', aboutEn: 'Autism screening, original 23 items, 16–30 months', url: '../ASD/M-CHAT/index.html', withCase: true },
         'blaf': { cat: 'asd', name: 'ملاحظة مهارات التواصل BLAF', about: 'نقطة البدء في 12 مجالاً للتواصل', en: 'Communication skills BLAF', aboutEn: 'Starting point in 12 communication domains', url: '../ASD/BALF/index.html', withCase: true },
+        // The articulation app's own test (repo articulation, same site), also listed here so it can start from the case (2026-12-21).
+        'articulation-test': { cat: 'speech', name: 'اختبار النطق', about: 'كل صوت في أول الكلمة ووسطها وآخرها · في تطبيق تدريب النطق', en: 'Articulation test', aboutEn: 'Each sound at the start, middle and end of words, in the articulation app', url: 'https://hamada013.github.io/articulation/test/', withCase: true },
         // VB-MAPP is its own app (repo vb-mapp, same site); it sends every finished assessment here (2026-12-10).
         'vb-mapp': { cat: 'asd', name: 'VB-MAPP', about: 'معالم السلوك اللفظي والعوائق', en: 'VB-MAPP', aboutEn: 'Verbal behaviour milestones and barriers', url: 'https://hamada013.github.io/vb-mapp/', withCase: true },
         // The Arabic language battery (repo ac-ec, same site; was AC/EC until 2026-12-21, same form id); it sends every visit here.
@@ -232,7 +234,7 @@
     }
     // Progress: assessments or apps (never on one graph), then a start-to-now row for each line.
     function progressCard(c, forms) {
-        const seg = `<span class="fd-seg2" role="group" aria-label="${W('نوع التقدم', 'Kind of progress')}">${[['ass', W('التقييمات', 'Assessments')], ['app', W('التطبيقات', 'Apps')]].map(([k, n]) => `<button type="button" data-which="${k}" aria-pressed="${which === k}">${n}</button>`).join('')}</span>`;
+        const seg = `<span class="fd-seg2" role="group" aria-label="${W('نوع التقدم', 'Kind of progress')}">${[['ass', W('التقييمات', 'Assessments')], ['app', W('التدخل', 'Intervention')]].map(([k, n]) => `<button type="button" data-which="${k}" aria-pressed="${which === k}">${n}</button>`).join('')}</span>`;
         let body;
         if (which === 'app') body = appProgress(c);
         else {
@@ -401,7 +403,7 @@
         const apps = appsOf(c).map(g => ({ g, st: appGoals(g) }));
         const clinic = plan.goals.map(goal => ({ kind: 'clinic', goal, area: areaOfGoal(c, goal), now: plans().latest(plan, goal), state: goal.status === 'met' ? 'done' : goal.status }));
         const fromApps = apps.flatMap(({ g, st }) => st ? [...st.working.map(r => ({ r, state: 'active' })), ...st.done.map(r => ({ r, state: 'done' })), ...st.next.map(r => ({ r, state: 'next' }))]
-            .map(({ r, state }) => ({ kind: 'app', g, r, temp: st.temporary, area: areaOfApp(c, g.app.id), now: r.percent, state })) : []);
+            .map(({ r, state }) => ({ kind: 'app', g, r, temp: st.temporary, area: CATS[r.area] ? r.area : areaOfApp(c, g.app.id), now: r.percent, state })) : []);
         return { plan, apps, rows: [...clinic, ...fromApps] };
     }
     function carePlan(c, forms) {
@@ -419,11 +421,20 @@
                 <div class="pl-goal-acts">${g.status === 'met' ? `<button type="button" class="fd-soft" data-goal-reopen="${g.id}">${W('إعادة فتح', 'Reopen')}</button>`
                     : `<button type="button" class="fd-soft" data-goal-met="${g.id}">${W('تحقق', 'Achieved')}</button><button type="button" class="fd-soft" data-goal-pause="${g.id}">${g.status === 'paused' ? W('استئناف', 'Resume') : W('إيقاف', 'Pause')}</button>`}
                     <button type="button" class="fd-icon fd-danger" data-goal-del="${g.id}" aria-label="${W('حذف الهدف', 'Delete goal')} ${i}" title="${W('حذف', 'Delete')}">${icon(I.trash)}</button></div></article>`; };
-        const appRow = x => `<article class="pl-goal pl-app${x.state === 'done' ? ' pl-met' : ''}" style="--c:${x.g.app.color}"><img class="pl-logo" src="${x.g.app.logo}" alt="" decoding="async">
-                <div class="pl-goal-text"><b dir="auto">${esc(x.r.text)}</b><small>${esc(appName(x.g.app))}${x.r.long ? ` · ${esc(x.r.long)}` : ''} · ${x.state === 'done' ? W('تحقق في التطبيق', 'achieved in the app') : x.r.by === 'app' ? W('يقيسه التطبيق', 'measured by the app') : x.r.by === 'therapist' ? W('تقييم المعالج في التطبيق', 'therapist rating in the app') : W('لم يُقس بعد', 'not measured yet')}${x.temp ? W(' · خطة مؤقتة', ' · temporary plan') : ''}</small>
+        const appRow = x => `<article class="pl-goal pl-app${x.state === 'done' ? ' pl-met' : ''}" style="--c:${x.g.app.color}">
+                <div class="pl-goal-text"><b dir="auto">${esc(x.r.text)}</b><small>${x.state === 'done' ? W('تحقق في التطبيق', 'achieved in the app') : x.r.by === 'app' ? W('يقيسه التطبيق', 'measured by the app') : x.r.by === 'therapist' ? W('تقييم المعالج في التطبيق', 'therapist rating in the app') : W('لم يُقس بعد', 'not measured yet')}${x.temp ? W(' · خطة مؤقتة', ' · temporary plan') : ''}</small>
                     <span class="pl-meter"><i style="inline-size:${x.now ?? 0}%"></i><s></s></span></div>
                 <strong class="pl-now"><bdi dir="ltr">${x.now == null ? '—' : x.now + '%'}</bdi></strong><span></span></article>`;
         const row = x => x.kind === 'clinic' ? clinicRow(x) : appRow(x);
+        // App goals sit under their long-term goal: the app's logo and the long-term goal once, its short-term goals below,
+        // and what comes next in that goal at the end (2026-12-21: no logo on every goal).
+        const groups = list => { const out = new Map(); for (const x of list) { const key = `${x.g.app.id}|${x.r.longId || x.r.long}`; if (!out.has(key)) out.set(key, []); out.get(key).push(x); } return [...out.values()]; };
+        const longBlock = (list, next = []) => { const x = list[0] || next[0], g = x.g.app;
+            return `<div class="pl-long" style="--c:${g.color}"><header><img class="pl-logo" src="${g.logo}" alt="" decoding="async"><span><b dir="auto">${esc(x.r.long || appName(g))}</b><small>${esc(appName(g))}</small></span></header>
+                ${list.length ? `<div class="pl-goals">${list.map(appRow).join('')}</div>` : ''}${next.length ? `<p class="pl-long-next"><span>${W('التالي', 'Next')}</span> ${next.map(n => `<span dir="auto">${esc(n.r.text)}</span>`).join(' · ')}</p>` : ''}</div>`; };
+        const goalsOf = (list, next = []) => { const clinic = list.filter(x => x.kind === 'clinic'), app = groups(list.filter(x => x.kind === 'app')), nexts = groups(next);
+            const key = gr => `${gr[0].g.app.id}|${gr[0].r.longId || gr[0].r.long}`, used = new Set(app.map(key));
+            return `${clinic.length ? `<div class="pl-goals">${clinic.map(clinicRow).join('')}</div>` : ''}${app.map(gr => longBlock(gr, nexts.find(n => key(n) === key(gr)) || [])).join('')}${nexts.filter(n => !used.has(key(n))).map(n => longBlock([], n)).join('')}`; };
         const area = k => {
             const list = rows.filter(x => x.area === k), act = list.filter(x => x.state === 'active' || x.state === 'paused'), met = list.filter(x => x.state === 'done'), next = list.filter(x => x.state === 'next');
             const tests = [...new Set(forms.filter(a => catOf(a.form) === k && a.form !== 'case-history').map(a => a.form))];
@@ -432,9 +443,8 @@
             const from = [...(signs[k] && !tests.length ? [`<span class="pl-sign">${esc(W(signs[k], WHY_EN[signs[k]] || signs[k]))}</span>`] : []), ...tests.map(f => `<button type="button" class="fd-chip" data-report="${f}">${esc(formName(f))}</button>`), ...on.map(x => `<button type="button" class="fd-chip fd-chip-app" style="--app:${x.g.app.color}" data-app-report="${x.g.app.id}">${esc(appName(x.g.app))}</button>`)].join('');
             return `<section class="pl-area" style="--cat:${CATS[k].color}"><header><h3>${esc(catName(k))}</h3><span class="pl-from">${from}</span></header>
                 ${offer ? `<div class="pl-offer"><span>${OFFER_WHY[k] ? W(...OFFER_WHY[k]) : W(`لا يوجد تطبيق لهذا المجال بعد. المقترح: «${offer.name}».`, `No app for this area yet. Suggested: ${offer.en}.`)}</span><button type="button" class="fd-soft" data-app-on="${offer.id}">${W('فتح التطبيق للطفل', 'Turn the app on')}</button></div>` : ''}
-                ${act.length ? `<div class="pl-goals">${act.slice(0, 6).map(row).join('')}</div>${act.length > 6 ? `<details class="fd-done"><summary>${W('باقي الأهداف', 'The other goals')} <b>${act.length - 6}</b></summary><div class="pl-goals">${act.slice(6).map(row).join('')}</div></details>` : ''}` : `<p class="fd-note">${W('لا أهداف حالية في هذا المجال.', 'No current goals in this area.')}</p>`}
-                ${met.length ? `<details class="fd-done"><summary>${W('تحققت', 'Achieved')} <b>${met.length}</b></summary><div class="pl-goals">${met.map(row).join('')}</div></details>` : ''}
-                ${next.length ? `<h4 class="fd-h4">${W('القادمة', 'Next')}</h4><ul class="fd-next">${next.map(x => `<li dir="auto">${esc(x.r.text)} <small>${esc(appName(x.g.app))}</small></li>`).join('')}</ul>` : ''}</section>`;
+                ${act.length || next.length ? goalsOf(act, next) : `<p class="fd-note">${W('لا أهداف حالية في هذا المجال.', 'No current goals in this area.')}</p>`}
+                ${met.length ? `<details class="fd-done"><summary>${W('تحققت', 'Achieved')} <b>${met.length}</b></summary>${goalsOf(met)}</details>` : ''}</section>`;
         };
         const kpi = (n, label) => `<div><strong>${n}</strong><span>${label}</span></div>`;
         return `<div class="pl"><header class="pl-head"><h2>${W('خطة التدخل', 'Intervention plan')}</h2><small>${W('تُبنى تلقائياً من التقييمات والتطبيقات · يتحقق الهدف عند 80%', 'Built by itself from the assessments and the apps · a goal is achieved at 80%')}</small></header>

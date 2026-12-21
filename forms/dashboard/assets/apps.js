@@ -237,10 +237,10 @@
             const manualFirst = goal.rating != null && (!est?.last || (manualAt && manualAt >= est.last));
             const value = manualFirst ? goal.rating : est?.percent ?? goal.rating ?? null;
             const long = b.short(goal.id).long;
-            return { id: goal.id, text: b.short(goal.id).text, long: long?.title || '', percent: value, achieved: goal.achieved || est?.achieved || null, by: manualFirst ? 'therapist' : est ? 'app' : null };
+            return { id: goal.id, text: b.short(goal.id).text, long: long?.title || '', longId: long?.id || '', area: long?.area || '', percent: value, achieved: goal.achieved || est?.achieved || null, by: manualFirst ? 'therapist' : est ? 'app' : null };
         });
         const done = rows.filter(r => r.achieved), working = rows.filter(r => !r.achieved);
-        let next = []; try { next = (b.suggest?.(plan.goals.map(g => g.id), done.map(r => r.id)) || []).map(id => ({ id, text: b.short(id)?.text || id, long: b.short(id)?.long?.title || '' })); } catch { /* none */ }
+        let next = []; try { next = (b.suggest?.(plan.goals.map(g => g.id), done.map(r => r.id)) || []).map(id => ({ id, text: b.short(id)?.text || id, long: b.short(id)?.long?.title || '', longId: b.short(id)?.long?.id || '', area: b.short(id)?.long?.area || '' })); } catch { /* none */ }
         const measured = rows.filter(r => r.percent != null);
         return { done, working, next, temporary, percent: measured.length ? Math.round(sum(measured, 'percent') / measured.length) : null };
     }
