@@ -19,6 +19,8 @@ svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; s
 .fd-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: 14px; background: transparent; text-decoration: none; }
 .fd-icon:hover { background: var(--wash); }
 #fd-cloud.on { color: var(--accent); background: #e7f3f0; }
+.fd-hub { color: #fff; background: linear-gradient(135deg, #0e7490, #2f8f63); }
+.fd-hub:hover { background: linear-gradient(135deg, #0b6278, #267a54); }
 .fd-main { width: min(100%, 1440px); margin: 0 auto; padding: 16px 16px max(24px, env(safe-area-inset-bottom)); }
 .fd-lang { font-weight: 800; font-size: 15px; background: var(--wash); }
 html[dir=ltr] .fd-flip { transform: scaleX(-1); }
@@ -40,14 +42,6 @@ html[dir=ltr] .fd-flip { transform: scaleX(-1); }
 .fd-soft-icon:disabled { opacity: .45; cursor: default; }
 
 /* Gate */
-.fd-gate { max-width: 380px; margin: 12vh auto 0; padding: 28px; text-align: center; background: var(--sheet); border-radius: 28px; box-shadow: var(--lift); }
-.fd-gate > svg { width: 48px; height: 48px; color: #0369a1; }
-.fd-gate h2 { margin: 8px 0 4px; }
-.fd-gate p { color: var(--muted); margin: 0 0 14px; }
-.fd-gate form { display: flex; gap: 8px; }
-.fd-gate input { flex: 1; min-width: 0; height: 48px; border: 1px solid #cfd8df; border-radius: 14px; padding: 0 14px; font-size: 18px; text-align: center; }
-.fd-gate button { height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--ink); color: #fff; font-weight: 700; }
-#fd-gate-error { color: var(--danger); margin: 10px 0 0; }
 
 /* Buttons */
 .fd-primary, .fd-soft { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; }

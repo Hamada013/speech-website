@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Clinic board (was the forms dashboard): every case (children and adults) with its synced assessment forms and its
-     intervention, from the clinic database. Reached from the round button on forms.html. Therapist only (013). -->
+     intervention, from the clinic database. Reached from the round button on forms.html. Therapist only; the data stays behind the clinic's Google sign-in. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -23,16 +23,9 @@
   <div class="fd-brand"><h1 data-ar="لوحة العيادة" data-en="Clinic board">لوحة العيادة</h1><p data-ar="التقييمات والتدخل في ملف واحد" data-en="Assessments and intervention in one file">التقييمات والتدخل في ملف واحد</p></div>
   <button type="button" class="fd-icon fd-lang" id="fd-lang" aria-label="English" title="English">EN</button>
   <button type="button" class="fd-icon" id="fd-cloud" hidden aria-label="تسجيل الدخول إلى قاعدة بيانات العيادة" title="تسجيل الدخول إلى قاعدة بيانات العيادة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg></button>
-  <button type="button" class="fd-icon" id="fd-lock" hidden data-label-ar="قفل اللوحة" data-label-en="Lock the board" aria-label="قفل اللوحة" title="قفل اللوحة"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></button>
+  <a class="fd-icon fd-hub" href="../hub/" data-label-ar="عيادتي" data-label-en="My clinic" aria-label="عيادتي" title="عيادتي"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><circle cx="17.5" cy="17.5" r="3.5"/></svg></a>
 </header>
 <main class="fd-main">
-  <section id="fd-gate" class="fd-gate" hidden aria-labelledby="fd-gate-title">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
-    <h2 id="fd-gate-title" data-ar="للمعالج فقط" data-en="Therapist only">للمعالج فقط</h2>
-    <p id="fd-gate-help" data-ar="أدخل كلمة مرور المعالج لعرض ملفات الحالات." data-en="Enter the therapist password to see the case files.">أدخل كلمة مرور المعالج لعرض ملفات الحالات.</p>
-    <form><input type="password" inputmode="numeric" autocomplete="off" maxlength="8" data-label-ar="كلمة مرور المعالج" data-label-en="Therapist password" aria-label="كلمة مرور المعالج" aria-describedby="fd-gate-help fd-gate-error"><button type="submit" data-ar="دخول" data-en="Enter">دخول</button></form>
-    <p id="fd-gate-error" role="alert" hidden data-ar="كلمة المرور غير صحيحة." data-en="Wrong password.">كلمة المرور غير صحيحة.</p>
-  </section>
   <div id="fd-shell" class="fd-shell" hidden>
     <aside id="fd-list" class="fd-side" aria-labelledby="fd-list-title">
       <div class="fd-list-head">

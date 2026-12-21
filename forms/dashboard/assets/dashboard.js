@@ -13,8 +13,10 @@
    Opened from a file or with ?demo, it runs on sample cases kept in memory (nothing is saved). */
 (() => {
     'use strict';
-    const LOCK_KEY = 'speech-dashboard-therapist', UNLINKED = 'speech-forms-unlinked', PASSWORD = '013';
+    const UNLINKED = 'speech-forms-unlinked';
     const DEMO = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
+    // «عيادتي» (forms/hub, 2026-12-21) loads this file for the same data, reports and dialogs and draws its own screens.
+    const HUB = document.body?.hasAttribute('data-hub'), LOGO = HUB ? '../dashboard/assets/logo-128.webp' : 'assets/logo-128.webp';
     const $ = s => document.querySelector(s);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const get = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
@@ -79,7 +81,9 @@
         return W(`${y} ${y >= 3 && y <= 10 ? 'سنوات' : 'سنة'}`, `${y} years`);
     }
     // Dates stay year-month-day in Arabic lines (without the isolate, an Arabic word before them flips the order).
-    const dt = s => s ? `<bdi dir="ltr">${esc(s)}</bdi>` : '';
+    // Day/month/year in numbers (12/12/2026), decided 2026-12-21.
+    const dmy = s => { const t = String(s ?? ''), m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t) || /^()(\d{2})-(\d{2})$/.exec(t); return m ? `${+m[3]}/${+m[2]}${m[1] ? '/' + m[1] : ''}` : t; };
+    const dt = s => s ? `<bdi dir="ltr">${esc(dmy(s))}</bdi>` : '';
     const genderName = g => ({ male: W('ذكر', 'male'), female: W('أنثى', 'female') }[g] || '');
 
     // ---- The database (or sample cases in memory) ----
@@ -88,16 +92,17 @@
     const norm = s => (C?.normalizeName || (x => String(x).trim().toLowerCase()))(s);
     const code = c => c?.code ? (C?.formatCode ? C.formatCode(c.code) : c.code) : '';
     let cases = [], assess = new Map(), recs = new Map(), user = null, state = 'idle', error = '', filter = 'all';
-    async function refresh() {
+    // quiet: «عيادتي» updates by itself in the background; the screen keeps the old data until the new arrives.
+    async function refresh(quiet = false) {
         if (!C) { state = 'none'; return route(); }
-        state = 'loading'; route();
+        if (!quiet || state !== 'ready') { state = 'loading'; route(); }
         try {
             const list = await C.children();
             const all = await Promise.all(list.map(c => C.assessments(c.id).catch(() => [])));
             const got = await Promise.all(list.map(c => C.records ? C.records(c.id).catch(() => []) : []));
             devs = C.devices ? await C.devices().catch(() => []) : [];
             cases = list; assess = new Map(list.map((c, i) => [c.id, all[i]])); recs = new Map(list.map((c, i) => [c.id, got[i]])); appCache.clear(); autoSeen.clear(); state = 'ready';
-        } catch (e) { state = 'error'; error = C.explain?.(e) || W('تعذّر التحميل.', 'Could not load.'); }
+        } catch (e) { if (quiet && state === 'ready') return; state = 'error'; error = C.explain?.(e) || W('تعذّر التحميل.', 'Could not load.'); }
         route();
     }
     // The rehab plan is kept with the assessments (id 'rehab-plan') but is not a form: it has its own tab.
@@ -118,11 +123,13 @@
     function dropUnlinked(id) { if (DEMO) demoUnlinked = demoUnlinked.filter(x => x.id !== id); else put(UNLINKED, get(UNLINKED, []).filter(x => x.id !== id)); }
 
     // ---- Screens: gate, then the side list and the case file (#case/<id>/<tab>[/<kind>]) ----
-    const isOpen = () => { try { return localStorage.getItem(LOCK_KEY) === 'on'; } catch { return false; } };
-    function setOpen(on) { try { on ? localStorage.setItem(LOCK_KEY, 'on') : localStorage.removeItem(LOCK_KEY); } catch { /* private mode */ } route(); }
+    // No 013 gate since 2026-12-21: only the therapist reaches this page, and the data stays behind the clinic's Google
+    // sign-in. The lock button became «عيادتي».
+    const isOpen = () => true;
     // Tabs: summary, assess (optionally one kind of form), care. Old addresses still work: a kind of form opens the
     // assessments tab on that kind, 'plan' opens the intervention tab.
     function where() {
+        if (HUB) { const id = window.FDHub?.childId?.(); return id ? { id, tab: 'summary', kind: '' } : null; }
         const m = /^#case\/([^/]+)(?:\/(\w+))?(?:\/(\w+))?/.exec(location.hash); if (!m) return null;
         let tab = m[2] || 'summary', kind = m[3] || '';
         if (tab === 'plan') tab = 'care'; else if (CATS[tab]) { kind = tab; tab = 'assess'; } else if (!['summary', 'assess', 'care'].includes(tab)) tab = 'summary';
@@ -133,8 +140,9 @@
     const sideOpen = () => get(SIDE_KEY, true) !== false;
     function toggleSide() { if (wide()) put(SIDE_KEY, !sideOpen()); else drawer = !drawer; route(); }
     function route() {
+        if (HUB) return window.FDHub?.render?.();
         const open = isOpen(), at = where();
-        $('#fd-gate').hidden = open; $('#fd-lock').hidden = !open; $('#fd-cloud').hidden = !open || !C; $('#fd-side-toggle').hidden = !open;
+        $('#fd-cloud').hidden = !open || !C; $('#fd-side-toggle').hidden = !open;
         $('#fd-cloud').classList.toggle('on', !!user);
         const cloudLabel = user ? W('حساب العيادة: متصل', 'Clinic account: signed in') : W('تسجيل الدخول إلى قاعدة بيانات العيادة', 'Sign in to the clinic database');
         $('#fd-cloud').setAttribute('aria-label', cloudLabel); $('#fd-cloud').title = cloudLabel;
@@ -143,7 +151,6 @@
         shell.classList.toggle('closed', !sideOpen()); shell.classList.toggle('drawer', drawer); shell.classList.toggle('has-case', !!found);
         const sideLabel = W('قائمة الحالات', 'Cases list'); $('#fd-side-toggle').setAttribute('aria-label', sideLabel); $('#fd-side-toggle').title = sideLabel;
         $('#fd-side-toggle').setAttribute('aria-expanded', String(wide() ? sideOpen() : drawer));
-        if (!open) { const input = $('#fd-gate input'); input.value = ''; input.focus(); return; }
         renderList(found);
         if (found) renderCase(found, at.tab, at.kind); else $('#fd-case').innerHTML = `<p class="fd-pick-note">${W('اختر حالة من القائمة.', 'Choose a case from the list.')}</p>`;
     }
@@ -362,7 +369,7 @@
         if (appGoals(g) === undefined) A.bank(g.app).then(() => setTimeout(() => { if (panel.open) draw(); }, 0));
     }
     function printApp(c, g) {
-        $('#fd-print').innerHTML = `<div class="rp"><header><img src="assets/logo-128.webp" alt=""><div><h1>${esc(c.name)}</h1><p>تقرير ${esc(g.app.name)} · SLP. AhmadGhanem</p></div></header>
+        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>تقرير ${esc(g.app.name)} · SLP. AhmadGhanem</p></div></header>
             <table class="kv">${[['الاسم', c.name], ['الرقم', code(c)], ['العمر', age(c.birth)], ['التاريخ', new Date().toISOString().slice(0, 10)]].filter(r => r[1]).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
             ${appReportHtml(c, g, true)}</div>`;
         const title = document.title; document.title = `${c.name} - ${g.app.name}`;
@@ -646,7 +653,7 @@
             + (points ? '' : `<line x1="${L}" x2="${W - R}" y1="${py(80)}" y2="${py(80)}" class="g80"/><text x="${L - 8}" y="${py(80) + 4}" class="t t80" text-anchor="end">80%</text>`);
         // Date labels: every one when few, otherwise about six spread evenly.
         const every = Math.max(1, Math.ceil(n / (small ? 4 : 7)));
-        const xs = dates.map((d, x) => x % every && x !== n - 1 ? '' : `<text x="${px(x)}" y="${H - 10}" class="t" text-anchor="middle">${esc(String(d).slice(5))}</text>`).join('');
+        const xs = dates.map((d, x) => x % every && x !== n - 1 ? '' : `<text x="${px(x)}" y="${H - 10}" class="t" text-anchor="middle">${esc(dmy(String(d).slice(5)))}</text>`).join('');
         const color = (s, i) => s[2] || COLORS[i % COLORS.length];
         const lines = series.map((s, i) => { const pts = s[1]; return `<g style="--c:${color(s, i)}">${pts.length > 1 ? `<polyline points="${pts.map(p => `${px(p.x)},${py(p.y)}`).join(' ')}"/>` : ''}${pts.map(p => `<circle cx="${px(p.x)}" cy="${py(p.y)}" r="4.5"/>`).join('')}</g>`; }).join('');
         const legend = series.map((s, i) => `<li style="--c:${color(s, i)}"><span aria-hidden="true"></span>${esc(s[0])} <b>${s[1].length ? s[1][s[1].length - 1].y + unit : '—'}</b></li>`).join('');
@@ -664,7 +671,7 @@
         return charts(formsOf(c.id).filter(a => dayOf(a) <= last), true);
     }
     function printPlan(c) {
-        $('#fd-print').innerHTML = `<div class="rp"><header><img src="assets/logo-128.webp" alt=""><div><h1>${esc(c.name)}</h1><p>خطة التدخل · SLP. AhmadGhanem</p></div></header>
+        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>خطة التدخل · SLP. AhmadGhanem</p></div></header>
             <table class="kv">${[['الاسم', c.name], ['الرقم', code(c)], ['العمر', age(c.birth)], ['التاريخ', new Date().toISOString().slice(0, 10)]].filter(r => r[1]).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
             ${planReport(c)}</div>`;
         const title = document.title; document.title = `${c.name} - خطة التدخل`;
@@ -673,7 +680,7 @@
     }
     function print(c, list) {
         const meta = [['الاسم', c.name], ['الرقم', code(c)], ['العمر', age(c.birth)], ['الجنس', genderName(c.gender)]].filter(r => r[1]);
-        $('#fd-print').innerHTML = `<div class="rp"><header><img src="assets/logo-128.webp" alt=""><div><h1>${esc(c.name)}</h1><p>ملف الحالة · SLP. AhmadGhanem</p></div></header>
+        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>ملف الحالة · SLP. AhmadGhanem</p></div></header>
             <table class="kv">${meta.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
             ${printChart(c, list)}
             ${list.map(a => `<article><h2>${esc(a.title || a.form)} <small>${dt(dayOf(a))}${a.examiner ? ` · ${esc(a.examiner)}` : ''}</small></h2>${sectionsHtml(a)}</article>`).join('')}</div>`;
@@ -896,13 +903,13 @@
         }
     });
     document.addEventListener('DOMContentLoaded', () => {
-        $('#fd-gate form').onsubmit = event => {
-            event.preventDefault();
-            const input = $('#fd-gate input'), ok = input.value.trim() === PASSWORD;
-            $('#fd-gate-error').hidden = ok;
-            if (ok) setOpen(true); else { input.value = ''; input.focus(); }
-        };
-        $('#fd-lock').onclick = () => setOpen(false);
+        if (HUB) {
+            $('#fd-panel').addEventListener('click', event => { if (event.target === $('#fd-panel')) $('#fd-panel').close(); });
+            dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+            if (!C) { state = 'none'; return route(); }
+            C.onUser(u => { user = u; if (u) refresh(); else { cases = []; assess = new Map(); state = 'signed-out'; route(); } });
+            return route();
+        }
         $('#fd-cloud').onclick = async () => {
             if (!user) return C.signIn().catch(() => {});
             openDialog(`<h2 id="fd-dialog-title">حساب العيادة</h2><p>متصل: <bdi dir="ltr">${esc(user.email || '')}</bdi></p>
@@ -995,6 +1002,7 @@
             goals: g.map((text, i) => ({ id: 'g' + i, text, source: i === 2 ? 'هدف خاص' : 'المهارات السمعية', added: day(60), status: 'active' })),
             sessions: marks.map((row, w) => ({ id: 's' + w, date: day(58 - w * 7), source: 'clinic', activity: ['طبل وجرس', 'صور الحيوانات', 'أوامر اللعب'][w % 3], scores: Object.fromEntries(row.map((v, i) => ['g' + i, v]).filter(x => x[1] != null)) })) } });
         Object.values(store).forEach(list => list.forEach(a => { a.id = id(); }));
+        kids.forEach((k, i) => { k.created ||= day([200, 150, 95, 60, 30, 4][i] ?? 10) + 'T09:00:00Z'; });
         demoUnlinked = [{ id: 'u1', kept: today.toISOString(), details: sp(day(1), [['أصوات لنج', 83], ['تعرّف الكلمات بالصور', 58]]) }];
         demoUnlinked[0].details.child = { name: 'كريم عباس' };
         const devices = [{ id: 'dev1', label: 'iPad الأهل', role: 'parents', children: ['d1'], joined: day(40) }, { id: 'dev2', label: 'هاتف الأم', role: 'parents', children: ['d1'], joined: day(12) }];
@@ -1002,9 +1010,9 @@
         const ans = (n, right) => Array.from({ length: n }, (_, i) => ({ correct: i < right }));
         const rec = (app, child, role = 'therapist') => ({ id: `${app}_demo`, app, device: 'demo', role, label: role === 'parents' ? 'جهاز الأهل' : 'iPad العيادة', updated: day(1), child });
         const sound = (pairs, goals) => ({ id: 'a1', name: 'ليان سليمان', level: 'easy', soundApps: { 'auditory-rehabilitation': { sessions: pairs.map(([d, skill, n, r], i) => ({ id: 'q' + i, date: day(d) + 'T10:00:00Z', kind: 'assessment', skill, records: ans(n, r) })).concat([{ id: 'p1', date: day(9) + 'T10:00:00Z', kind: 'practice', skill: 'detection', records: [] }]), intervention: { goals } } } });
-        const vocChild = { id: 'v1', name: 'سارة يوسف', level: 'moderate', intervention: { goals: [{ id: 'S1.2', rating: 60, history: [{ date: day(2) }] }, { id: 'S2.2' }, { id: 'S2.3', rating: 40, history: [{ date: day(2) }] }, { id: 'S1.1', rating: 100, achieved: day(20) }] },
+        const vocChild = { id: 'v1', name: 'سارة يوسف', level: 'moderate', intervention: { goals: [{ id: 'food.c4' }, { id: 'food.name' }, { id: 'animals.c4' }, { id: 'food.c2', rating: 100, achieved: day(20) }] },
             sessions: [[40, 'test', 'receptive', 8, 4], [33, 'rapid', 'expressive', 8, 2], [25, 'test', 'receptive', 8, 5], [18, 'rapid', 'expressive', 8, 3], [10, 'test', 'receptive', 8, 6], [4, 'rapid', 'expressive', 8, 5], [2, 'test', 'receptive', 8, 7]]
-                .map(([d, source, domain, n, r], i) => ({ id: 's' + i, date: day(d) + 'T11:00:00Z', kind: 'assessment', source, domain, records: ans(n, r).map((x, k) => ({ key: `${k + 1}-1`, domain, correct: x.correct ? 1 : 0, total: 1 })) }))
+                .map(([d, source, domain, n, r], i) => ({ id: 's' + i, date: day(d) + 'T11:00:00Z', kind: 'assessment', source, domain, difficulty: 'moderate', records: ans(n, r).map((x, k) => ({ key: k % 2 ? `15_${k + 1}` : `5_${k + 1}`, domain, correct: x.correct ? 1 : 0, total: 1 })) }))
                 .concat([{ id: 'w1', date: day(6) + 'T11:00:00Z', kind: 'practice', source: 'workplace', records: [] }]) };
         const senbChild = { id: 'b1', name: 'سارة يوسف', level: 'easy', senb: { level: 'easy', sessions: [[30, 3, 1], [16, 3, 2], [3, 3, 2]].map(([d, n, r], i) => ({ id: 'j' + i, date: day(d) + 'T12:00:00Z', kind: 'assessment', source: 'comprehension', records: ans(n, r).map(x => ({ domain: 'receptive', correct: x.correct ? 1 : 0, total: 1 })) })) } };
         const recStore = {
@@ -1038,4 +1046,14 @@
         };
     }
     async function demoMerge(keep, drop) { C.merge(keep, drop); }
+
+    // What «عيادتي» uses (forms/hub/hub.js): the same cases, reports, charts, dialogs and saving.
+    window.FDBoard = {
+        get cases() { return cases; }, get state() { return state; }, get error() { return error; }, get user() { return user; }, get lang() { return lang; },
+        get demo() { return DEMO; }, dmy, get dialog() { return dialog; }, C, A, CATS, FORMS, CHARTS, POINTS, COLORS, PLAN_ID, I, icon, esc, dt, W, age, code, catOf, catName, formName, dayOf, dayIso,
+        refresh, formsOf, catsOf, appsOf, appGoals, bankOf, appName, skillName, sourceName, appGoalsHtml, appChart, appReportHtml,
+        charts, chart, lineChart, seriesOf, sectionsHtml, newAssessment, openDialog, openReport, print, printApp, areasOf, monthsOld,
+        setLang(value) { lang = value === 'en' ? 'en' : 'ar'; put(LANG_KEY, lang); route(); },
+        forget(id) { appCache.delete(id); }
+    };
 })();

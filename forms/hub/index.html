@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- «عيادتي | My clinic»: the therapist's app (iPad and Mac). Pick a child once; every app of that child opens on that
+     child; every report and assessment shows and prints from here. Reached from the clinic board's «عيادتي» button.
+     The data stays behind the clinic's Google sign-in. Uses the board's code (../dashboard/assets). -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="عيادتي">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>عيادتي | My clinic</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../dashboard/assets/dashboard.css">
+<link rel="stylesheet" href="hub.css">
+<script defer src="https://hamada013.github.io/vb-mapp/assets/avatars.js"></script>
+<script defer src="../speech-cloud.js"></script>
+<script defer src="../dashboard/assets/plan.js"></script>
+<script defer src="../dashboard/assets/apps.js"></script>
+<script defer src="hub.js"></script>
+<script defer src="../dashboard/assets/dashboard.js"></script>
+</head>
+<body data-hub>
+<header class="hub-bar">
+  <img class="hub-logo" src="icons/icon-192.png" width="40" height="40" alt="">
+  <h1 data-ar="عيادتي" data-en="My clinic">عيادتي</h1>
+  <span class="hub-sp"></span>
+  <button type="button" class="fd-icon" id="hub-sum" aria-pressed="false" data-label-ar="الملخص" data-label-en="Summary" aria-label="الملخص" title="الملخص"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+  <button type="button" class="fd-icon fd-lang" id="hub-lang" aria-label="English" title="English">EN</button>
+  <button type="button" class="fd-icon" id="hub-cloud" hidden data-label-ar="حساب العيادة" data-label-en="Clinic account" aria-label="حساب العيادة" title="حساب العيادة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg></button>
+  <a class="fd-icon" href="../dashboard/" data-label-ar="لوحة العيادة" data-label-en="Clinic board" aria-label="لوحة العيادة" title="لوحة العيادة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3M9 3h6v3H9z"/></svg></a>
+</header>
+<main id="hub-main" class="hub-main"><div class="hub-msg"><p>جارٍ التحميل…</p></div></main>
+<noscript><p class="fd-empty">فعّل JavaScript لعرض «عيادتي».</p></noscript>
+<dialog id="hub-sheet" class="hub-sheet" aria-labelledby="hub-sheet-title"></dialog>
+<dialog id="fd-dialog" class="fd-dialog" aria-labelledby="fd-dialog-title"></dialog>
+<dialog id="fd-panel" class="fd-panel" aria-labelledby="fd-panel-title"></dialog>
+<div id="fd-print" aria-hidden="true"></div>
+</body>
+</html>
