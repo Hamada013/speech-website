@@ -4,8 +4,8 @@ const card=(title,ar,description,arDescription,href,icon)=>({title,ar,descriptio
 const history=card('Case history','تاريخ الحالة','Short first interview for children, teens and adults.','مقابلة أولى قصيرة للأطفال واليافعين والبالغين.','forms/case-history/index.html','clipboard');
 const oral=card('Oral motor examination','الفحص الحركي الفموي','Document oral structure and function.','توثيق البنية والوظيفة الفموية.','forms/speech/oral-motor-exam/index.html','smile');
 const ddk=card('DDK recording & analysis','تسجيل وتحليل DDK','Record repeated syllables and review motor-speech observations.','تسجيل المقاطع المتكررة ومراجعة ملاحظات الكلام الحركي.','forms/speech/DDK/index.html','wave');
-// Language is one app since 2026-12-21: AC/EC (repo ac-ec). The old language forms were deleted and forward there.
-const language={...card('Language · AC/EC','اللغة · AC/EC','Auditory comprehension and expressive communication, with language age and reports.','الفهم السمعي والتعبير التواصلي، مع العمر اللغوي والتقارير.','https://hamada013.github.io/ac-ec/','messages'),logo:'https://hamada013.github.io/ac-ec/icons/icon-192.png'};
+// Language is one app since 2026-12-21: the Arabic language battery (repo ac-ec), card «اختبار اللغة: الاستقبالية/الإنتاجية». The old language forms were deleted and forward there.
+const language={...card('Language test: receptive / expressive','اختبار اللغة: الاستقبالية/الإنتاجية','Our Arabic language battery from birth to 12:11, with language age and reports.','بطارية اللغة العربية من الولادة حتى 12:11، مع العمر اللغوي والتقارير.','https://hamada013.github.io/ac-ec/','messages'),logo:'https://hamada013.github.io/ac-ec/icons/icon-192.png'};
 const speech=card('Speech','الكلام','Speech sounds and oral motor assessments.','تقييم أصوات الكلام والوظائف الحركية الفموية.','forms/speech/index.html','speech');
 const asd=card('Autism','التوحد','Screening and communication assessment forms.','نماذج التحري وتقييم التواصل.','forms/ASD/index.html','people');
 const hearing=card('Hearing','السمع','Listening observations and auditory skills.','ملاحظات الاستماع والمهارات السمعية.','forms/Hearing/index.html','ear');
