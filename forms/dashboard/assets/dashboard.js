@@ -49,7 +49,8 @@
         // M-CHAT and BLAF (ASD/assessment-shared, one app) save through ASD/assessment-shared/cloud.mjs (2026-12-21).
         'm-chat': { cat: 'asd', name: 'M-CHAT', about: 'تحري التوحد، النسخة الأصلية 23 بنداً · 16–30 شهراً', en: 'M-CHAT', aboutEn: 'Autism screening, original 23 items, 16–30 months', url: '../ASD/M-CHAT/index.html', withCase: true },
         'blaf': { cat: 'asd', name: 'ملاحظة مهارات التواصل BLAF', about: 'نقطة البدء في 12 مجالاً للتواصل', en: 'Communication skills BLAF', aboutEn: 'Starting point in 12 communication domains', url: '../ASD/BALF/index.html', withCase: true },
-        // The articulation app's own test (repo articulation, same site), also listed here so it can start from the case (2026-12-21).
+        // The articulation app's own test (repo articulation, same site), also listed here so it can start from the case; it
+    // opens the case from ?case= and sends every test here by itself (2026-12-21).
         'articulation-test': { cat: 'speech', name: 'اختبار النطق', about: 'كل صوت في أول الكلمة ووسطها وآخرها · في تطبيق تدريب النطق', en: 'Articulation test', aboutEn: 'Each sound at the start, middle and end of words, in the articulation app', url: 'https://hamada013.github.io/speech-sound-arctic-/test/', withCase: true },
         // VB-MAPP is its own app (repo vb-mapp, same site); it sends every finished assessment here (2026-12-10).
         'vb-mapp': { cat: 'asd', name: 'VB-MAPP', about: 'معالم السلوك اللفظي والعوائق', en: 'VB-MAPP', aboutEn: 'Verbal behaviour milestones and barriers', url: 'https://hamada013.github.io/vb-mapp/', withCase: true },
@@ -614,7 +615,9 @@
         ['ac-ec', 'العمر اللغوي عبر الزيارات', 'Language age over visits'], ['ssi-4', 'شدة التأتأة SSI-4 عبر الزيارات', 'Stuttering severity SSI-4 over visits'], ['oases', 'تأثير التأتأة OASES عبر الزيارات', 'Stuttering impact OASES over visits'], ['my-speech', 'أنا وكلامي: أثر التأتأة عبر الزيارات', 'Me and my speech over visits'],
         // One form can have more than one chart: the 4th item names its POINTS (VHI-10 and GRBAS have different scales, never one axis).
         ['voice-assessment', 'VHI-10 عبر الزيارات', 'VHI-10 over visits', 'vhi-10'], ['voice-assessment', 'GRBAS عبر الزيارات', 'GRBAS over visits', 'grbas'], ['svhi', 'SVHI عبر الزيارات', 'SVHI over visits'],
-        ['m-chat', 'M-CHAT عبر الزيارات', 'M-CHAT over visits'], ['blaf', 'BLAF: مجموع المجالات عبر الزيارات', 'BLAF total over visits']];
+        ['m-chat', 'M-CHAT عبر الزيارات', 'M-CHAT over visits'], ['blaf', 'BLAF: مجموع المجالات عبر الزيارات', 'BLAF total over visits'],
+        // The articulation test (test/assets/clinic-link.js in the articulation repo): % correct overall and per position.
+        ['articulation-test', 'اختبار النطق: الصحيح عبر الزيارات', 'Articulation test: correct over visits']];
     // SSI-4 saves points («24 من 56»), not %, and lower is better: its graph has its own axis and no 80% line.
     const POINTS = { 'ssi-4': { max: 56, ticks: [0, 14, 28, 42, 56], note: 'الدرجة من 56، الأقل أفضل', noteEn: 'Score out of 56, lower is better' },
         'oases': { min: 1, max: 5, ticks: [1, 2, 3, 4, 5], note: 'من 1 إلى 5، الأقل أفضل', noteEn: '1 to 5, lower is better' },
