@@ -1,8 +1,12 @@
-/* Forms dashboard: the clinic's cases (children and adults, the same list and 6-digit numbers as the reports page)
-   and every assessment form saved for them. Opened from forms.html; therapist only.
-   - List: search by name or number, filters by kind of form, plain rows (name, number · last assessment, form badges).
-   - Case file: one tab per kind of form, each saved form opens in full (every section and answer), PDF of the whole
-     file or one session, «تقييم جديد» opens a syncing form with the case already chosen.
+/* Clinic board (was the forms dashboard; one page for assessments and intervention, decided 2026-12-21).
+   The clinic's cases (children and adults, the same list and 6-digit numbers as the reports page) and everything saved
+   for them. Opened from forms.html (and the tools page); therapist only. Arabic, or English with the EN button.
+   - Side list (folds away with the list button): search by name or number, filters, status tags («يحتاج تقييماً»,
+     «ضمن البحث»). On phones it is its own screen.
+   - Case file, three tabs: الملخص (quick numbers, progress with an assessments / apps switch, start-to-now rows, goals
+     being worked on), التقييمات (charts and every saved form in full, by kind), التدخل (the rehab plan; the app account
+     and app progress join it). Tapping a start-to-now row opens that form's full report with its PDF.
+   - «تقييم جديد» opens a syncing form with the case already chosen.
    - + adds a case (decided 2026-12-10: this dashboard and the reports page may add cases; forms and apps never do).
    - «غير مرتبطة»: forms that could not be saved under a case wait on this device until attached with one tap.
    - «دمج حالتين»: moves one case's forms and app progress into the other, after one confirmation.
@@ -24,23 +28,23 @@
 
     // ---- Kinds of form ----
     const CATS = {
-        history: { name: 'تاريخ الحالة', color: '#6d4fc2' }, hearing: { name: 'السمع', color: '#0e7490' },
-        language: { name: 'اللغة', color: '#a14a0a' }, speech: { name: 'الكلام', color: '#b0174f' },
-        fluency: { name: 'الطلاقة', color: '#15803d' }, voice: { name: 'الصوت', color: '#4338ca' },
-        aphasia: { name: 'الحبسة', color: '#9f1239' }, asd: { name: 'التوحد', color: '#0369a1' }, other: { name: 'أخرى', color: '#5b6472' }
+        history: { name: 'تاريخ الحالة', en: 'Case history', color: '#6d4fc2' }, hearing: { name: 'السمع', en: 'Hearing', color: '#0e7490' },
+        language: { name: 'اللغة', en: 'Language', color: '#a14a0a' }, speech: { name: 'الكلام', en: 'Speech', color: '#b0174f' },
+        fluency: { name: 'الطلاقة', en: 'Fluency', color: '#15803d' }, voice: { name: 'الصوت', en: 'Voice', color: '#4338ca' },
+        aphasia: { name: 'الحبسة', en: 'Aphasia', color: '#9f1239' }, asd: { name: 'التوحد', en: 'Autism', color: '#0369a1' }, other: { name: 'أخرى', en: 'Other', color: '#5b6472' }
     };
     // Forms that save here. Every other form: remind the user to choose whether it should sync before adding it.
     const FORMS = {
-        'speech-perception': { cat: 'hearing', name: 'إدراك الكلام', about: 'تمييز الكلام وفهمه بالسمع', url: '../Hearing/speech-perception/index.html', withCase: true },
-        'auditory-checklist': { cat: 'hearing', name: 'المهارات السمعية', about: 'قائمة المهارات السمعية حسب المستوى', url: '../Hearing/auditory-checklist/index.html', withCase: true },
-        'case-history': { cat: 'history', name: 'تاريخ الحالة', about: 'معلومات الحالة قبل أي تقييم', url: '../case-history/index.html', withCase: true },
-        'ssi-4': { cat: 'fluency', name: 'شدة التأتأة SSI-4', about: 'الشدة من عينة كلام مسجلة', url: '../stuttering/ssi-4/index.html', withCase: true },
-        'oases': { cat: 'fluency', name: 'تأثير التأتأة OASES', about: 'أثر التأتأة من النموذج الورقي · من 7 سنوات', url: '../stuttering/oases/index.html', withCase: true },
-        'my-speech': { cat: 'fluency', name: 'أنا وكلامي', about: 'استبيان على الشاشة عن أثر التأتأة · من 7 سنوات', url: '../stuttering/my-speech/index.html', withCase: true },
+        'speech-perception': { cat: 'hearing', name: 'إدراك الكلام', about: 'تمييز الكلام وفهمه بالسمع', en: 'Speech perception', aboutEn: 'Hearing and understanding speech', url: '../Hearing/speech-perception/index.html', withCase: true },
+        'auditory-checklist': { cat: 'hearing', name: 'المهارات السمعية', about: 'قائمة المهارات السمعية حسب المستوى', en: 'Auditory skills', aboutEn: 'Auditory skills checklist by level', url: '../Hearing/auditory-checklist/index.html', withCase: true },
+        'case-history': { cat: 'history', name: 'تاريخ الحالة', about: 'معلومات الحالة قبل أي تقييم', en: 'Case history', aboutEn: 'Information about the case before any test', url: '../case-history/index.html', withCase: true },
+        'ssi-4': { cat: 'fluency', name: 'شدة التأتأة SSI-4', about: 'الشدة من عينة كلام مسجلة', en: 'Stuttering severity SSI-4', aboutEn: 'Severity from a recorded speech sample', url: '../stuttering/ssi-4/index.html', withCase: true },
+        'oases': { cat: 'fluency', name: 'تأثير التأتأة OASES', about: 'أثر التأتأة من النموذج الورقي · من 7 سنوات', en: 'Stuttering impact OASES', aboutEn: 'Impact of stuttering, paper form, from 7 years', url: '../stuttering/oases/index.html', withCase: true },
+        'my-speech': { cat: 'fluency', name: 'أنا وكلامي', about: 'استبيان على الشاشة عن أثر التأتأة · من 7 سنوات', en: 'Me and my speech', aboutEn: 'On-screen questionnaire on the impact of stuttering, from 7 years', url: '../stuttering/my-speech/index.html', withCase: true },
         // VB-MAPP is its own app (repo vb-mapp, same site); it sends every finished assessment here (2026-12-10).
-        'vb-mapp': { cat: 'asd', name: 'VB-MAPP', about: 'معالم السلوك اللفظي والعوائق', url: 'https://hamada013.github.io/vb-mapp/', withCase: true },
+        'vb-mapp': { cat: 'asd', name: 'VB-MAPP', about: 'معالم السلوك اللفظي والعوائق', en: 'VB-MAPP', aboutEn: 'Verbal behaviour milestones and barriers', url: 'https://hamada013.github.io/vb-mapp/', withCase: true },
         // The Arabic language battery (repo ac-ec, same site; was AC/EC until 2026-12-21, same form id); it sends every visit here.
-        'ac-ec': { cat: 'language', name: 'بطارية اللغة العربية', about: 'الفهم والتعبير في 8 اختبارات · من الولادة حتى 12:11', url: 'https://hamada013.github.io/ac-ec/', withCase: true }
+        'ac-ec': { cat: 'language', name: 'بطارية اللغة العربية', about: 'الفهم والتعبير في 8 اختبارات · من الولادة حتى 12:11', en: 'Arabic language battery', aboutEn: 'Understanding and expression in 8 tests, birth to 12:11', url: 'https://hamada013.github.io/ac-ec/', withCase: true }
     };
     function catOf(form) {
         if (FORMS[form]) return FORMS[form].cat;
@@ -49,7 +53,13 @@
             : /artic|speech|oral|ddk/.test(f) ? 'speech' : /stutter|ssi|fluen/.test(f) ? 'fluency' : /voice|svhi/.test(f) ? 'voice'
             : /aphasia/.test(f) ? 'aphasia' : /mchat|asd|blaf|autism/.test(f) ? 'asd' : 'other';
     }
-    const badge = cat => `<i class="fd-badge" style="--cat:${CATS[cat].color}">${esc(CATS[cat].name)}</i>`;
+    // ---- Language: Arabic, or English with the EN button (saved forms keep the words they were saved with) ----
+    const LANG_KEY = 'speech-dashboard-lang', SIDE_KEY = 'speech-dashboard-side';
+    let lang = get(LANG_KEY, 'ar') === 'en' ? 'en' : 'ar';
+    const W = (ar, en) => lang === 'ar' ? ar : en;
+    const catName = k => W(CATS[k].name, CATS[k].en);
+    const formName = (id, a) => FORMS[id] ? W(FORMS[id].name, FORMS[id].en) : (a?.title || id);
+    const badge = cat => `<i class="fd-badge" style="--cat:${CATS[cat].color}">${esc(catName(cat))}</i>`;
 
     // ---- Small helpers ----
     const dayOf = a => a.date || String(a.saved || '').slice(0, 10);
@@ -57,33 +67,35 @@
         if (!birth) return '';
         const b = new Date(birth), n = new Date(); let y = n.getFullYear() - b.getFullYear();
         if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) y--;
-        if (y < 2) { const m = (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth() - (n.getDate() < b.getDate() ? 1 : 0); return `${m} شهراً`; }
-        return `${y} ${y >= 3 && y <= 10 ? 'سنوات' : 'سنة'}`;
+        if (y < 2) { const m = (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth() - (n.getDate() < b.getDate() ? 1 : 0); return W(`${m} شهراً`, `${m} months`); }
+        return W(`${y} ${y >= 3 && y <= 10 ? 'سنوات' : 'سنة'}`, `${y} years`);
     }
     // Dates stay year-month-day in Arabic lines (without the isolate, an Arabic word before them flips the order).
     const dt = s => s ? `<bdi dir="ltr">${esc(s)}</bdi>` : '';
-    const genderName = g => ({ male: 'ذكر', female: 'أنثى' }[g] || '');
+    const genderName = g => ({ male: W('ذكر', 'male'), female: W('أنثى', 'female') }[g] || '');
 
     // ---- The database (or sample cases in memory) ----
     let demoUnlinked = [];
     const C = DEMO ? demoCloud() : window.SpeechCloud;
     const norm = s => (C?.normalizeName || (x => String(x).trim().toLowerCase()))(s);
     const code = c => c?.code ? (C?.formatCode ? C.formatCode(c.code) : c.code) : '';
-    let cases = [], assess = new Map(), user = null, state = 'idle', error = '', filter = 'all';
+    let cases = [], assess = new Map(), recs = new Map(), user = null, state = 'idle', error = '', filter = 'all';
     async function refresh() {
         if (!C) { state = 'none'; return route(); }
         state = 'loading'; route();
         try {
             const list = await C.children();
             const all = await Promise.all(list.map(c => C.assessments(c.id).catch(() => [])));
-            cases = list; assess = new Map(list.map((c, i) => [c.id, all[i]])); state = 'ready';
-        } catch (e) { state = 'error'; error = C.explain?.(e) || 'تعذّر التحميل.'; }
+            const got = await Promise.all(list.map(c => C.records ? C.records(c.id).catch(() => []) : []));
+            devs = C.devices ? await C.devices().catch(() => []) : [];
+            cases = list; assess = new Map(list.map((c, i) => [c.id, all[i]])); recs = new Map(list.map((c, i) => [c.id, got[i]])); appCache.clear(); state = 'ready';
+        } catch (e) { state = 'error'; error = C.explain?.(e) || W('تعذّر التحميل.', 'Could not load.'); }
         route();
     }
     // The rehab plan is kept with the assessments (id 'rehab-plan') but is not a form: it has its own tab.
     const PLAN_ID = 'rehab-plan';
     const planOf = id => structuredClone((assess.get(id) || []).find(a => a.form === PLAN_ID)?.plan || { goals: [], sessions: [] });
-    let P = null; const plans = () => (P ||= window.FDPlan({ esc, dt, icon, I, lineChart, COLORS, today: () => new Date().toISOString().slice(0, 10), openDialog, get dialog() { return dialog; }, explain: e => C.explain?.(e) || 'تعذّر الحفظ.' }));
+    let P = null; const plans = () => (P ||= window.FDPlan({ W: (ar, en) => W(ar, en), esc, dt, icon, I, lineChart, COLORS, today: () => new Date().toISOString().slice(0, 10), openDialog, get dialog() { return dialog; }, explain: e => C.explain?.(e) || 'تعذّر الحفظ.' }));
     async function savePlan(c, plan) {
         plans().settle(plan);
         const doc = { form: PLAN_ID, title: 'خطة التأهيل', date: new Date().toISOString().slice(0, 10), saved: new Date().toISOString(), plan, sections: plans().sections(plan) };
@@ -97,88 +109,390 @@
     const unlinked = () => DEMO ? demoUnlinked : get(UNLINKED, []);
     function dropUnlinked(id) { if (DEMO) demoUnlinked = demoUnlinked.filter(x => x.id !== id); else put(UNLINKED, get(UNLINKED, []).filter(x => x.id !== id)); }
 
-    // ---- Screens: gate, list, case file (#case/<id>/<tab>) ----
+    // ---- Screens: gate, then the side list and the case file (#case/<id>/<tab>[/<kind>]) ----
     const isOpen = () => { try { return localStorage.getItem(LOCK_KEY) === 'on'; } catch { return false; } };
     function setOpen(on) { try { on ? localStorage.setItem(LOCK_KEY, 'on') : localStorage.removeItem(LOCK_KEY); } catch { /* private mode */ } route(); }
-    const where = () => { const m = /^#case\/([^/]+)(?:\/(\w+))?/.exec(location.hash); return m ? { id: decodeURIComponent(m[1]), tab: m[2] || 'summary' } : null; };
+    // Tabs: summary, assess (optionally one kind of form), care. Old addresses still work: a kind of form opens the
+    // assessments tab on that kind, 'plan' opens the intervention tab.
+    function where() {
+        const m = /^#case\/([^/]+)(?:\/(\w+))?(?:\/(\w+))?/.exec(location.hash); if (!m) return null;
+        let tab = m[2] || 'summary', kind = m[3] || '';
+        if (tab === 'plan') tab = 'care'; else if (CATS[tab]) { kind = tab; tab = 'assess'; } else if (!['summary', 'assess', 'care'].includes(tab)) tab = 'summary';
+        return { id: decodeURIComponent(m[1]), tab, kind };
+    }
+    const wide = () => matchMedia('(min-width: 900px)').matches;
+    let drawer = false, which = 'ass';
+    const sideOpen = () => get(SIDE_KEY, true) !== false;
+    function toggleSide() { if (wide()) put(SIDE_KEY, !sideOpen()); else drawer = !drawer; route(); }
     function route() {
         const open = isOpen(), at = where();
-        $('#fd-gate').hidden = open; $('#fd-lock').hidden = !open; $('#fd-cloud').hidden = !open || !C;
+        $('#fd-gate').hidden = open; $('#fd-lock').hidden = !open; $('#fd-cloud').hidden = !open || !C; $('#fd-side-toggle').hidden = !open;
         $('#fd-cloud').classList.toggle('on', !!user);
-        const cloudLabel = user ? 'حساب العيادة: متصل' : 'تسجيل الدخول إلى قاعدة بيانات العيادة';
+        const cloudLabel = user ? W('حساب العيادة: متصل', 'Clinic account: signed in') : W('تسجيل الدخول إلى قاعدة بيانات العيادة', 'Sign in to the clinic database');
         $('#fd-cloud').setAttribute('aria-label', cloudLabel); $('#fd-cloud').title = cloudLabel;
-        const found = at && cases.find(c => c.id === at.id);
-        $('#fd-list').hidden = !open || !!found; $('#fd-case').hidden = !open || !found;
+        const found = at && cases.find(c => c.id === at.id), shell = $('#fd-shell');
+        shell.hidden = !open;
+        shell.classList.toggle('closed', !sideOpen()); shell.classList.toggle('drawer', drawer); shell.classList.toggle('has-case', !!found);
+        const sideLabel = W('قائمة الحالات', 'Cases list'); $('#fd-side-toggle').setAttribute('aria-label', sideLabel); $('#fd-side-toggle').title = sideLabel;
+        $('#fd-side-toggle').setAttribute('aria-expanded', String(wide() ? sideOpen() : drawer));
         if (!open) { const input = $('#fd-gate input'); input.value = ''; input.focus(); return; }
-        if (found) renderCase(found, at.tab); else renderList();
+        renderList(found);
+        if (found) renderCase(found, at.tab, at.kind); else $('#fd-case').innerHTML = `<p class="fd-pick-note">${W('اختر حالة من القائمة.', 'Choose a case from the list.')}</p>`;
     }
 
-    // ---- List ----
-    function renderList() {
+    // ---- Case status: needs an assessment, in the norms study (from the latest case history) ----
+    const latestOf = (id, form) => formsOf(id).find(a => a.form === form);
+    const itemOf = (a, title, label) => (a?.sections || []).find(s => s.title === title)?.items?.find(i => i.label === label)?.value;
+    const tested = id => formsOf(id).some(a => a.form !== 'case-history');
+    function inStudy(id) {
+        const ch = latestOf(id, 'case-history');
+        return itemOf(ch, 'البحث', 'يوافق الأهل على استخدام نتائج الطفل في البحث بلا اسم') === 'نعم' && itemOf(ch, 'البحث', 'نمو طبيعي للبحث') === 'نعم';
+    }
+    const tags = c => (tested(c.id) ? '' : `<i class="fd-tag need">${W('يحتاج تقييماً', 'Needs assessment')}</i>`) + (inStudy(c.id) ? `<i class="fd-tag in">${W('ضمن البحث', 'In the study')}</i>` : '');
+
+    // ---- Side list ----
+    function renderList(current) {
         const line = $('#fd-cloud-line');
         const say = text => { line.hidden = !text; line.innerHTML = text || ''; };
-        if (state === 'none') say('قاعدة بيانات العيادة غير متاحة الآن.');
-        else if (state === 'signed-out') say('سجّل الدخول بحساب العيادة لعرض الحالات. <button type="button" class="fd-link-btn" data-signin>تسجيل الدخول</button>');
-        else if (state === 'loading') say('جارٍ التحميل…');
+        if (state === 'none') say(W('قاعدة بيانات العيادة غير متاحة الآن.', 'The clinic database is not available now.'));
+        else if (state === 'signed-out') say(`${W('سجّل الدخول بحساب العيادة لعرض الحالات.', 'Sign in with the clinic account to see the cases.')} <button type="button" class="fd-link-btn" data-signin>${W('تسجيل الدخول', 'Sign in')}</button>`);
+        else if (state === 'loading') say(W('جارٍ التحميل…', 'Loading…'));
         else if (state === 'error') say(esc(error));
-        else say(DEMO ? 'معاينة بحالات تجريبية: لا يُحفظ شيء.' : '');
+        else say(DEMO ? W('معاينة بحالات تجريبية: لا يُحفظ شيء.', 'Preview with sample cases: nothing is saved.') : '');
+        $('#fd-list-title').textContent = W('الحالات', 'Cases');
         $('#fd-count').textContent = state === 'ready' ? `${cases.length}` : '';
         const raw = $('#fd-search').value.trim(), q = norm(raw), digits = raw.replace(/\D/g, '');
         const found = cases.filter(c => !raw || norm(c.name).includes(q) || (digits.length >= 2 && String(c.code || '').includes(digits)));
-        const tests = { all: () => true, none: c => !formsOf(c.id).length, ...Object.fromEntries(Object.keys(CATS).map(k => [k, c => catsOf(c.id).includes(k)])) };
-        const shown = ['all', ...Object.keys(CATS).filter(k => cases.some(tests[k])), ...(cases.some(tests.none) ? ['none'] : [])];
+        const tests = { all: () => true, none: c => !tested(c.id), ...Object.fromEntries(Object.keys(CATS).map(k => [k, c => catsOf(c.id).includes(k)])) };
+        const shown = ['all', ...(cases.some(tests.none) ? ['none'] : []), ...Object.keys(CATS).filter(k => cases.some(tests[k]))];
         if (!shown.includes(filter)) filter = 'all';
-        $('#fd-filters').innerHTML = state !== 'ready' ? '' : shown.map(k => `<button type="button" data-filter="${k}" aria-pressed="${filter === k}">${k === 'all' ? 'الكل' : k === 'none' ? 'بدون تقييم' : esc(CATS[k].name)} <b>${found.filter(tests[k]).length}</b></button>`).join('');
+        $('#fd-filters').innerHTML = state !== 'ready' ? '' : shown.map(k => `<button type="button" data-filter="${k}" aria-pressed="${filter === k}">${k === 'all' ? W('الكل', 'All') : k === 'none' ? W('يحتاج تقييماً', 'Needs assessment') : esc(catName(k))} <b>${found.filter(tests[k]).length}</b></button>`).join('');
         const list = found.filter(tests[filter]).sort((a, b) => lastDay(b.id).localeCompare(lastDay(a.id)) || String(a.name).localeCompare(String(b.name), 'ar'));
-        $('#fd-cases').innerHTML = list.map((c, i) => `<a class="fd-row" href="#case/${encodeURIComponent(c.id)}" style="animation-delay:${Math.min(i, 12) * 25}ms">
-            <span class="fd-row-name"><b>${esc(c.name)}</b><small><bdi dir="ltr">${esc(code(c))}</bdi>${lastDay(c.id) ? ` · آخر تقييم ${dt(lastDay(c.id))}` : ''}</small></span>
-            <span class="fd-badges">${catsOf(c.id).map(badge).join('')}</span>${icon(I.chevron)}</a>`).join('');
+        $('#fd-cases').innerHTML = list.map(c => `<a class="fd-row" href="#case/${encodeURIComponent(c.id)}" aria-current="${current?.id === c.id ? 'page' : 'false'}">
+            <span class="fd-row-name"><b>${esc(c.name)}</b><small><bdi dir="ltr">${esc(code(c))}</bdi>${lastDay(c.id) ? ` · ${dt(lastDay(c.id))}` : ''}</small></span>
+            <span class="fd-row-tags">${tags(c)}<span class="fd-dots" aria-label="${esc(catsOf(c.id).map(catName).join('، '))}">${catsOf(c.id).map(k => `<i style="--cat:${CATS[k].color}"></i>`).join('')}</span></span></a>`).join('');
         const empty = $('#fd-empty');
         empty.hidden = state !== 'ready' || list.length > 0;
-        empty.textContent = raw ? 'لا توجد حالة بهذا الاسم أو الرقم.' : 'لا توجد حالات بعد. أضف حالة بزر +.';
+        empty.textContent = raw ? W('لا توجد حالة بهذا الاسم أو الرقم.', 'No case with this name or number.') : W('لا توجد حالات بعد. أضف حالة بزر +.', 'No cases yet. Add one with +.');
+        $('#fd-search').placeholder = W('ابحث بالاسم أو الرقم', 'Search by name or number'); $('#fd-search').setAttribute('aria-label', $('#fd-search').placeholder);
         renderUnlinked();
     }
     function renderUnlinked() {
         const box = $('#fd-unlinked'), list = unlinked();
         box.hidden = !list.length || state !== 'ready';
         if (box.hidden) return;
-        box.innerHTML = `<summary>غير مرتبطة <b>${list.length}</b></summary>
-            <p class="fd-note">تقييمات حُفظت على هذا الجهاز ولم تُربط بحالة. اربط كل واحد بحالته بضغطة.</p>
-            ${list.map(x => `<div class="fd-un-item"><span><b>${esc(x.details.title)}</b><small>${esc(x.details.child?.name || 'بدون اسم')} · ${dt(x.details.date)}</small></span>
-                <button type="button" class="fd-soft" data-attach="${esc(x.id)}">${icon(I.link)}<span>ربط بحالة</span></button>
-                <button type="button" class="fd-icon fd-danger" data-unlinked-drop="${esc(x.id)}" aria-label="حذف ${esc(x.details.title)}" title="حذف">${icon(I.trash)}</button></div>`).join('')}`;
+        box.innerHTML = `<summary>${W('غير مرتبطة', 'Unlinked')} <b>${list.length}</b></summary>
+            <p class="fd-note">${W('تقييمات حُفظت على هذا الجهاز ولم تُربط بحالة. اربط كل واحد بحالته بضغطة.', 'Forms kept on this device without a case. Link each one with one tap.')}</p>
+            ${list.map(x => `<div class="fd-un-item"><span><b>${esc(x.details.title)}</b><small>${esc(x.details.child?.name || W('بدون اسم', 'No name'))} · ${dt(x.details.date)}</small></span>
+                <button type="button" class="fd-soft" data-attach="${esc(x.id)}">${W('ربط بحالة', 'Link to a case')}</button>
+                <button type="button" class="fd-icon fd-danger" data-unlinked-drop="${esc(x.id)}" aria-label="${W('حذف', 'Delete')} ${esc(x.details.title)}" title="${W('حذف', 'Delete')}">${icon(I.trash)}</button></div>`).join('')}`;
     }
 
     // ---- Case file ----
-    function renderCase(c, tab) {
-        const forms = formsOf(c.id), cats = catsOf(c.id);
-        if (tab !== 'summary' && tab !== 'plan' && !cats.includes(tab)) tab = 'summary';
-        const plan = planOf(c.id), activeGoals = plan.goals.filter(g => g.status === 'active').length;
-        const shown = tab === 'summary' ? forms : forms.filter(a => catOf(a.form) === tab);
+    function renderCase(c, tab, kind) {
+        const forms = formsOf(c.id);
         const meta = [code(c) ? `<bdi dir="ltr">${esc(code(c))}</bdi>` : '', esc(age(c.birth)), esc(genderName(c.gender))].filter(Boolean).join(' · ');
-        const stats = tab === 'summary' ? `<div class="fd-stats">
-                <div><strong>${forms.length}</strong><span>تقييم</span></div>
-                <div><strong>${forms.length ? dt(dayOf(forms[forms.length - 1])) : '—'}</strong><span>أول تقييم</span></div>
-                <div><strong>${forms.length ? dt(dayOf(forms[0])) : '—'}</strong><span>آخر تقييم</span></div></div>` : '';
+        const until = c.until ? `<i class="fd-tag">${W('الحساب حتى', 'Account until')}&nbsp;${dt(String(c.until).slice(0, 10))}</i>` : '';
+        const TABS = [['summary', W('الملخص', 'Summary')], ['assess', W('التقييمات', 'Assessments'), forms.length], ['care', W('التدخل', 'Intervention')]];
         $('#fd-case').innerHTML = `<div class="fd-case-head">
-                <a class="fd-icon" href="#" aria-label="كل الحالات" title="كل الحالات">${icon(I.back)}</a>
                 <div class="fd-case-title"><h2 id="fd-case-name">${esc(c.name)}</h2><p>${meta}</p></div>
-                <button type="button" class="fd-primary" data-new>${icon(I.plus)}<span>تقييم جديد</span></button>
-                <button type="button" class="fd-soft" data-print-file ${forms.length ? '' : 'disabled'}>${icon(I.print)}<span>PDF الملف</span></button>
+                <span class="fd-case-tags">${tags(c)}${until}</span>
+                <button type="button" class="fd-primary" data-new>${W('تقييم جديد', 'New assessment')}</button>
+                <button type="button" class="fd-icon fd-soft-icon" data-print-file ${forms.length ? '' : 'disabled'} aria-label="${W('PDF الملف كاملاً', 'PDF of the whole file')}" title="${W('PDF الملف كاملاً', 'PDF of the whole file')}">${icon(I.print)}</button>
             </div>
-            <nav class="fd-tabs" aria-label="أنواع التقييم">${['summary', 'plan', ...cats].map(k => `<a href="#case/${encodeURIComponent(c.id)}/${k}" aria-current="${tab === k ? 'page' : 'false'}"${k === 'summary' ? '' : ` style="--cat:${k === 'plan' ? '#0f766e' : CATS[k].color}"`}>${k === 'summary' ? 'الملخص' : k === 'plan' ? 'خطة التأهيل' : esc(CATS[k].name)} <b>${k === 'summary' ? forms.length : k === 'plan' ? activeGoals : forms.filter(a => catOf(a.form) === k).length}</b></a>`).join('')}</nav>
-            ${stats}
-            ${tab === 'plan' ? `<div class="pl">${plans().render(c, forms, plan)}</div>` : `
-            ${charts(forms, false, tab === 'summary' ? '' : tab)}
-            <div class="fd-timeline">${shown.map(entry).join('') || '<p class="fd-empty">لا توجد تقييمات محفوظة لهذه الحالة بعد. ابدأ بزر «تقييم جديد».</p>'}</div>`}`;
+            <nav class="fd-tabs" aria-label="${W('أقسام الملف', 'File sections')}">${TABS.map(([k, name, n]) => `<a href="#case/${encodeURIComponent(c.id)}/${k}" aria-current="${tab === k ? 'page' : 'false'}">${name}${n ? ` <b>${n}</b>` : ''}</a>`).join('')}</nav>
+            ${tab === 'summary' ? summaryTab(c, forms) : tab === 'assess' ? assessTab(c, forms, kind) : careTab(c, forms)}`;
+    }
+    // A form that has not been followed by any test yet: start with the case history, or pick the next test.
+    function needBox(c) {
+        if (tested(c.id)) return '';
+        const ch = latestOf(c.id, 'case-history');
+        return `<div class="fd-need"><span><b>${W('لا يوجد تقييم بعد', 'No assessment yet')}</b><small>${ch ? W('تاريخ الحالة موجود: اختر الاختبار المقترح التالي.', 'The case history is done: choose the next suggested test.') : W('ابدأ بتاريخ الحالة لتُقترح الاختبارات وتُبنى الخطة.', 'Start with the case history so tests are suggested and the plan is built.')}</small></span>
+            ${ch ? `<button type="button" class="fd-primary" data-new>${W('الاختبار التالي', 'Next test')}</button>` : `<a class="fd-primary" href="${FORMS['case-history'].url}?case=${encodeURIComponent(c.id)}">${W('تاريخ الحالة', 'Case history')}</a>`}</div>`;
+    }
+    const ym = m => `<bdi dir="ltr">${Math.floor(m / 12)}:${m % 12}</bdi>`;
+    function summaryTab(c, forms) {
+        const plan = planOf(c.id), lang1 = latestOf(c.id, 'ac-ec'), months = label => Number(/بالأشهر: (\d+)/.exec(itemOf(lang1, 'النتائج', label) || '')?.[1]);
+        const la = months('العمر اللغوي'), ca = months('العمر الزمني'), met = plan.goals.filter(g => g.status === 'met').length, goals = plan.goals.filter(g => g.status !== 'paused').length;
+        const last = forms[0];
+        const kpi = (label, value, sub) => `<div class="fd-kpi"><span>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
+        return `${needBox(c)}<div class="fd-kpis">
+            ${kpi(W('العمر اللغوي', 'Language age'), la ? ym(la) : '—', la ? `${W('العمر الزمني', 'Age')} ${ca ? ym(ca) : '—'}` : W('لا يوجد تقييم لغة', 'No language test'))}
+            ${kpi(W('آخر تقييم', 'Last assessment'), last ? dt(dayOf(last).slice(5)) : '—', last ? esc(formName(last.form, last)) : W('لا يوجد', 'None'))}
+            ${kpi(W('التقييمات', 'Assessments'), forms.length, forms.length ? `${W('أولها', 'first')} ${dt(dayOf(forms[forms.length - 1]))}` : W('لا يوجد', 'None'))}
+            ${kpi(W('أهداف تحققت', 'Goals achieved'), goals ? `${met} ${W('من', 'of')} ${goals}` : '—', W('80% أو أكثر', '80% or more'))}</div>
+            ${progressCard(c, forms)}${goalsNow(c, plan)}`;
+    }
+    // Progress: assessments or apps (never on one graph), then a start-to-now row for each line.
+    function progressCard(c, forms) {
+        const seg = `<span class="fd-seg2" role="group" aria-label="${W('نوع التقدم', 'Kind of progress')}">${[['ass', W('التقييمات', 'Assessments')], ['app', W('التطبيقات', 'Apps')]].map(([k, n]) => `<button type="button" data-which="${k}" aria-pressed="${which === k}">${n}</button>`).join('')}</span>`;
+        let body;
+        if (which === 'app') body = appProgress(c);
+        else {
+            const rows = startNow(forms);
+            body = forms.some(a => CHARTS.some(([f]) => f === a.form)) ? `${charts(forms)}${rows ? `<h3 class="fd-h3">${W('من البداية إلى الآن', 'From the start to now')} <small>${W('اضغط لفتح التقرير كاملاً', 'Tap to open the full report')}</small></h3>${rows}` : ''}`
+                : `<p class="fd-note">${W('لا توجد نتائج تقييم بعد.', 'No assessment results yet.')}</p>`;
+        }
+        return `<section class="fd-card"><header class="fd-card-head"><h3>${W('التقدّم', 'Progress')}</h3>${seg}</header>${body}</section>`;
+    }
+    // One row per line of every chart: empty circle = first visit, filled = latest, dashed 80% where it applies.
+    function startNow(forms) {
+        // Each row has its line's colour in the chart above (the chart colours its lines in order, per form).
+        return CHARTS.flatMap(([form]) => {
+            let i = 0;
+            const visits = forms.filter(a => a.form === form).slice().reverse(); if (!visits.length) return [];
+            const pts = POINTS[form], max = pts?.max || 100, min = pts?.min || 0;
+            return seriesOf(visits, form).map(([label, list]) => {
+                const a = list[0].y, b = list[list.length - 1].y, color = COLORS[i++ % COLORS.length];
+                const show = v => form === 'ac-ec' ? ym(v) : `<bdi dir="ltr">${v}${pts ? '' : '%'}</bdi>`;
+                const X = v => { const f = (v - min) / (max - min); return lang === 'ar' ? 590 - f * 580 : 10 + f * 580; };
+                return `<button type="button" class="fd-dr" data-report="${form}"><span><b>${esc(label)}</b><small>${esc(formName(form))} · ${list.length} ${W(list.length === 1 ? 'زيارة' : 'زيارات', list.length === 1 ? 'visit' : 'visits')}</small></span>
+                    <svg viewBox="0 0 600 34" preserveAspectRatio="none" aria-hidden="true"><line x1="10" x2="590" y1="17" y2="17" class="trk"/><line x1="${X(a)}" x2="${X(b)}" y1="17" y2="17" class="span" style="--c:${color}"/>${pts ? '' : `<line x1="${X(80)}" x2="${X(80)}" y1="3" y2="31" class="m80"/>`}<circle cx="${X(a)}" cy="17" r="8" class="from" style="--c:${color}"/><circle cx="${X(b)}" cy="17" r="9" class="now" style="--c:${color}"/></svg>
+                    <span class="fd-dr-val"><b>${show(b)}</b><small>${W('من', 'from')} ${show(a)}</small></span>${icon(I.chevron)}</button>`;
+            });
+        }).join('');
+    }
+    function goalsNow(c, plan) {
+        const active = plan.goals.filter(g => g.status === 'active');
+        const fromApps = appsOf(c).flatMap(g => { const st = appGoals(g); return st ? st.working.map(r => ({ ...r, app: g.app, temporary: st.temporary })) : []; });
+        if (!active.length && !fromApps.length) return '';
+        return `<section class="fd-card"><header class="fd-card-head"><h3>${W('أهداف يُعمل عليها الآن', 'Goals being worked on now')}</h3><a class="fd-link" href="#case/${encodeURIComponent(c.id)}/care">${W('الخطة كاملة', 'Full plan')}</a></header>
+            ${active.map(g => goalRow(g.text, g.source, plans().latest(plan, g))).join('')}
+            ${fromApps.map(r => goalRow(r.text, appName(r.app) + (r.temporary ? W(' · خطة مؤقتة', ' · temporary plan') : '') + (r.by === 'app' ? W(' · تقدير التطبيق', ' · app estimate') : r.by === 'therapist' ? W(' · تقييم المعالج', ' · therapist rating') : ''), r.percent)).join('')}</section>`;
+    }
+    function assessTab(c, forms, kind) {
+        const cats = catsOf(c.id); if (kind && !cats.includes(kind)) kind = '';
+        const shown = kind ? forms.filter(a => catOf(a.form) === kind) : forms;
+        const chips = cats.length > 1 ? `<nav class="fd-kinds" aria-label="${W('أنواع التقييم', 'Kinds of assessment')}">${['', ...cats].map(k => `<a href="#case/${encodeURIComponent(c.id)}/assess${k ? '/' + k : ''}" aria-current="${kind === k ? 'page' : 'false'}">${k ? esc(catName(k)) : W('الكل', 'All')} <b>${k ? forms.filter(a => catOf(a.form) === k).length : forms.length}</b></a>`).join('')}</nav>` : '';
+        return `${needBox(c)}${chips}${charts(forms, false, kind)}
+            <div class="fd-timeline">${shown.map(entry).join('') || `<p class="fd-empty">${W('لا توجد تقييمات محفوظة لهذه الحالة بعد. ابدأ بزر «تقييم جديد».', 'No saved assessments for this case yet. Start with «New assessment».')}</p>`}</div>`;
+    }
+    function careTab(c, forms) {
+        return `${accountCard(c)}${appPlans(c)}<h3 class="fd-pl-title">${W('خطة التأهيل من التقييمات', 'Rehab plan from the assessments')}</h3><div class="pl">${plans().render(c, forms, planOf(c.id))}</div>`;
+    }
+    // ---- The apps' progress (step 3, 2026-12-21): read by assets/apps.js from the database and this browser ----
+    const A = window.FDApps;
+    const appCache = new Map(), bankState = new Map();
+    // Apps of the case: those with sessions or a plan, then those only turned on (temporary plan from the level).
+    function appsOf(c) {
+        if (!A) return [];
+        if (!appCache.has(c.id)) {
+            const found = A.of(c.name, recs.get(c.id) || []), ids = new Set(found.map(g => g.app.id));
+            for (const id of c.apps || []) { const app = A.APPS.find(a => a.id === id); if (app && !ids.has(id)) found.push({ app, accounts: [], sessions: [], tests: [], plan: null, child: null, level: null }); }
+            appCache.set(c.id, found);
+        }
+        return appCache.get(c.id);
+    }
+    const appName = app => W(app.ar || app.name, app.en || app.name);
+    const skillName = (app, id) => W(app.skills[id] || id, app.skillsEn?.[id] || app.skills[id] || id);
+    const sourceName = (app, s) => W(app.sources?.[s.source], app.sourcesEn?.[s.source] || app.sources?.[s.source]) || (s.kind === 'assessment' ? W('اختبار', 'Test') : W('تدريب', 'Practice'));
+    const whoName = by => ({ therapist: W('المعالج', 'Therapist'), parents: W('الأهل', 'Parents'), other: W('معالج آخر', 'Other therapist') }[by] || W('المعالج', 'Therapist'));
+    // The goal file loads once per app (from the app's own site); the page draws again when it arrives.
+    function bankOf(app) {
+        if (!bankState.has(app.id)) { bankState.set(app.id, undefined); A.bank(app).then(b => { bankState.set(app.id, b); appCache.forEach(list => list.forEach(g => { delete g.goalsCache; })); route(); }); }
+        return bankState.get(app.id);
+    }
+    function appGoals(g) {
+        const b = bankOf(g.app); if (!b) return b;
+        return g.goalsCache ||= A.goals(b, g.plan, g.child, g.level);
+    }
+    const goalRow = (text, sub, p) => `<div class="fd-goal"><span><b dir="auto">${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="fd-bar" role="img" aria-label="${p == null ? W('لم يُقس بعد', 'Not measured yet') : p + '%'}"><i style="width:${p || 0}%"></i><s></s></span><b class="fd-goal-pct"><bdi dir="ltr">${p == null ? '—' : p + '%'}</bdi></b></div>`;
+    const dayIso = d => { const t = new Date(d); return Number.isNaN(t.getTime()) ? String(d || '').slice(0, 10) : t.toISOString().slice(0, 10); };
+    function appChart(g, paper = false) {
+        const ser = A.series(g); if (!ser.length) return '';
+        const title = paper ? `${g.app.name}: نتائج الاختبارات` : W(`${g.app.name}: نتائج الاختبارات`, `${appName(g.app)}: test results`);
+        return lineChart(g.tests.map(s => dayIso(s.date)), ser.map(([id, pts]) => [paper ? (g.app.skills[id] || id) : skillName(g.app, id), pts]), title, paper, paper ? 'المهارة' : W('المهارة', 'Skill'));
+    }
+    // A start-to-now row (same look as the assessments'): empty circle = first test, filled = latest, dashed 80%.
+    function drRow({ label, sub, a, b, color, attr }) {
+        const X = v => lang === 'ar' ? 590 - v * 5.8 : 10 + v * 5.8, show = v => `<bdi dir="ltr">${v}%</bdi>`;
+        return `<button type="button" class="fd-dr" ${attr}><span><b>${esc(label)}</b><small>${esc(sub)}</small></span>
+            <svg viewBox="0 0 600 34" preserveAspectRatio="none" aria-hidden="true"><line x1="10" x2="590" y1="17" y2="17" class="trk"/><line x1="${X(a)}" x2="${X(b)}" y1="17" y2="17" class="span" style="--c:${color}"/><line x1="${X(80)}" x2="${X(80)}" y1="3" y2="31" class="m80"/><circle cx="${X(a)}" cy="17" r="8" class="from" style="--c:${color}"/><circle cx="${X(b)}" cy="17" r="9" class="now" style="--c:${color}"/></svg>
+            <span class="fd-dr-val"><b>${show(b)}</b><small>${W('من', 'from')} ${show(a)}</small></span>${icon(I.chevron)}</button>`;
+    }
+    function appProgress(c) {
+        const list = appsOf(c), tested = list.filter(g => g.tests.length);
+        if (!tested.length) return `<p class="fd-note">${list.length ? W('لم تصل نتائج اختبارات من التطبيقات بعد. تظهر هنا بعد أول اختبار في أي تطبيق.', 'No app test results yet. They show here after the first test in any app.') : W('لم يُفتح للطفل أي تطبيق بعد. افتحها من تبويب «التدخل».', 'No apps are turned on for this child yet. Turn them on in the Intervention tab.')}</p>`;
+        const rows = tested.flatMap(g => A.series(g).map(([id, pts], i) => drRow({ label: skillName(g.app, id), sub: `${appName(g.app)} · ${pts.length} ${W(pts.length === 1 ? 'اختبار' : 'اختبارات', pts.length === 1 ? 'test' : 'tests')}`, a: pts[0].y, b: pts[pts.length - 1].y, color: COLORS[i % COLORS.length], attr: `data-app-report="${g.app.id}"` }))).join('');
+        return `${tested.map(g => appChart(g)).join('')}${rows ? `<h3 class="fd-h3">${W('من البداية إلى الآن', 'From the start to now')} <small>${W('اضغط لفتح تقرير التطبيق كاملاً', 'Tap to open the full app report')}</small></h3>${rows}` : ''}`;
+    }
+    // «التدخل»: each app's plan, run by the app itself: goals now (with their automatic %), achieved, and next.
+    function appGoalsHtml(g, st, paper = false) {
+        if (st === undefined) return `<p class="fd-note">${W('جارٍ تحميل أهداف التطبيق…', 'Loading the app’s goals…')}</p>`;
+        if (!st) return `<p class="fd-note">${g.app.goals ? W('لا توجد خطة في التطبيق بعد. تُبنى الخطة داخل التطبيق في وضع المعالج.', 'No plan in the app yet. The plan is built inside the app in therapist mode.') : W('هذا التطبيق بلا ملف أهداف.', 'This app has no goal file.')}</p>`;
+        const row = r => goalRow(r.text, `${r.long} · ${by(r)}`, r.percent);
+        const by = r => r.by === 'app' ? W('تقدير التطبيق من الجلسات', 'App estimate from sessions') : r.by === 'therapist' ? W('تقييم المعالج', 'Therapist rating') : W('لم يُقس بعد', 'Not measured yet');
+        return `${st.temporary ? `<p class="fd-temp">${W('خطة مؤقتة من مستوى الطفل حتى تُبنى الخطة في التطبيق.', 'A temporary plan from the child’s level until the plan is built in the app.')}</p>` : ''}
+            ${st.working.length ? `<h4 class="fd-h4">${W('نعمل عليها الآن', 'Working on now')} <b>${st.working.length}</b></h4>${st.working.slice(0, paper ? Infinity : 5).map(row).join('')}${!paper && st.working.length > 5 ? `<details class="fd-done"><summary>${W('باقي الأهداف', 'The other goals')} <b>${st.working.length - 5}</b></summary>${st.working.slice(5).map(row).join('')}</details>` : ''}` : ''}
+            ${st.done.length ? `<details class="fd-done"${paper ? ' open' : ''}><summary>${W('تحققت', 'Achieved')} <b>${st.done.length}</b></summary>${st.done.map(r => `<p><span>${esc(r.text)}</span><small>${typeof r.achieved === 'string' ? dt(r.achieved.slice(0, 10)) : ''}</small></p>`).join('')}</details>` : ''}
+            ${st.next.length ? `<h4 class="fd-h4">${W('الأهداف القادمة', 'Next goals')}</h4><ul class="fd-next">${st.next.map(r => `<li>${esc(r.text)}${r.long ? ` <small>${esc(r.long)}</small>` : ''}</li>`).join('')}</ul>` : ''}`;
+    }
+    function appPlans(c) {
+        const list = appsOf(c); if (!list.length) return '';
+        return `<section class="fd-card fd-appplans"><header class="fd-card-head"><h3>${W('خطط التطبيقات', 'App plans')}</h3><small class="fd-head-note">${W('تعمل تلقائياً داخل التطبيقات · يتحقق الهدف عند 80%', 'They run by themselves in the apps · a goal is achieved at 80%')}</small></header>
+            ${tested(c.id) ? '' : `<p class="fd-temp">${W('يحتاج تقييماً: أهداف التطبيقات هنا مؤقتة حتى أول تقييم.', 'Needs assessment: the app goals here are temporary until the first assessment.')}</p>`}
+            ${list.map(g => { const st = appGoals(g), t = A.totals(g); return `<article class="fd-appplan" style="--app:${g.app.color}"><header><img src="${g.app.logo}" alt="" decoding="async"><span><b>${esc(appName(g.app))}</b><small>${t.sessions} ${W(t.sessions === 1 ? 'جلسة' : 'جلسات', t.sessions === 1 ? 'session' : 'sessions')} · ${t.tests} ${W(t.tests === 1 ? 'اختبار' : 'اختبارات', t.tests === 1 ? 'test' : 'tests')}${t.last ? ` · ${W('آخرها', 'last')} ${dt(dayIso(t.last))}` : ''}</small></span>
+                ${st?.percent != null ? `<b class="fd-appplan-pct"><bdi dir="ltr">${st.percent}%</bdi></b>` : ''}<button type="button" class="fd-soft" data-app-report="${g.app.id}">${W('التقرير', 'Report')}</button></header>${appGoalsHtml(g, st)}</article>`; }).join('')}</section>`;
+    }
+    // The full report of one app: numbers, the chart, each skill, the plan and every session, with a PDF.
+    function appReportHtml(c, g, paper = false) {
+        const t = A.totals(g), st = appGoals(g), T = paper ? (ar => ar) : W;
+        const bars = Object.keys(g.app.skills).filter(id => t.skills[id].total).map(id => goalRow(paper ? g.app.skills[id] : skillName(g.app, id), `\u2066${t.skills[id].correct} / ${t.skills[id].total}\u2069`, t.skills[id].percent)).join('');
+        const sessions = g.sessions.slice().reverse();
+        return `<div class="fd-kpis fd-kpis3"><div class="fd-kpi"><span>${T('جلسات', 'Sessions')}</span><strong>${t.sessions}</strong></div><div class="fd-kpi"><span>${T('اختبارات', 'Tests')}</span><strong>${t.tests}</strong></div><div class="fd-kpi"><span>${T('آخر جلسة', 'Last session')}</span><strong>${t.last ? dt(dayIso(t.last)) : '—'}</strong></div></div>
+            ${appChart(g, paper)}
+            ${bars ? `<h3 class="fd-h3">${T('كل مهارة في كل الاختبارات', 'Each skill over all tests')}</h3>${bars}` : ''}
+            <h3 class="fd-h3">${T('خطة التطبيق', 'App plan')}${st?.percent != null ? ` <small><bdi dir="ltr">${st.percent}%</bdi></small>` : ''}</h3>${appGoalsHtml(g, st, paper)}
+            ${sessions.length ? `<h3 class="fd-h3">${T('كل الجلسات', 'Every session')} <small>${sessions.length}</small></h3><table class="fd-table"><thead><tr><th>${T('التاريخ', 'Date')}</th><th>${T('النشاط', 'Activity')}</th><th>${T('من', 'By')}</th><th>${T('النتيجة', 'Result')}</th></tr></thead><tbody>${sessions.map(s => { const v = A.scoreOf(s); return `<tr><td>${dt(dayIso(s.date))}</td><td>${esc(sourceName(g.app, s))}</td><td>${esc(whoName(s.by))}</td><td>${v == null ? '—' : `<bdi dir="ltr">${v}%</bdi>`}</td></tr>`; }).join('')}</tbody></table>` : `<p class="fd-note">${T('لا جلسات بعد.', 'No sessions yet.')}</p>`}`;
+    }
+    function openAppReport(c, id) {
+        const g = appsOf(c).find(x => x.app.id === id); if (!g) return;
+        const panel = $('#fd-panel');
+        const draw = () => {
+            panel.innerHTML = `<div class="fd-panel-box"><header><img class="fd-panel-logo" src="${g.app.logo}" alt=""><span><b id="fd-panel-title">${W('تقرير', 'Report:')} ${esc(appName(g.app))}</b><small>${esc(c.name)}${g.level ? ` · ${esc({ easy: W('سهل', 'easy'), moderate: W('متوسط', 'moderate'), advanced: W('متقدم', 'advanced') }[g.level] || g.level)}` : ''}</small></span>
+                <a class="fd-soft" href="${g.app.url}" target="_blank" rel="noopener">${W('فتح التطبيق', 'Open the app')}</a>
+                <button type="button" class="fd-icon" data-panel-pdf aria-label="PDF" title="PDF">${icon(I.print)}</button><button type="button" class="fd-icon" data-panel-close aria-label="${W('إغلاق', 'Close')}" title="${W('إغلاق', 'Close')}">${icon('<path d="M6 6l12 12M18 6 6 18"/>')}</button></header>
+                <div class="fd-panel-body">${appReportHtml(c, g)}</div></div>`;
+            panel.querySelector('[data-panel-close]').onclick = () => panel.close();
+            panel.querySelector('[data-panel-pdf]').onclick = () => printApp(c, g);
+        };
+        draw(); panel.showModal(); panel.querySelector('[data-panel-close]').focus();
+        if (appGoals(g) === undefined) A.bank(g.app).then(() => setTimeout(() => { if (panel.open) draw(); }, 0));
+    }
+    function printApp(c, g) {
+        $('#fd-print').innerHTML = `<div class="rp"><header><img src="assets/logo-128.webp" alt=""><div><h1>${esc(c.name)}</h1><p>تقرير ${esc(g.app.name)} · SLP. AhmadGhanem</p></div></header>
+            <table class="kv">${[['الاسم', c.name], ['الرقم', code(c)], ['العمر', age(c.birth)], ['التاريخ', new Date().toISOString().slice(0, 10)]].filter(r => r[1]).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
+            ${appReportHtml(c, g, true)}</div>`;
+        const title = document.title; document.title = `${c.name} - ${g.app.name}`;
+        addEventListener('afterprint', () => { document.title = title; }, { once: true });
+        const img = $('#fd-print img'); img && !img.complete ? (img.onload = img.onerror = () => window.print()) : window.print();
+    }
+    // ---- The child's app account (moved from the tools reports page, 2026-12-21): the child's number, how long the
+    // account lasts, which apps the child appears in, the parents' link and the devices linked to this child. ----
+    const SITE = 'https://hamada013.github.io/';
+    const APP_LIST = [
+        ['voc', 'كلمة', 'Vocabulary Builder', 'vocabulary-builder/', 'icons/icon-192.png', '#0284c7'],
+        ['senb', 'جملة', 'Sentence Builder', 'sentences-builder/', 'assets/icons/icon-192.png', '#7c3aed'],
+        ['taffaha', 'مقطع', 'Syllable Builder', 'syllables-builder/', 'assets/icons/icon-192.png', '#059669'],
+        ['follow', 'اتبع التعليمات', 'Follow Directions', 'follow-direction/', 'assets/icon-192.png', '#16a34a'],
+        ['arabicsounds', 'أصواتي العربية', 'My Arabic Sounds', 'arabic-sounds/', 'icons/icon-192.png', '#d97706'],
+        ['auditory-rehabilitation', 'أصوات من حولي', 'Sounds Around Me', 'non-speech-sounds-rehab/', 'icons/icon-192.png', '#0891b2'],
+        ['articulation', 'تدريب النطق', 'Arabic Articulation', 'speech-sound-arctic-/', 'icons/icon-192.png', '#e11d48'],
+        ['english-artic', 'Speech Sounds', 'Speech Sounds', 'English-speech-artic/', 'icons/icon-192.png', '#0284c7'],
+        ['bw', 'قبل الكلمة', 'Before the Word', 'before-the-word/', 'icons/icon-192.png', '#2f7d8c'],
+        ['fluency', 'كلام وطلاقة', 'Speech and Fluency', 'fluency-flow/kids.html', 'assets/icons/icon-192.png', '#3d7a6a'],
+        ['aural', 'التأهيل السمعي', 'Aural Rehabilitation', 'aural-rehabilitation-/', 'icons/icon-192.png', '#0369a1'],
+        ['songs', 'يلا نغني', 'Yalla Sing', 'songs-builder/', 'assets/icons/icon-192.png', '#c026d3']
+    ].map(([id, ar, en, url, logo, color]) => ({ id, ar, en, color, url: SITE + url, logo: SITE + url.replace(/[^/]*$/, '') + logo }));
+    const monthsLabel = m => W(m === 12 ? '12 شهراً' : `${m} أشهر`, `${m} months`);
+    let devs = [];
+    function accountCard(c) {
+        const on = APP_LIST.filter(a => (c.apps || []).includes(a.id)), until = c.until ? String(c.until).slice(0, 10) : '';
+        const st = !until ? 'none' : Date.parse(c.until) < Date.now() ? 'ended' : 'ok';
+        const mine = devs.filter(d => !d.all && (d.children || []).includes(c.id));
+        const ROLE = { therapist: W('المعالج', 'Therapist'), parents: W('الأهل', 'Parents'), other: W('معالج آخر', 'Other therapist') };
+        return `<section class="fd-card fd-acct" aria-labelledby="fd-acct-h">
+            <header class="fd-card-head"><h3 id="fd-acct-h">${W('حساب الطفل في التطبيقات', 'App account')}</h3><button type="button" class="fd-primary" data-share>${W('مشاركة مع الأهل', 'Share with parents')}</button></header>
+            <div class="fd-acct-top">
+                <div class="fd-acct-num"><small>${W('رقم الطفل', 'Child number')}</small><b><bdi dir="ltr">${esc(code(c) || '—')}</bdi></b></div>
+                <div class="fd-acct-time"><small id="fd-months-h">${W('مدة الحساب', 'Account period')}</small>
+                    <div class="fd-seg2" role="group" aria-labelledby="fd-months-h">${[3, 6, 9, 12].map(m => `<button type="button" data-months="${m}" aria-pressed="${st !== 'none' && c.months === m}">${monthsLabel(m)}</button>`).join('')}</div>
+                    <small class="fd-until" data-state="${st}">${st === 'none' ? W('اختر المدة ليفتح الأهل التطبيقات.', 'Choose a period so the parents can open the apps.') : st === 'ended' ? W(`انتهى في ${dt(until)} · مقفل حتى التجديد`, `Ended on ${dt(until)} · locked until renewed`) : W(`صالح حتى ${dt(until)}`, `Valid until ${dt(until)}`)}</small></div>
+            </div>
+            ${c.gender ? '' : `<div class="fd-acct-row"><small id="fd-gender-h">${W('صبي أو بنت (لتخاطبه التطبيقات بالكلمات الصحيحة)', 'Boy or girl (so the apps use the right words)')}</small><div class="fd-seg2" role="group" aria-labelledby="fd-gender-h"><button type="button" data-gender="male" aria-pressed="false">${W('صبي', 'Boy')}</button><button type="button" data-gender="female" aria-pressed="false">${W('بنت', 'Girl')}</button></div></div>`}
+            <div class="fd-acct-row"><small id="fd-apps-h">${W('التطبيقات التي يظهر فيها الطفل', 'Apps the child appears in')} <b>${on.length}</b></small>
+                <div class="fd-apps" role="group" aria-labelledby="fd-apps-h">${APP_LIST.map(a => `<button type="button" class="fd-app" style="--app:${a.color}" data-app-toggle="${a.id}" aria-pressed="${on.includes(a)}">${esc(appName(a))}</button>`).join('')}</div>
+                ${on.length ? '' : `<p class="fd-apps-on">${W('لم يُفتح له أي تطبيق بعد.', 'No apps turned on yet.')}</p>`}</div>
+            ${mine.length ? `<details class="fd-devs"><summary>${W('الأجهزة المرتبطة بهذا الطفل', 'Devices linked to this child')} <b>${mine.length}</b></summary><ul>${mine.map(d => `<li><span><b>${esc(d.label || W('جهاز', 'Device'))}</b><small>${esc(ROLE[d.role] || '')}${d.joined ? ` · ${dt(String(d.joined).slice(0, 10))}` : ''}</small></span><button type="button" class="fd-icon fd-danger" data-device-del="${esc(d.id)}" aria-label="${W('فصل الجهاز', 'Unlink device')}" title="${W('فصل الجهاز', 'Unlink device')}">${icon(I.trash)}</button></li>`).join('')}</ul></details>` : ''}
+        </section>`;
+    }
+    async function accountClick(c, t) {
+        const fail = e => alert(C.explain?.(e) || W('تعذّر الحفظ.', 'Could not save.'));
+        const ap = t.closest('[data-app-toggle]');
+        if (ap) {
+            const before = c.apps || [], id = ap.dataset.appToggle, apps = before.includes(id) ? before.filter(x => x !== id) : [...before, id];
+            c.apps = apps; route();
+            try { await C.setApps(c.id, apps); } catch (e) { c.apps = before; route(); fail(e); }
+            return true;
+        }
+        const mo = t.closest('[data-months]');
+        if (mo) {
+            mo.disabled = true;
+            try { const until = await C.setUntil(c, Number(mo.dataset.months)); c.until = until; c.months = Number(mo.dataset.months); route(); } catch (e) { mo.disabled = false; fail(e); }
+            return true;
+        }
+        const ge = t.closest('[data-gender]');
+        if (ge) { try { await C.setGender(c.id, ge.dataset.gender); c.gender = ge.dataset.gender; route(); } catch (e) { fail(e); } return true; }
+        if (t.closest('[data-share]')) { shareDialog(c); return true; }
+        const dd = t.closest('[data-device-del]');
+        if (dd) {
+            if (!dd.classList.contains('armed')) { dd.classList.add('armed'); const again = W('اضغط مرة ثانية لفصل الجهاز', 'Tap again to unlink'); dd.title = again; dd.setAttribute('aria-label', again); setTimeout(() => dd.isConnected && dd.classList.remove('armed'), 4000); return true; }
+            dd.disabled = true;
+            try { await C.removeDevice(dd.dataset.deviceDel); devs = devs.filter(d => d.id !== dd.dataset.deviceDel); route(); } catch (e) { dd.disabled = false; fail(e); }
+            return true;
+        }
+        return false;
+    }
+    // «مشاركة مع الأهل»: the personal link (opens «تطبيقاتي» with only this child's apps), a QR code, WhatsApp, and the
+    // full message with the name and the number each on its own line (left-to-right marks keep links and digits whole).
+    const LTR = '\u200E';
+    let qrLib;
+    const loadQR = () => qrLib ||= new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = 'vendor/qrcode.js'; s.onload = () => resolve(window.qrcode); s.onerror = reject; document.head.append(s); });
+    async function qrSvg(text) { const q = (await loadQR())(0, 'M'); q.addData(unescape(encodeURIComponent(text))); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+    function parentMessage(c, apps, ml) {
+        const number = String(c.code || '').replace(/\D/g, ''), until = String(c.until || '').slice(0, 10);
+        return ml === 'en'
+            ? [`${c.name}: sign-in for the clinic apps`, '', 'Child’s name:', c.name, '', 'Child number:', number, '', 'Valid until:', until, '', 'Open each app, then type the name and the number:', '', ...apps.flatMap(a => [a.en, a.url, ''])].join('\n').trim()
+            : [`دخول ${c.name} إلى تطبيقات العيادة`, '', 'اسم الطفل:', c.name, '', 'رقم الطفل:', LTR + number + LTR, '', 'صالح حتى:', LTR + until + LTR, '', 'افتح كل تطبيق، ثم اكتب الاسم والرقم:', '', ...apps.flatMap(a => [a.ar, LTR + a.url + LTR, ''])].join('\n').trim();
+    }
+    async function shareDialog(c) {
+        const apps = APP_LIST.filter(a => (c.apps || []).includes(a.id)), title = W('مشاركة مع الأهل', 'Share with parents');
+        const ok = `<footer><button type="button" class="fd-primary" data-close>${W('حسناً', 'OK')}</button></footer>`;
+        if (!apps.length || !c.until) return openDialog(`<h2 id="fd-dialog-title">${title}</h2><p>${!apps.length ? W('اختر أولاً التطبيقات التي يظهر فيها الطفل.', 'First choose the apps the child appears in.') : W('اختر أولاً مدة الحساب (3 أو 6 أو 9 أو 12 شهراً).', 'First choose the account period (3, 6, 9 or 12 months).')}</p>${ok}`);
+        openDialog(`<h2 id="fd-dialog-title">${title}</h2><p>${W('جارٍ التجهيز…', 'Getting it ready…')}</p>`);
+        try {
+            await C.ticket(c);
+            const link = `${SITE}apps/#c=${String(c.code || '').replace(/\D/g, '')}&n=${encodeURIComponent(c.name)}&a=${apps.map(a => a.id).join(',')}`, qr = await qrSvg(link).catch(() => '');
+            let ml = lang;
+            const draw = () => {
+                const text = (ml === 'en' ? `Open ${c.name}'s apps (one tap, no typing):\n${link}\n\n` : `افتح تطبيقات ${c.name} بضغطة واحدة دون كتابة:\n${LTR}${link}${LTR}\n\nأو استخدم الاسم والرقم:\n\n`) + parentMessage(c, apps, ml);
+                dialog.innerHTML = `<h2 id="fd-dialog-title">${title} · ${esc(c.name)}</h2>
+                    <div class="fd-seg2 fd-share-lang" role="group" aria-label="${W('لغة الرسالة', 'Message language')}"><button type="button" data-ml="ar" aria-pressed="${ml === 'ar'}" lang="ar">العربية</button><button type="button" data-ml="en" aria-pressed="${ml === 'en'}" lang="en">English</button></div>
+                    <div class="fd-share">${qr ? `<div class="fd-qr" role="img" aria-label="${W('رمز QR للرابط الشخصي', 'QR code of the personal link')}">${qr}</div>` : ''}<div><p>${W('الرابط الشخصي يفتح تطبيقات الطفل فقط، دون كتابة. أو امسح الرمز بكاميرا الهاتف.', 'The personal link opens only this child’s apps, no typing. Or scan the code with the phone camera.')}</p><code dir="ltr">${esc(link)}</code>
+                        <div class="fd-share-actions"><a class="fd-primary" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${W('واتساب', 'WhatsApp')}</a><button type="button" class="fd-soft" data-copy-link>${W('نسخ الرابط', 'Copy link')}</button></div></div></div>
+                    <details class="fd-share-text"><summary>${W('الرسالة كاملة', 'Full message')}</summary><pre dir="${ml === 'en' ? 'ltr' : 'rtl'}" lang="${ml}">${esc(text)}</pre></details>
+                    <footer>${navigator.share ? `<button type="button" class="fd-soft" data-native-share>${W('مشاركة', 'Share')}</button>` : ''}<button type="button" class="fd-soft" data-copy-text>${W('نسخ النص', 'Copy text')}</button><button type="button" class="fd-primary" data-close>${W('تم', 'Done')}</button></footer>`;
+                const copied = async (b, value) => { try { await navigator.clipboard.writeText(value); b.textContent = W('نُسخ', 'Copied'); } catch { /* no clipboard */ } };
+                dialog.querySelectorAll('[data-ml]').forEach(b => { b.onclick = () => { ml = b.dataset.ml; draw(); }; });
+                dialog.querySelector('[data-native-share]')?.addEventListener('click', () => navigator.share({ text }).catch(() => {}));
+                dialog.querySelector('[data-copy-text]').onclick = e => copied(e.currentTarget, text);
+                dialog.querySelector('[data-copy-link]').onclick = e => copied(e.currentTarget, link);
+                dialog.querySelector('[data-close]').onclick = () => dialog.close();
+            };
+            draw();
+        } catch (e) {
+            dialog.innerHTML = `<h2 id="fd-dialog-title">${title}</h2><p class="fd-error">${esc(C.explain?.(e) || String(e))}</p>${ok}`;
+            dialog.querySelector('[data-close]').onclick = () => dialog.close();
+        }
+    }
+    // The full report of one form: its chart and every visit in full, with a PDF of all of it.
+    function openReport(c, form) {
+        const list = formsOf(c.id).filter(a => a.form === form); if (!list.length) return;
+        const panel = $('#fd-panel');
+        panel.innerHTML = `<div class="fd-panel-box"><header><span><b id="fd-panel-title">${esc(formName(form, list[0]))}</b><small>${esc(c.name)} · ${list.length} ${W(list.length === 1 ? 'زيارة' : 'زيارات', list.length === 1 ? 'visit' : 'visits')}</small></span>
+            <button type="button" class="fd-icon" data-panel-pdf aria-label="PDF" title="PDF">${icon(I.print)}</button><button type="button" class="fd-icon" data-panel-close aria-label="${W('إغلاق', 'Close')}" title="${W('إغلاق', 'Close')}">${icon('<path d="M6 6l12 12M18 6 6 18"/>')}</button></header>
+            <div class="fd-panel-body">${charts(list)}${list.map((a, i) => `<article class="fd-visit"><h3>${dt(dayOf(a))}${a.examiner ? ` <small>${esc(a.examiner)}</small>` : ''}</h3>${sectionsHtml(a)}</article>`).join('')}</div></div>`;
+        panel.querySelector('[data-panel-close]').onclick = () => panel.close();
+        panel.querySelector('[data-panel-pdf]').onclick = () => print(c, list.slice().reverse());
+        panel.showModal(); panel.querySelector('[data-panel-close]').focus();
     }
     function entry(a) {
         const cat = catOf(a.form);
         return `<details class="fd-entry" style="--cat:${CATS[cat].color}">
             <summary><span class="fd-date">${dt(dayOf(a))}</span><span class="fd-entry-title"><b>${esc(a.title || FORMS[a.form]?.name || a.form)}</b>${a.examiner ? `<small>${esc(a.examiner)}</small>` : ''}</span>${badge(cat)}${icon(I.chevron)}</summary>
             <div class="fd-entry-body">${sectionsHtml(a)}
-                <div class="fd-entry-actions"><button type="button" class="fd-soft" data-print-one="${esc(a.id)}">${icon(I.print)}<span>PDF هذه الجلسة</span></button>
-                <button type="button" class="fd-soft fd-danger" data-del="${esc(a.id)}">${icon(I.trash)}<span>حذف</span></button></div>
+                <div class="fd-entry-actions"><button type="button" class="fd-soft" data-print-one="${esc(a.id)}">${W('PDF هذه الزيارة', 'PDF of this visit')}</button>
+                <button type="button" class="fd-soft fd-danger" data-del="${esc(a.id)}">${W('حذف', 'Delete')}</button></div>
             </div></details>`;
     }
     const sectionsHtml = a => (a.sections || []).filter(s => s.items?.length).map(s => `<section><h3>${esc(s.title)}</h3><dl>${s.items.map(it => `<div><dt>${esc(it.label)}</dt><dd>${esc(it.value)}</dd></div>`).join('')}</dl></section>`).join('');
@@ -187,25 +501,29 @@
     const COLORS = ['#0e7490', '#a14a0a', '#6d4fc2', '#15803d', '#b0174f', '#4b5563', '#2563eb', '#9f1239'];
     // Each form with % results gets its own chart: speech-perception (per test), auditory-checklist and VB-MAPP (per level).
     // A tab shows the charts of its own kind of form; the summary and the PDF show them all.
-    const CHARTS = [['speech-perception', 'إدراك الكلام عبر الزيارات'], ['auditory-checklist', 'المهارات السمعية حسب المستوى'], ['vb-mapp', 'VB-MAPP: المعالم حسب المستوى'],
-        ['ac-ec', 'العمر اللغوي عبر الزيارات'], ['ssi-4', 'شدة التأتأة SSI-4 عبر الزيارات'], ['oases', 'تأثير التأتأة OASES عبر الزيارات'], ['my-speech', 'أنا وكلامي: أثر التأتأة عبر الزيارات']];
+    const CHARTS = [['speech-perception', 'إدراك الكلام عبر الزيارات', 'Speech perception over visits'], ['auditory-checklist', 'المهارات السمعية حسب المستوى', 'Auditory skills by level'], ['vb-mapp', 'VB-MAPP: المعالم حسب المستوى', 'VB-MAPP milestones by level'],
+        ['ac-ec', 'العمر اللغوي عبر الزيارات', 'Language age over visits'], ['ssi-4', 'شدة التأتأة SSI-4 عبر الزيارات', 'Stuttering severity SSI-4 over visits'], ['oases', 'تأثير التأتأة OASES عبر الزيارات', 'Stuttering impact OASES over visits'], ['my-speech', 'أنا وكلامي: أثر التأتأة عبر الزيارات', 'Me and my speech over visits']];
     // SSI-4 saves points («24 من 56»), not %, and lower is better: its graph has its own axis and no 80% line.
-    const POINTS = { 'ssi-4': { max: 56, ticks: [0, 14, 28, 42, 56], note: 'الدرجة من 56، الأقل أفضل' },
-        'oases': { min: 1, max: 5, ticks: [1, 2, 3, 4, 5], note: 'من 1 إلى 5، الأقل أفضل' },
-        'my-speech': { max: 100, ticks: [0, 25, 50, 75, 100], note: 'من 0 إلى 100، الأقل أفضل' },
+    const POINTS = { 'ssi-4': { max: 56, ticks: [0, 14, 28, 42, 56], note: 'الدرجة من 56، الأقل أفضل', noteEn: 'Score out of 56, lower is better' },
+        'oases': { min: 1, max: 5, ticks: [1, 2, 3, 4, 5], note: 'من 1 إلى 5، الأقل أفضل', noteEn: '1 to 5, lower is better' },
+        'my-speech': { max: 100, ticks: [0, 25, 50, 75, 100], note: 'من 0 إلى 100، الأقل أفضل', noteEn: '0 to 100, lower is better' },
         // The language battery saves ages («5:4 · بالأشهر: 64»): one line for the child's age, one each for the language age, understanding and expression; no 80% line.
-        'ac-ec': { max: 156, ticks: [0, 36, 72, 108, 144], note: 'العمر بالأشهر: عمر الطفل والعمر اللغوي والفهم والتعبير', re: /بالأشهر: (\d+)/ } };
-    const charts = (forms, paper = false, cat = '') => CHARTS.filter(([form]) => !cat || FORMS[form].cat === cat).map(([form, title]) => chart(forms, paper, form, title)).join('');
+        'ac-ec': { max: 156, ticks: [0, 36, 72, 108, 144], note: 'العمر بالأشهر: عمر الطفل والعمر اللغوي والفهم والتعبير', noteEn: 'Age in months: the child\'s age, language age, understanding and expression', re: /بالأشهر: (\d+)/ } };
+    const charts = (forms, paper = false, cat = '') => CHARTS.filter(([form]) => !cat || FORMS[form].cat === cat).map(([form, title, en]) => chart(forms, paper, form, paper ? title : W(title, en))).join('');
     function chart(forms, paper = false, form = 'speech-perception', title = CHARTS[0][1]) {
         const visits = forms.filter(a => a.form === form).slice().reverse();
         if (!visits.length) return '';
+        return lineChart(visits.map(dayOf), seriesOf(visits, form), title, paper, W('الاختبار', 'Test'), POINTS[form]);
+    }
+    // Each «النتائج» line of a form over its visits (oldest first): [[label, [{x, y}]]].
+    function seriesOf(visits, form) {
         const series = new Map();
         visits.forEach((a, x) => (a.sections || []).find(s => s.title === 'النتائج')?.items.forEach(it => {
             const m = (POINTS[form]?.re || (POINTS[form] ? /^(\d+(?:\.\d+)?) من/ : /(\d+)%/)).exec(it.value); if (!m) return;
             if (!series.has(it.label)) series.set(it.label, []);
             series.get(it.label).push({ x, y: Number(m[1]) });
         }));
-        return lineChart(visits.map(dayOf), [...series], title, paper, 'الاختبار', POINTS[form]);
+        return [...series];
     }
     // One line per series over dates (x = index into dates), y in % with a dashed 80% line (or in points on its own axis), legend with the latest %, and a hidden table.
     function lineChart(dates, series, title, paper = false, rowHead = 'البند', points = null) {
@@ -221,7 +539,7 @@
         const lines = series.map((s, i) => { const pts = s[1]; return `<g style="--c:${color(s, i)}">${pts.length > 1 ? `<polyline points="${pts.map(p => `${px(p.x)},${py(p.y)}`).join(' ')}"/>` : ''}${pts.map(p => `<circle cx="${px(p.x)}" cy="${py(p.y)}" r="4.5"/>`).join('')}</g>`; }).join('');
         const legend = series.map((s, i) => `<li style="--c:${color(s, i)}"><span aria-hidden="true"></span>${esc(s[0])} <b>${s[1].length ? s[1][s[1].length - 1].y + unit : '—'}</b></li>`).join('');
         const table = `<table class="sr-only"><caption>${esc(title)}</caption><tr><th>${esc(rowHead)}</th>${dates.map(d => `<th>${esc(d)}</th>`).join('')}</tr>${series.map(([name, pts]) => `<tr><th>${esc(name)}</th>${dates.map((_, x) => `<td>${pts.find(p => p.x === x)?.y ?? '—'}</td>`).join('')}</tr>`).join('')}</table>`;
-        return `<figure class="fd-chart"><figcaption>${esc(title)} <small>${points ? points.note : 'الخط المتقطع: <bdi dir="ltr">80%</bdi>'}</small></figcaption>
+        return `<figure class="fd-chart"><figcaption>${esc(title)} <small>${points ? (paper ? points.note : (lang === 'ar' ? points.note : points.noteEn || points.note)) : `${paper ? 'الخط المتقطع:' : (lang === 'ar' ? 'الخط المتقطع:' : 'Dashed line:')} <bdi dir="ltr">80%</bdi>`}</small></figcaption>
             <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}: ${n} ${n === 1 ? 'نقطة' : 'نقاط'}" dir="ltr">${grid}${xs}${lines}</svg>
             <ul class="fd-legend">${legend}</ul>${table}</figure>`;
     }
@@ -260,6 +578,7 @@
     // hearing loss or a hearing device, hearing not tested, hoarse voice, late first sentence or lost skills), kept to
     // the tests that fit the age (OASES and «أنا وكلامي» from 7, the language battery and VB-MAPP to 12:11).
     const GROUP_KEY = 'speech-dashboard-new-group';
+    const WHY_EN = { 'اقترحه الفاحص في تاريخ الحالة': 'Suggested by the examiner in the case history', 'تأتأة في تاريخ الحالة': 'Stuttering in the case history', 'ضعف سمع في تاريخ الحالة': 'Hearing loss in the case history', 'سماعة أو زرعة': 'Hearing aid or implant', 'السمع لم يُفحص': 'Hearing not tested', 'بحة صوت في تاريخ الحالة': 'Hoarse voice in the case history', 'أول جملة بعد 24 شهراً': 'First sentence after 24 months', 'فقد كلاماً أو مهارات': 'Lost speech or skills' };
     const PLAN_CAT = { 'السمع': 'hearing', 'اللغة': 'language', 'الطلاقة': 'fluency', 'الصوت': 'voice', 'التواصل الاجتماعي': 'asd', 'النطق': 'speech', 'الإدراك': 'aphasia' };
     const AGES = { 'oases': [84, Infinity], 'my-speech': [84, Infinity], 'ac-ec': [0, 155], 'vb-mapp': [0, 155] };
     const monthsOld = birth => { if (!birth) return null; const b = new Date(birth), n = new Date(); return (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth() - (n.getDate() < b.getDate() ? 1 : 0); };
@@ -282,42 +601,42 @@
         const done = formsOf(c.id), last = id => done.find(a => a.form === id), href = (id, f) => `${f.url}${f.withCase ? `?case=${encodeURIComponent(c.id)}` : ''}`;
         const groups = Object.keys(CATS).filter(k => k !== 'history' && Object.values(FORMS).some(f => f.cat === k));
         const here = decodeURIComponent(location.hash.split('/')[2] || ''), saved = localStorage.getItem(GROUP_KEY); let group = groups.includes(here) ? here : groups.includes(saved) ? saved : 'all', query = '';
-        const when = id => { const a = last(id); return a ? `آخر مرة: <bdi dir="ltr">${esc(dayOf(a))}</bdi>` : 'لم يُجرَ بعد'; };
+        const when = id => { const a = last(id); return a ? `${W('آخر مرة:', 'Last time:')} <bdi dir="ltr">${esc(dayOf(a))}</bdi>` : W('لم يُجرَ بعد', 'Not done yet'); };
         const ch = FORMS['case-history'], history = last('case-history');
         // Not yet done first, then the oldest.
         const sugg = suggested(c, history).sort((x, y) => (last(x[0]) ? dayOf(last(x[0])) : '').localeCompare(last(y[0]) ? dayOf(last(y[0])) : ''));
-        const choice = ([id, f], reason) => `<a class="fd-choice" href="${href(id, f)}" style="--cat:${CATS[f.cat].color}"><span class="fd-dot" aria-hidden="true"></span><span class="fd-ch-text"><b>${esc(f.name)}</b><small>${esc(reason || f.about || '')}</small></span><em class="${last(id) ? '' : 'new'}">${when(id)}</em></a>`;
-        const suggBox = sugg.length ? `<section class="fd-sugg" aria-labelledby="fd-sugg-t"><h3 id="fd-sugg-t">مقترح من تاريخ الحالة</h3><div class="fd-choices">${sugg.map(([id, f, why]) => choice([id, f], why)).join('')}</div></section>`
-            : `<p class="fd-sugg-none">${history ? 'لا اختبارات مقترحة في تاريخ الحالة: اختر من القائمة.' : 'املأ تاريخ الحالة لتظهر هنا الاختبارات المقترحة.'}</p>`;
-        openDialog(`<h2 id="fd-dialog-title">تقييم جديد · ${esc(c.name)}</h2>
-            <a class="fd-first${history ? ' done' : ''}" href="${href('case-history', ch)}" style="--cat:${CATS.history.color}"><span class="fd-step">1</span><span><b>${esc(ch.name)}</b><small>${history ? `${when('case-history')} · افتحها للتحديث` : 'ابدأ بها قبل أي اختبار'}</small></span>${icon(I.arrow || '<path d="M15 6l-6 6 6 6"/>')}</a>
-            <div class="fd-step-row"><span class="fd-step">2</span><b>الاختبارات</b></div>
+        const choice = ([id, f], reason) => `<a class="fd-choice" href="${href(id, f)}" style="--cat:${CATS[f.cat].color}"><span class="fd-dot" aria-hidden="true"></span><span class="fd-ch-text"><b>${esc(W(f.name, f.en))}</b><small>${esc(reason ? W(reason, WHY_EN[reason] || reason) : W(f.about || '', f.aboutEn || f.about || ''))}</small></span><em class="${last(id) ? '' : 'new'}">${when(id)}</em></a>`;
+        const suggBox = sugg.length ? `<section class="fd-sugg" aria-labelledby="fd-sugg-t"><h3 id="fd-sugg-t">${W('مقترح من تاريخ الحالة', 'Suggested by the case history')}</h3><div class="fd-choices">${sugg.map(([id, f, why]) => choice([id, f], why)).join('')}</div></section>`
+            : `<p class="fd-sugg-none">${history ? W('لا اختبارات مقترحة في تاريخ الحالة: اختر من القائمة.', 'The case history suggests no tests: choose from the list.') : W('املأ تاريخ الحالة لتظهر هنا الاختبارات المقترحة.', 'Fill in the case history to see suggested tests here.')}</p>`;
+        openDialog(`<h2 id="fd-dialog-title">${W('تقييم جديد', 'New assessment')} · ${esc(c.name)}</h2>
+            <a class="fd-first${history ? ' done' : ''}" href="${href('case-history', ch)}" style="--cat:${CATS.history.color}"><span class="fd-step">1</span><span><b>${esc(W(ch.name, ch.en))}</b><small>${history ? `${when('case-history')} · ${W('افتحها للتحديث', 'open it to update')}` : W('ابدأ بها قبل أي اختبار', 'Start with it before any test')}</small></span>${icon(I.arrow || '<path d="M15 6l-6 6 6 6"/>')}</a>
+            <div class="fd-step-row"><span class="fd-step">2</span><b>${W('الاختبارات', 'Tests')}</b></div>
             ${suggBox}
-            <input id="fd-test-search" type="search" autocomplete="off" dir="auto" placeholder="ابحث عن اختبار" aria-label="ابحث عن اختبار">
-            <div class="fd-gchips" role="group" aria-label="مجموعات الاختبارات">${['all', ...groups].map(k => `<button type="button" data-group="${k}" aria-pressed="${k === group}">${k === 'all' ? 'الكل' : esc(CATS[k].name)}</button>`).join('')}</div>
+            <input id="fd-test-search" type="search" autocomplete="off" dir="auto" placeholder="${W('ابحث عن اختبار', 'Search for a test')}" aria-label="${W('ابحث عن اختبار', 'Search for a test')}">
+            <div class="fd-gchips" role="group" aria-label="${W('مجموعات الاختبارات', 'Test groups')}">${['all', ...groups].map(k => `<button type="button" data-group="${k}" aria-pressed="${k === group}">${k === 'all' ? W('الكل', 'All') : esc(catName(k))}</button>`).join('')}</div>
             <div class="fd-choices" id="fd-g-panel" aria-live="polite"></div>
-            <footer><button type="button" class="fd-soft" data-close>إغلاق</button></footer>`);
+            <footer><button type="button" class="fd-soft" data-close>${W('إغلاق', 'Close')}</button></footer>`);
         // Open with nothing highlighted: focus the title, not the case history link.
         const title = dialog.querySelector('#fd-dialog-title'); title.tabIndex = -1; title.focus();
         const panel = dialog.querySelector('#fd-g-panel'), chips = [...dialog.querySelectorAll('[data-group]')], norm = s => String(s).replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').toLowerCase();
         const showList = () => {
             chips.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.group === group)));
             const q = norm(query.trim()), skip = new Set(group === 'all' && !q ? sugg.map(x => x[0]) : []);
-            const rows = Object.entries(FORMS).filter(([id, f]) => f.cat !== 'history' && !skip.has(id) && (group === 'all' || f.cat === group) && (!q || norm(f.name + ' ' + (f.about || '') + ' ' + CATS[f.cat].name).includes(q)))
+            const rows = Object.entries(FORMS).filter(([id, f]) => f.cat !== 'history' && !skip.has(id) && (group === 'all' || f.cat === group) && (!q || norm(f.name + ' ' + (f.about || '') + ' ' + CATS[f.cat].name + ' ' + (f.en || '') + ' ' + (f.aboutEn || '') + ' ' + (CATS[f.cat].en || '')).includes(q)))
                 .sort((x, y) => groups.indexOf(x[1].cat) - groups.indexOf(y[1].cat));
-            panel.innerHTML = rows.map(r => choice(r)).join('') || `<p class="fd-sugg-none">${q ? 'لا يوجد اختبار بهذا الاسم.' : 'كل اختبارات هذه المجموعة في المقترح أعلاه.'}</p>`;
+            panel.innerHTML = rows.map(r => choice(r)).join('') || `<p class="fd-sugg-none">${q ? W('لا يوجد اختبار بهذا الاسم.', 'No test with this name.') : W('كل اختبارات هذه المجموعة في المقترح أعلاه.', 'Every test of this group is in the suggestions above.')}</p>`;
         };
         chips.forEach(b => b.onclick = () => { group = b.dataset.group; try { localStorage.setItem(GROUP_KEY, group); } catch { /* private mode */ } showList(); });
         dialog.querySelector('#fd-test-search').oninput = e => { query = e.target.value; showList(); };
         showList();
     }
     function addCase() {
-        openDialog(`<h2 id="fd-dialog-title">إضافة حالة</h2><form class="fd-form">
-            <label for="fd-new-name">الاسم الكامل</label><input id="fd-new-name" maxlength="60" autocomplete="off" dir="auto" aria-required="true">
-            <span class="fd-label" id="fd-g-label">الجنس</span><div class="fd-seg" role="group" aria-labelledby="fd-g-label">${[['male', 'ذكر'], ['female', 'أنثى']].map(([v, n]) => `<button type="button" data-gender="${v}" aria-pressed="false">${n}</button>`).join('')}</div>
-            <label for="fd-new-birth">تاريخ الميلاد <small>(اختياري)</small></label><input id="fd-new-birth" type="date" max="${new Date().toISOString().slice(0, 10)}">
+        openDialog(`<h2 id="fd-dialog-title">${W('إضافة حالة', 'Add a case')}</h2><form class="fd-form">
+            <label for="fd-new-name">${W('الاسم الكامل', 'Full name')}</label><input id="fd-new-name" maxlength="60" autocomplete="off" dir="auto" aria-required="true">
+            <span class="fd-label" id="fd-g-label">${W('الجنس', 'Gender')}</span><div class="fd-seg" role="group" aria-labelledby="fd-g-label">${[['male', W('ذكر', 'Male')], ['female', W('أنثى', 'Female')]].map(([v, n]) => `<button type="button" data-gender="${v}" aria-pressed="false">${n}</button>`).join('')}</div>
+            <label for="fd-new-birth">${W('تاريخ الميلاد', 'Date of birth')} <small>(${W('اختياري', 'optional')})</small></label><input id="fd-new-birth" type="date" max="${new Date().toISOString().slice(0, 10)}">
             <p class="fd-error" role="alert" hidden></p>
-            <footer><button type="submit" class="fd-primary">إضافة</button><button type="button" class="fd-soft" data-close>إلغاء</button></footer></form>`);
+            <footer><button type="submit" class="fd-primary">${W('إضافة', 'Add')}</button><button type="button" class="fd-soft" data-close>${W('إلغاء', 'Cancel')}</button></footer></form>`);
         const form = dialog.querySelector('form'), err = form.querySelector('.fd-error'); let gender = '';
         const fail = text => { err.textContent = text; err.hidden = false; };
         form.querySelectorAll('[data-gender]').forEach(b => b.onclick = () => { gender = b.dataset.gender; form.querySelectorAll('[data-gender]').forEach(o => o.setAttribute('aria-pressed', String(o === b))); });
@@ -325,25 +644,25 @@
         form.onsubmit = async event => {
             event.preventDefault();
             const name = form.querySelector('#fd-new-name').value.normalize('NFKC').replace(/\s+/g, ' ').trim(), birth = form.querySelector('#fd-new-birth').value;
-            if (!name) return fail('اكتب اسم الحالة.');
-            if (!gender) return fail('اختر ذكر أو أنثى.');
+            if (!name) return fail(W('اكتب اسم الحالة.', 'Type the name.'));
+            if (!gender) return fail(W('اختر ذكر أو أنثى.', 'Choose male or female.'));
             const before = new Set(cases.map(x => x.id)), submit = form.querySelector('[type=submit]'); submit.disabled = true;
             try {
                 const made = await C.createChild({ name, gender, birth: birth || undefined });
-                if (before.has(made.id)) { submit.disabled = false; return fail(`يوجد حالة بهذا الاسم: ${made.name} (${code(made)}). افتحها من القائمة.`); }
+                if (before.has(made.id)) { submit.disabled = false; return fail(W(`يوجد حالة بهذا الاسم: ${made.name} (${code(made)}). افتحها من القائمة.`, `A case with this name exists: ${made.name} (${code(made)}). Open it from the list.`)); }
                 dialog.close(); await refresh(); location.hash = `#case/${encodeURIComponent(made.id)}`;
-            } catch (e) { submit.disabled = false; fail(C.explain?.(e) || 'تعذّرت الإضافة.'); }
+            } catch (e) { submit.disabled = false; fail(C.explain?.(e) || W('تعذّرت الإضافة.', 'Could not add.')); }
         };
     }
     // A searchable case picker used by «ربط بحالة» and «دمج حالتين».
     function picker(id, label, onPick, hint = '') {
-        return { html: `<label for="${id}">${label}</label><input id="${id}" type="search" autocomplete="off" placeholder="ابحث بالاسم أو الرقم" value="${esc(hint)}"><div class="fd-pick" id="${id}-list"></div>`,
+        return { html: `<label for="${id}">${label}</label><input id="${id}" type="search" autocomplete="off" placeholder="${W('ابحث بالاسم أو الرقم', 'Search by name or number')}" value="${esc(hint)}"><div class="fd-pick" id="${id}-list"></div>`,
             wire() {
                 const input = dialog.querySelector(`#${id}`), list = dialog.querySelector(`#${id}-list`);
                 const draw = () => {
                     const raw = input.value.trim(), q = norm(raw), digits = raw.replace(/\D/g, '');
                     const hits = cases.filter(c => !raw || norm(c.name).includes(q) || (digits.length >= 2 && String(c.code || '').includes(digits))).slice(0, 6);
-                    list.innerHTML = hits.map(c => `<button type="button" data-pick="${esc(c.id)}"><b>${esc(c.name)}</b><small><bdi dir="ltr">${esc(code(c))}</bdi> · ${formsOf(c.id).length} تقييم</small></button>`).join('') || '<p class="fd-note">لا توجد نتيجة.</p>';
+                    list.innerHTML = hits.map(c => `<button type="button" data-pick="${esc(c.id)}"><b>${esc(c.name)}</b><small><bdi dir="ltr">${esc(code(c))}</bdi> · ${formsOf(c.id).length} ${W('تقييم', 'assessments')}</small></button>`).join('') || `<p class="fd-note">${W('لا توجد نتيجة.', 'No result.')}</p>`;
                     list.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { list.querySelectorAll('[data-pick]').forEach(o => o.classList.toggle('on', o === b)); onPick(cases.find(c => c.id === b.dataset.pick)); });
                 };
                 input.oninput = draw; draw();
@@ -351,11 +670,11 @@
     }
     function attach(item) {
         let chosen = null;
-        const p = picker('fd-attach', 'الحالة', c => { chosen = c; dialog.querySelector('[type=submit]').disabled = false; }, item.details.child?.name || '');
-        openDialog(`<h2 id="fd-dialog-title">ربط «${esc(item.details.title)}»</h2><form class="fd-form">
-            <p class="fd-note">محفوظ باسم: ${esc(item.details.child?.name || 'بدون اسم')} · ${dt(item.details.date)}</p>${p.html}
+        const p = picker('fd-attach', W('الحالة', 'Case'), c => { chosen = c; dialog.querySelector('[type=submit]').disabled = false; }, item.details.child?.name || '');
+        openDialog(`<h2 id="fd-dialog-title">${W('ربط', 'Link')} «${esc(item.details.title)}»</h2><form class="fd-form">
+            <p class="fd-note">${W('محفوظ باسم:', 'Saved under the name:')} ${esc(item.details.child?.name || W('بدون اسم', 'No name'))} · ${dt(item.details.date)}</p>${p.html}
             <p class="fd-error" role="alert" hidden></p>
-            <footer><button type="submit" class="fd-primary" disabled>ربط</button><button type="button" class="fd-soft" data-close>إلغاء</button></footer></form>`);
+            <footer><button type="submit" class="fd-primary" disabled>${W('ربط', 'Link')}</button><button type="button" class="fd-soft" data-close>${W('إلغاء', 'Cancel')}</button></footer></form>`);
         p.wire();
         dialog.querySelector('form').onsubmit = async event => {
             event.preventDefault(); if (!chosen) return;
@@ -363,33 +682,33 @@
             try {
                 await C.saveAssessment({ ...item.details, child: { id: chosen.id, name: chosen.name } });
                 dropUnlinked(item.id); dialog.close(); await refresh();
-            } catch (e) { submit.disabled = false; const err = dialog.querySelector('.fd-error'); err.textContent = C.explain?.(e) || 'تعذّر الربط.'; err.hidden = false; }
+            } catch (e) { submit.disabled = false; const err = dialog.querySelector('.fd-error'); err.textContent = C.explain?.(e) || W('تعذّر الربط.', 'Could not link.'); err.hidden = false; }
         };
     }
     function mergeDialog() {
         let keep = null, drop = null;
-        const a = picker('fd-keep', 'الحالة التي تبقى', c => { keep = c; summary(); }), b = picker('fd-drop', 'الحالة المكررة (تُدمج ثم تُحذف)', c => { drop = c; summary(); });
-        openDialog(`<h2 id="fd-dialog-title">دمج حالتين</h2><form class="fd-form fd-merge">${a.html}${b.html}
+        const a = picker('fd-keep', W('الحالة التي تبقى', 'The case that stays'), c => { keep = c; summary(); }), b = picker('fd-drop', W('الحالة المكررة (تُدمج ثم تُحذف)', 'The duplicate (merged, then deleted)'), c => { drop = c; summary(); });
+        openDialog(`<h2 id="fd-dialog-title">${W('دمج حالتين', 'Merge two cases')}</h2><form class="fd-form fd-merge">${a.html}${b.html}
             <div class="fd-merge-sum" aria-live="polite"></div><p class="fd-error" role="alert" hidden></p>
-            <footer><button type="submit" class="fd-primary fd-danger-fill" disabled>دمج</button><button type="button" class="fd-soft" data-close>إلغاء</button></footer></form>`);
+            <footer><button type="submit" class="fd-primary fd-danger-fill" disabled>${W('دمج', 'Merge')}</button><button type="button" class="fd-soft" data-close>${W('إلغاء', 'Cancel')}</button></footer></form>`);
         a.wire(); b.wire();
         const box = dialog.querySelector('.fd-merge-sum'), submit = dialog.querySelector('[type=submit]');
         async function summary() {
             submit.disabled = true;
             if (!keep || !drop) { box.innerHTML = ''; return; }
-            if (keep.id === drop.id) { box.innerHTML = '<p class="fd-error">اختر حالتين مختلفتين.</p>'; return; }
-            box.innerHTML = '<p class="fd-note">جارٍ العد…</p>';
+            if (keep.id === drop.id) { box.innerHTML = `<p class="fd-error">${W('اختر حالتين مختلفتين.', 'Choose two different cases.')}</p>`; return; }
+            box.innerHTML = `<p class="fd-note">${W('جارٍ العد…', 'Counting…')}</p>`;
             const recs = await (DEMO ? Promise.resolve([]) : C.records(drop.id).catch(() => []));
             box.innerHTML = `<p><b>${esc(drop.name)}</b> <bdi dir="ltr">${esc(code(drop))}</bdi> ← <b>${esc(keep.name)}</b> <bdi dir="ltr">${esc(code(keep))}</bdi></p>
-                <ul><li>${formsOf(drop.id).length} تقييم تنتقل إلى ${esc(keep.name)}.</li><li>${recs.length} سجل تقدّم من التطبيقات ينتقل معها، ويبقى رقم ${esc(keep.name)}.</li>
-                <li>رقم <bdi dir="ltr">${esc(code(drop))}</bdi> يتوقف، ومعه دخول الأهل به.</li></ul>`;
+                <ul><li>${W(`${formsOf(drop.id).length} تقييم تنتقل إلى ${esc(keep.name)}.`, `${formsOf(drop.id).length} assessments move to ${esc(keep.name)}.`)}</li><li>${W(`${recs.length} سجل تقدّم من التطبيقات ينتقل معها، ويبقى رقم ${esc(keep.name)}.`, `${recs.length} app progress records move with them; ${esc(keep.name)} keeps their number.`)}</li>
+                <li>${W('رقم', 'Number')} <bdi dir="ltr">${esc(code(drop))}</bdi> ${W('يتوقف، ومعه دخول الأهل به.', 'stops, and the parents’ sign-in with it.')}</li></ul>`;
             submit.disabled = false;
         }
         dialog.querySelector('form').onsubmit = async event => {
             event.preventDefault(); if (!keep || !drop || keep.id === drop.id) return;
-            submit.disabled = true; submit.textContent = 'جارٍ الدمج…';
+            submit.disabled = true; submit.textContent = W('جارٍ الدمج…', 'Merging…');
             try { await (DEMO ? demoMerge(keep, drop) : merge(keep, drop)); dialog.close(); await refresh(); location.hash = `#case/${encodeURIComponent(keep.id)}`; }
-            catch (e) { submit.disabled = false; submit.textContent = 'دمج'; const err = dialog.querySelector('.fd-error'); err.textContent = C.explain?.(e) || 'تعذّر الدمج.'; err.hidden = false; }
+            catch (e) { submit.disabled = false; submit.textContent = W('دمج', 'Merge'); const err = dialog.querySelector('.fd-error'); err.textContent = C.explain?.(e) || W('تعذّر الدمج.', 'Could not merge.'); err.hidden = false; }
         };
     }
     // Moves the duplicate's assessments and app progress to the case that stays, then deletes the duplicate.
@@ -417,7 +736,12 @@
         if (t.closest('[data-signin]')) { C.signIn().catch(() => {}); return; }
         const f = t.closest('[data-filter]'); if (f) { filter = f.dataset.filter; renderList(); return; }
         const at = where(), c = at && cases.find(x => x.id === at.id);
+        const sw = t.closest('[data-which]'); if (sw && c) { which = sw.dataset.which; return route(); }
+        const rp = t.closest('[data-report]'); if (rp && c) return openReport(c, rp.dataset.report);
+        const ar = t.closest('[data-app-report]'); if (ar && c) return openAppReport(c, ar.dataset.appReport);
+        if (drawer && t.closest('.fd-row')) { drawer = false; }
         if (t.closest('[data-new]') && c) return newAssessment(c);
+        if (c && t.closest('.fd-acct')) { accountClick(c, t); return; }
         if (c && t.closest('.pl, [data-print-plan]')) {
             const plan = planOf(c.id), save = () => savePlan(c, plan), fail = e => alert(C.explain?.(e) || 'تعذّر الحفظ.');
             const goal = attr => { const b = t.closest(`[${attr}]`); return b && plan.goals.find(g => g.id === b.getAttribute(attr)); };
@@ -441,7 +765,7 @@
         const del = t.closest('[data-del]');
         if (del && c) {
             // Two taps: the first asks, the second deletes.
-            if (!del.classList.contains('armed')) { del.classList.add('armed'); del.querySelector('span').textContent = 'اضغط مرة ثانية للحذف'; setTimeout(() => { if (del.isConnected) { del.classList.remove('armed'); del.querySelector('span').textContent = 'حذف'; } }, 4000); return; }
+            if (!del.classList.contains('armed')) { del.classList.add('armed'); del.textContent = W('اضغط مرة ثانية للحذف', 'Tap again to delete'); setTimeout(() => { if (del.isConnected) { del.classList.remove('armed'); del.textContent = W('حذف', 'Delete'); } }, 4000); return; }
             del.disabled = true; C.removeAssessment(c.id, del.dataset.del).then(refresh).catch(e => alert(C.explain?.(e) || 'تعذّر الحذف.'));
             return;
         }
@@ -469,9 +793,21 @@
         $('#fd-add').onclick = addCase;
         $('#fd-merge').onclick = mergeDialog;
         $('#fd-search').oninput = renderList;
-        addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
-        // The hearing chart is drawn narrower on phones: redraw when the width crosses that size.
-        matchMedia('(max-width: 599px)').addEventListener('change', () => { if (where()?.tab === 'hearing') route(); });
+        addEventListener('hashchange', () => { drawer = false; route(); scrollTo(0, 0); });
+        // Charts are drawn narrower on phones, and the side list changes form at 900px: redraw when the width crosses.
+        matchMedia('(max-width: 599px)').addEventListener('change', () => route());
+        matchMedia('(min-width: 900px)').addEventListener('change', () => { drawer = false; route(); });
+        $('#fd-side-toggle').onclick = toggleSide;
+        const langBtn = $('#fd-lang'), applyLang = () => {
+            const root = document.documentElement; root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            langBtn.textContent = W('EN', 'ع'); langBtn.setAttribute('aria-label', W('English', 'العربية')); langBtn.title = langBtn.getAttribute('aria-label');
+            document.querySelectorAll('[data-ar]').forEach(el => { el.textContent = el.dataset[lang]; });
+            document.querySelectorAll('[data-label-ar]').forEach(el => { const v = el.dataset[lang === 'ar' ? 'labelAr' : 'labelEn']; el.setAttribute('aria-label', v); el.title = v; });
+            document.title = W('لوحة العيادة | Clinic board', 'Clinic board | لوحة العيادة');
+        };
+        langBtn.onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; put(LANG_KEY, lang); applyLang(); route(); };
+        applyLang();
+        $('#fd-panel').addEventListener('click', event => { if (event.target === $('#fd-panel')) $('#fd-panel').close(); });
         dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
         if (!C) { state = 'none'; route(); return; }
         C.onUser(u => { user = u; if (u) refresh(); else { cases = []; assess = new Map(); state = 'signed-out'; route(); } });
@@ -491,11 +827,12 @@
                 { title: 'خلاصة الفاحص', items: [{ label: 'التقييمات المقترحة', value: 'السمع، اللغة' }] }] });
         let n = 0; const id = () => 'x' + (++n);
         const kids = [
-            { id: 'd1', name: 'ليان سليمان', code: '482913', birth: '2020-05-14', gender: 'female', apps: [] },
+            { id: 'd1', name: 'ليان سليمان', code: '482913', birth: '2020-05-14', gender: 'female', apps: ['aural', 'auditory-rehabilitation'], months: 6, until: new Date(Date.now() + 150 * 864e5).toISOString() },
             { id: 'd2', name: 'عمر بركات', code: '731206', birth: '1991-02-02', gender: 'male', apps: [] },
             { id: 'd3', name: 'كريم عباس', code: '155480', birth: '2022-09-30', gender: 'male', apps: [] },
-            { id: 'd4', name: 'جود فارس', code: '318077', birth: '2023-03-11', gender: 'female', apps: [] },
-            { id: 'd5', name: 'ليان سلمان', code: '640271', birth: '2020-05-14', gender: 'female', apps: [] }
+            { id: 'd4', name: 'جود فارس', code: '318077', birth: '2023-03-11', gender: '', apps: ['bw'] },
+            { id: 'd5', name: 'ليان سلمان', code: '640271', birth: '2020-05-14', gender: 'female', apps: [] },
+            { id: 'd6', name: 'سارة يوسف', code: '927364', birth: '2021-08-02', gender: 'female', apps: ['voc', 'senb'], months: 3, until: new Date(Date.now() + 60 * 864e5).toISOString() }
         ];
         const store = { d1: [hist(day(120)), sp(day(90), [['أصوات لنج', 75], ['كلمات بمقطع واحد (يكرر)', 40], ['جمل بالهدوء', 52]]), sp(day(45), [['أصوات لنج', 92], ['كلمات بمقطع واحد (يكرر)', 64], ['جمل بالهدوء', 78]]), sp(day(3), [['أصوات لنج', 100], ['كلمات بمقطع واحد (يكرر)', 84], ['جمل بالهدوء', 90]])],
             d2: [sp(day(10), [['أصوات لنج', 92], ['كلمات بمقطع واحد (يكرر)', 80], ['جمل بالهدوء', 93], ['أسئلة عن السمع اليومي', 72]])], d3: [hist(day(30))], d4: [], d5: [sp(day(200), [['أصوات لنج', 58], ['نمط المقاطع بالصور', 63]])] };
@@ -536,6 +873,20 @@
         Object.values(store).forEach(list => list.forEach(a => { a.id = id(); }));
         demoUnlinked = [{ id: 'u1', kept: today.toISOString(), details: sp(day(1), [['أصوات لنج', 83], ['تعرّف الكلمات بالصور', 58]]) }];
         demoUnlinked[0].details.child = { name: 'كريم عباس' };
+        const devices = [{ id: 'dev1', label: 'iPad الأهل', role: 'parents', children: ['d1'], joined: day(40) }, { id: 'dev2', label: 'هاتف الأم', role: 'parents', children: ['d1'], joined: day(12) }];
+        // App progress as the apps send it (records/{app}_{device}, the app's own saved child).
+        const ans = (n, right) => Array.from({ length: n }, (_, i) => ({ correct: i < right }));
+        const rec = (app, child, role = 'therapist') => ({ id: `${app}_demo`, app, device: 'demo', role, label: role === 'parents' ? 'جهاز الأهل' : 'iPad العيادة', updated: day(1), child });
+        const sound = (pairs, goals) => ({ id: 'a1', name: 'ليان سليمان', level: 'easy', soundApps: { 'auditory-rehabilitation': { sessions: pairs.map(([d, skill, n, r], i) => ({ id: 'q' + i, date: day(d) + 'T10:00:00Z', kind: 'assessment', skill, records: ans(n, r) })).concat([{ id: 'p1', date: day(9) + 'T10:00:00Z', kind: 'practice', skill: 'detection', records: [] }]), intervention: { goals } } } });
+        const vocChild = { id: 'v1', name: 'سارة يوسف', level: 'moderate', intervention: { goals: [{ id: 'S1.2', rating: 60, history: [{ date: day(2) }] }, { id: 'S2.2' }, { id: 'S2.3', rating: 40, history: [{ date: day(2) }] }, { id: 'S1.1', rating: 100, achieved: day(20) }] },
+            sessions: [[40, 'test', 'receptive', 8, 4], [33, 'rapid', 'expressive', 8, 2], [25, 'test', 'receptive', 8, 5], [18, 'rapid', 'expressive', 8, 3], [10, 'test', 'receptive', 8, 6], [4, 'rapid', 'expressive', 8, 5], [2, 'test', 'receptive', 8, 7]]
+                .map(([d, source, domain, n, r], i) => ({ id: 's' + i, date: day(d) + 'T11:00:00Z', kind: 'assessment', source, domain, records: ans(n, r).map((x, k) => ({ key: `${k + 1}-1`, domain, correct: x.correct ? 1 : 0, total: 1 })) }))
+                .concat([{ id: 'w1', date: day(6) + 'T11:00:00Z', kind: 'practice', source: 'workplace', records: [] }]) };
+        const senbChild = { id: 'b1', name: 'سارة يوسف', level: 'easy', senb: { level: 'easy', sessions: [[30, 3, 1], [16, 3, 2], [3, 3, 2]].map(([d, n, r], i) => ({ id: 'j' + i, date: day(d) + 'T12:00:00Z', kind: 'assessment', source: 'comprehension', records: ans(n, r).map(x => ({ domain: 'receptive', correct: x.correct ? 1 : 0, total: 1 })) })) } };
+        const recStore = {
+            d1: [rec('auditory-rehabilitation', sound([[50, 'detection', 10, 6], [50, 'discrimination', 10, 3], [30, 'detection', 10, 8], [30, 'discrimination', 10, 5], [7, 'detection', 10, 10], [7, 'discrimination', 10, 7]], [{ id: 'S1.1', rating: 100, achieved: day(7) }, { id: 'S2.1', rating: 60, history: [{ date: day(6) }] }, { id: 'S3.1' }]), 'parents')],
+            d6: [rec('voc', vocChild), rec('senb', senbChild, 'parents')]
+        };
         const listeners = [];
         return {
             demo: true,
@@ -551,6 +902,13 @@
             },
             async saveAssessment(d) { const a = { ...d, id: id(), saved: new Date().toISOString() }; delete a.child; (store[d.child.id] ||= []).push(a); return { assessmentId: a.id }; },
             async removeAssessment(cid, aid) { store[cid] = (store[cid] || []).filter(a => a.id !== aid); },
+            async setApps(cid, apps) { kids.find(k => k.id === cid).apps = [...apps]; },
+            async setGender(cid, gender) { kids.find(k => k.id === cid).gender = gender; },
+            async setUntil(child, months) { const u = new Date(); u.setMonth(u.getMonth() + months); Object.assign(kids.find(k => k.id === child.id), { until: u.toISOString(), months }); return u.toISOString(); },
+            async ticket() {},
+            async records(cid) { return (recStore[cid] || []).map(r => ({ ...r })); },
+            async devices() { return devices.map(d => ({ ...d })); },
+            async removeDevice(uid) { devices.splice(devices.findIndex(d => d.id === uid), 1); },
             savePlan(cid, doc) { store[cid] = (store[cid] || []).filter(a => a.form !== 'rehab-plan'); store[cid].push({ ...doc, id: 'rehab-plan' }); },
             merge(keep, drop) { store[keep.id].push(...(store[drop.id] || [])); delete store[drop.id]; kids.splice(kids.findIndex(k => k.id === drop.id), 1); }
         };
