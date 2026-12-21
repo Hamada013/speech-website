@@ -232,6 +232,7 @@
         }
         if (plan.goals.some(goal => goal.prefix)) plan = { ...plan, goals: plan.goals.flatMap(goal => goal.prefix ? b.GOALS.flatMap(long => long.short).filter(item => item.id.startsWith(goal.prefix + '.')).map(item => ({ id: item.id })) : [goal]) };
         let estimates = {}; try { estimates = b.estimate?.(child) || {}; } catch { /* old data */ }
+        if (b.migrate) plan = { ...plan, goals: b.migrate(plan.goals).goals }; // كلمة renamed its goals on 2026-12-21
         const rows = plan.goals.filter(goal => b.short(goal.id)).map(goal => {
             const est = estimates[goal.id], manualAt = goal.history?.at?.(-1)?.date;
             const manualFirst = goal.rating != null && (!est?.last || (manualAt && manualAt >= est.last));
