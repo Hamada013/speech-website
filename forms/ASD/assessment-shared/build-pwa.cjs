@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 function build(root,check=false){
- const shell=['index.html','manifest.webmanifest','assets/app.js','assets/data.json','assets/icons/logo.webp','assets/icons/icon-192.png','assets/icons/icon-512.png','assets/icons/icon-maskable-512.png','assets/icons/apple-touch-icon.png','assets/icons/favicon-16.png','assets/icons/favicon-32.png',...['app.mjs','icons.mjs','model.mjs','pwa.mjs','app.css'].map(file=>'../assessment-shared/'+file)];
+ const shell=['index.html','manifest.webmanifest','assets/app.js','assets/data.json','assets/icons/logo.webp','assets/icons/icon-192.png','assets/icons/icon-512.png','assets/icons/icon-maskable-512.png','assets/icons/apple-touch-icon.png','assets/icons/favicon-16.png','assets/icons/favicon-32.png',...['app.mjs','cloud.mjs','icons.mjs','model.mjs','pwa.mjs','app.css'].map(file=>'../assessment-shared/'+file)];
  const worker=fs.readFileSync(path.join(__dirname,'worker.js'),'utf8');
  if(check){if(fs.readFileSync(path.join(root,'sw.js'),'utf8')!==worker)throw Error('App worker is stale');}else fs.writeFileSync(path.join(root,'sw.js'),worker);
  const integrity=Object.fromEntries(shell.map(file=>[file,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex')]));

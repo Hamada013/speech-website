@@ -44,6 +44,9 @@
         'voice-assessment': { cat: 'voice', name: 'تقييم الصوت', about: 'التاريخ والفحص وGRBAS وVHI-10', en: 'Voice assessment', aboutEn: 'History, examination, GRBAS and VHI-10', url: '../voice/assessment%20arabic/index.html', withCase: true },
         'svhi': { cat: 'voice', name: 'إعاقة الصوت في الغناء SVHI', about: 'استبيان للمغنين · 36 سؤالاً', en: 'Singing Voice Handicap Index SVHI', aboutEn: 'Questionnaire for singers, 36 items', url: '../voice/SVHI/svhi.html', withCase: true },
         'my-speech': { cat: 'fluency', name: 'أنا وكلامي', about: 'استبيان على الشاشة عن أثر التأتأة · من 7 سنوات', en: 'Me and my speech', aboutEn: 'On-screen questionnaire on the impact of stuttering, from 7 years', url: '../stuttering/my-speech/index.html', withCase: true },
+        // M-CHAT and BLAF (ASD/assessment-shared, one app) save through ASD/assessment-shared/cloud.mjs (2026-12-21).
+        'm-chat': { cat: 'asd', name: 'M-CHAT', about: 'تحري التوحد، النسخة الأصلية 23 بنداً · 16–30 شهراً', en: 'M-CHAT', aboutEn: 'Autism screening, original 23 items, 16–30 months', url: '../ASD/M-CHAT/index.html', withCase: true },
+        'blaf': { cat: 'asd', name: 'ملاحظة مهارات التواصل BLAF', about: 'نقطة البدء في 12 مجالاً للتواصل', en: 'Communication skills BLAF', aboutEn: 'Starting point in 12 communication domains', url: '../ASD/BALF/index.html', withCase: true },
         // VB-MAPP is its own app (repo vb-mapp, same site); it sends every finished assessment here (2026-12-10).
         'vb-mapp': { cat: 'asd', name: 'VB-MAPP', about: 'معالم السلوك اللفظي والعوائق', en: 'VB-MAPP', aboutEn: 'Verbal behaviour milestones and barriers', url: 'https://hamada013.github.io/vb-mapp/', withCase: true },
         // The Arabic language battery (repo ac-ec, same site; was AC/EC until 2026-12-21, same form id); it sends every visit here.
@@ -593,7 +596,8 @@
     const CHARTS = [['speech-perception', 'إدراك الكلام عبر الزيارات', 'Speech perception over visits'], ['auditory-checklist', 'المهارات السمعية حسب المستوى', 'Auditory skills by level'], ['vb-mapp', 'VB-MAPP: المعالم حسب المستوى', 'VB-MAPP milestones by level'],
         ['ac-ec', 'العمر اللغوي عبر الزيارات', 'Language age over visits'], ['ssi-4', 'شدة التأتأة SSI-4 عبر الزيارات', 'Stuttering severity SSI-4 over visits'], ['oases', 'تأثير التأتأة OASES عبر الزيارات', 'Stuttering impact OASES over visits'], ['my-speech', 'أنا وكلامي: أثر التأتأة عبر الزيارات', 'Me and my speech over visits'],
         // One form can have more than one chart: the 4th item names its POINTS (VHI-10 and GRBAS have different scales, never one axis).
-        ['voice-assessment', 'VHI-10 عبر الزيارات', 'VHI-10 over visits', 'vhi-10'], ['voice-assessment', 'GRBAS عبر الزيارات', 'GRBAS over visits', 'grbas'], ['svhi', 'SVHI عبر الزيارات', 'SVHI over visits']];
+        ['voice-assessment', 'VHI-10 عبر الزيارات', 'VHI-10 over visits', 'vhi-10'], ['voice-assessment', 'GRBAS عبر الزيارات', 'GRBAS over visits', 'grbas'], ['svhi', 'SVHI عبر الزيارات', 'SVHI over visits'],
+        ['m-chat', 'M-CHAT عبر الزيارات', 'M-CHAT over visits'], ['blaf', 'BLAF: مجموع المجالات عبر الزيارات', 'BLAF total over visits']];
     // SSI-4 saves points («24 من 56»), not %, and lower is better: its graph has its own axis and no 80% line.
     const POINTS = { 'ssi-4': { max: 56, ticks: [0, 14, 28, 42, 56], note: 'الدرجة من 56، الأقل أفضل', noteEn: 'Score out of 56, lower is better' },
         'oases': { min: 1, max: 5, ticks: [1, 2, 3, 4, 5], note: 'من 1 إلى 5، الأقل أفضل', noteEn: '1 to 5, lower is better' },
@@ -603,6 +607,9 @@
         'vhi-10': { max: 40, ticks: [0, 10, 20, 30, 40], note: 'الدرجة من 40، الأقل أفضل', noteEn: 'Score out of 40, lower is better', re: /^(\d+) من 40/ },
         'grbas': { max: 3, ticks: [0, 1, 2, 3], note: 'من 0 إلى 3، الأقل أفضل', noteEn: '0 to 3, lower is better', re: /^(\d) من 3$/ },
         'svhi': { max: 144, ticks: [0, 36, 72, 108, 144], note: 'الدرجة من 144، الأقل أفضل', noteEn: 'Score out of 144, lower is better', re: /^(\d+) من 144/ },
+        // M-CHAT: responses needing clarification of 23 (lower is better); BLAF: 12 domains rated 1–5, total of 60 (higher is better).
+        'm-chat': { max: 23, ticks: [0, 3, 8, 23], note: 'من 23، الأقل أفضل · 3 و8 حدّا الفئات', noteEn: 'Out of 23, lower is better · 3 and 8 are the band limits', re: /^(\d+) من 23/ },
+        'blaf': { min: 12, max: 60, ticks: [12, 24, 36, 48, 60], note: 'المجموع من 60، الأعلى أفضل', noteEn: 'Total out of 60, higher is better', re: /^(\d+) من 60/ },
         'ac-ec': { max: 156, ticks: [0, 36, 72, 108, 144], note: 'العمر بالأشهر: عمر الطفل والعمر اللغوي والفهم والتعبير', noteEn: 'Age in months: the child\'s age, language age, understanding and expression', re: /بالأشهر: (\d+)/ } };
     const charts = (forms, paper = false, cat = '') => CHARTS.filter(([form]) => !cat || FORMS[form].cat === cat).map(([form, title, en, key]) => chart(forms, paper, form, paper ? title : W(title, en), key)).join('');
     function chart(forms, paper = false, form = 'speech-perception', title = CHARTS[0][1], key = form) {
@@ -676,7 +683,7 @@
     const WHY_EN = { 'اقترحه الفاحص في تاريخ الحالة': 'Suggested by the examiner in the case history', 'تأتأة في تاريخ الحالة': 'Stuttering in the case history', 'ضعف سمع في تاريخ الحالة': 'Hearing loss in the case history', 'سماعة أو زرعة': 'Hearing aid or implant', 'السمع لم يُفحص': 'Hearing not tested', 'بحة صوت في تاريخ الحالة': 'Hoarse voice in the case history', 'أول جملة بعد 24 شهراً': 'First sentence after 24 months', 'فقد كلاماً أو مهارات': 'Lost speech or skills' };
     const PLAN_CAT = { 'السمع': 'hearing', 'اللغة': 'language', 'الطلاقة': 'fluency', 'الصوت': 'voice', 'التواصل الاجتماعي': 'asd', 'النطق': 'speech', 'الإدراك': 'aphasia' };
     // SVHI was built and checked with adult singers (Cohen et al. 2007): suggested from 18 years.
-    const AGES = { 'svhi': [216, Infinity], 'oases': [84, Infinity], 'my-speech': [84, Infinity], 'ac-ec': [0, 155], 'vb-mapp': [0, 155] };
+    const AGES = { 'm-chat': [16, 30], 'svhi': [216, Infinity], 'oases': [84, Infinity], 'my-speech': [84, Infinity], 'ac-ec': [0, 155], 'vb-mapp': [0, 155] };
     const monthsOld = birth => { if (!birth) return null; const b = new Date(birth), n = new Date(); return (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth() - (n.getDate() < b.getDate() ? 1 : 0); };
     // Areas the latest case history points to (examiner's suggestions and signs in the answers): { area: reason }.
     function caseSigns(history) {

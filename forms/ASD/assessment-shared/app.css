@@ -144,3 +144,4 @@
 }
 
 @media print{html{background:white}.mchat-app{min-height:0}}
+.case-toast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;margin:auto;max-width:520px;background:#22445a;color:#fff;border-radius:14px;padding:12px 16px;font-size:.9rem;line-height:1.7;text-align:center;box-shadow:0 10px 30px #17394440}.case-toast:empty{display:none}
