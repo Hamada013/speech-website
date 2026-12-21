@@ -38,7 +38,9 @@
         'oases': { cat: 'fluency', name: 'تأثير التأتأة OASES', about: 'أثر التأتأة من النموذج الورقي · من 7 سنوات', url: '../stuttering/oases/index.html', withCase: true },
         'my-speech': { cat: 'fluency', name: 'أنا وكلامي', about: 'استبيان على الشاشة عن أثر التأتأة · من 7 سنوات', url: '../stuttering/my-speech/index.html', withCase: true },
         // VB-MAPP is its own app (repo vb-mapp, same site); it sends every finished assessment here (2026-12-10).
-        'vb-mapp': { cat: 'asd', name: 'VB-MAPP', about: 'معالم السلوك اللفظي والعوائق', url: 'https://hamada013.github.io/vb-mapp/', withCase: true }
+        'vb-mapp': { cat: 'asd', name: 'VB-MAPP', about: 'معالم السلوك اللفظي والعوائق', url: 'https://hamada013.github.io/vb-mapp/', withCase: true },
+        // AC/EC is the language assessment since 2026-12-21 (repo ac-ec, same site); it sends every visit here.
+        'ac-ec': { cat: 'language', name: 'الفهم والتعبير AC/EC', about: 'الفهم السمعي والتعبير التواصلي · العمر اللغوي حتى 7:11', url: 'https://hamada013.github.io/ac-ec/', withCase: true }
     };
     function catOf(form) {
         if (FORMS[form]) return FORMS[form].cat;
@@ -186,18 +188,20 @@
     // Each form with % results gets its own chart: speech-perception (per test), auditory-checklist and VB-MAPP (per level).
     // A tab shows the charts of its own kind of form; the summary and the PDF show them all.
     const CHARTS = [['speech-perception', 'إدراك الكلام عبر الزيارات'], ['auditory-checklist', 'المهارات السمعية حسب المستوى'], ['vb-mapp', 'VB-MAPP: المعالم حسب المستوى'],
-        ['ssi-4', 'شدة التأتأة SSI-4 عبر الزيارات'], ['oases', 'تأثير التأتأة OASES عبر الزيارات'], ['my-speech', 'أنا وكلامي: أثر التأتأة عبر الزيارات']];
+        ['ac-ec', 'العمر اللغوي AC/EC عبر الزيارات'], ['ssi-4', 'شدة التأتأة SSI-4 عبر الزيارات'], ['oases', 'تأثير التأتأة OASES عبر الزيارات'], ['my-speech', 'أنا وكلامي: أثر التأتأة عبر الزيارات']];
     // SSI-4 saves points («24 من 56»), not %, and lower is better: its graph has its own axis and no 80% line.
     const POINTS = { 'ssi-4': { max: 56, ticks: [0, 14, 28, 42, 56], note: 'الدرجة من 56، الأقل أفضل' },
         'oases': { min: 1, max: 5, ticks: [1, 2, 3, 4, 5], note: 'من 1 إلى 5، الأقل أفضل' },
-        'my-speech': { max: 100, ticks: [0, 25, 50, 75, 100], note: 'من 0 إلى 100، الأقل أفضل' } };
+        'my-speech': { max: 100, ticks: [0, 25, 50, 75, 100], note: 'من 0 إلى 100، الأقل أفضل' },
+        // AC/EC saves ages («سنتان و6 أشهر · بالأشهر: 30»): one line for the child's age, one per test, no 80% line.
+        'ac-ec': { max: 96, ticks: [0, 24, 48, 72, 96], note: 'العمر بالأشهر: عمر الطفل والعمر اللغوي لكل اختبار', re: /بالأشهر: (\d+)/ } };
     const charts = (forms, paper = false, cat = '') => CHARTS.filter(([form]) => !cat || FORMS[form].cat === cat).map(([form, title]) => chart(forms, paper, form, title)).join('');
     function chart(forms, paper = false, form = 'speech-perception', title = CHARTS[0][1]) {
         const visits = forms.filter(a => a.form === form).slice().reverse();
         if (!visits.length) return '';
         const series = new Map();
         visits.forEach((a, x) => (a.sections || []).find(s => s.title === 'النتائج')?.items.forEach(it => {
-            const m = (POINTS[form] ? /^(\d+(?:\.\d+)?) من/ : /(\d+)%/).exec(it.value); if (!m) return;
+            const m = (POINTS[form]?.re || (POINTS[form] ? /^(\d+(?:\.\d+)?) من/ : /(\d+)%/)).exec(it.value); if (!m) return;
             if (!series.has(it.label)) series.set(it.label, []);
             series.get(it.label).push({ x, y: Number(m[1]) });
         }));
@@ -482,6 +486,12 @@
         store.d2.push(oa(day(118), 3.22, [3.2, 3.55, 3.07, 2.8]), oa(day(58), 2.7, [2.8, 2.9, 2.6, 2.3]));
         const me = (d, v) => ({ form: 'my-speech', title: 'أنا وكلامي', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T14:00:00Z', sections: [{ title: 'النتائج', items: ['المؤشر العام', 'مشاعري', 'ما أفعله', 'المواقف', 'حياتي وثقتي'].map((label, i) => ({ label, value: `${v[i]} من 100` })) }] });
         store.d2.push(me(day(117), [68, 75, 70, 65, 60]), me(day(57), [56, 60, 60, 55, 50]));
+        // Two AC/EC visits for كريم, in the shape the AC/EC app sends (assets/cloud-link.js there).
+        const lang = (d, age, acM, ecM, acRaw, ecRaw) => ({ form: 'ac-ec', title: 'الفهم والتعبير AC/EC', date: d, examiner: '', saved: d + 'T15:00:00Z',
+            sections: [{ title: 'النتائج', items: [{ label: 'عمر الطفل', value: `${age} شهراً · بالأشهر: ${age}` }, { label: 'الفهم السمعي AC', value: `${acM} شهراً · بالأشهر: ${acM} · أقل من عمره` }, { label: 'التعبير التواصلي EC', value: `${ecM} شهراً · بالأشهر: ${ecM} · أقل من عمره` }] },
+                { title: 'الدرجات', items: [{ label: 'AC الدرجة الخام', value: `${acRaw} من 73` }, { label: 'EC الدرجة الخام', value: `${ecRaw} من 78` }] },
+                { title: 'الأهداف المقترحة', items: [{ label: 'AC 1', value: 'يفهم استخدام الأشياء' }, { label: 'EC 1', value: 'يستخدم صيغة فعل المضارع' }] }] });
+        store.d3.push(lang(day(160), 45, 27, 21, 27, 22), lang(day(12), 50, 39, 33, 34, 29));
         // A sample rehab plan for ليان: three goals, eight weekly sessions.
         const g = ['يميز بين صوتين من البيئة مختلفين جداً.', 'يتعرف على كلمات تختلف في عدد المقاطع من مجموعة صور.', 'ينفذ أمراً بسيطاً مألوفاً بالسمع فقط.'];
         const marks = [[40, 20, null], [60, 20, null], [60, 40, null], [80, 40, 20], [80, 60, 20], [100, 60, 40], [null, 60, 40], [null, 80, 60]];

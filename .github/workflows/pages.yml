@@ -39,7 +39,6 @@ jobs:
       - name: Verify shared form helpers and forms
         run: |
           node scripts/sync-shared.cjs --check
-          node forms/vocabulary-survey/tests/model.mjs
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5

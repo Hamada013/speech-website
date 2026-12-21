@@ -68,6 +68,10 @@ const MOVED=[['tools/follow-direction/','/follow-direction/'],['tools/Fluency Fl
  ['forms/stuttering/DAF/','/speech-website/forms/stuttering/'],
  ['forms/stuttering/SSI4/','/speech-website/forms/stuttering/ssi-4/'],
  ['forms/stuttering/SSI4 Ar/','/speech-website/forms/stuttering/ssi-4/'],
+ // Language (2026-12-21): every old language form was deleted; the AC/EC app (repo ac-ec) replaces them.
+ ['forms/language/','/ac-ec/'],['forms/language/AC/','/ac-ec/'],['forms/language/EC/','/ac-ec/'],
+ ['forms/language/Language-Development-Survey/','/ac-ec/'],['forms/language/language-communication/','/ac-ec/'],
+ ['forms/language/morphology/','/ac-ec/'],['forms/vocabulary-survey/','/ac-ec/'],
 ];
 const forwardPage=(target,keepPath)=>`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${target}"><link rel="canonical" href="${target}"><title>انتقل التطبيق · App moved</title><script>location.replace(${JSON.stringify(target)}${keepPath?'+location.search+location.hash':''})</script></head><body><p><a href="${target}">${target}</a></p></body></html>\n`;
 // The old VSS suite: its home goes to the tools page, each activity to its own app. The old
