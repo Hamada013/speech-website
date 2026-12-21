@@ -60,3 +60,8 @@ html[dir="ltr"] .start-row .nav svg { transform: scaleX(-1); }
 .home .actions .card.main { grid-column: auto; flex-direction: column; gap: 6px; }
 .home .actions .card { min-height: clamp(130px, 20vh, 170px); font-size: 17px; }
 .home .actions .card.main span { text-align: center; }
+
+/* Research part: the automatic decision under the consent question. */
+.research-note { margin: 10px 0 0; padding: 12px 14px; border-radius: 14px; background: #eef3f7; color: var(--ink); font-size: 15px; line-height: 1.6; }
+.research-note:empty { display: none; }
+.research-note.in { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }

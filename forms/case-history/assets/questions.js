@@ -22,6 +22,13 @@
         q('followup', 'date', 'موعد المتابعة', 'Follow-up date')
     ] };
 
+    // Research (added 2026-12-21): our own norms for the Arabic language battery (ac-ec). The parents' consent is asked;
+    // whether the child counts as typically developing is decided automatically from the other answers (typical() below).
+    // The battery reads both from the saved case history and sends that child's visits, without the name, by itself.
+    const research = { id: 'research', ar: 'البحث', en: 'Research', research: true, q: [
+        q('consent', 'one', 'يوافق الأهل على استخدام نتائج الطفل في البحث بلا اسم', 'The parents agree that the child\'s results may be used in research, without the name', { opts: o(['نعم', 'Yes'], ['لا', 'No']) })
+    ] };
+
     const child = { id: 'child', ar: 'طفل', en: 'Child', ages: '0–12', sections: [
         { id: 'reason', ar: 'سبب المراجعة', en: 'Reason for visit', q: [
             q('concern', 'long', 'ما المشكلة التي تقلقكم؟', 'What worries you?'),
@@ -64,7 +71,7 @@
             q('screens', 'num', 'الشاشات يومياً', 'Screens a day', { unit: { ar: 'ساعات', en: 'hours' } }),
             q('family', 'many', 'في العائلة', 'In the family', { opts: family }),
             q('previous', 'text', 'جلسات أو تقييمات سابقة', 'Earlier therapy or assessments')] },
-        summary] };
+        research, summary] };
 
     const teen = { id: 'teen', ar: 'يافع', en: 'Teen', ages: '13–17', sections: [
         { id: 'reason', ar: 'سبب المراجعة', en: 'Reason for visit', q: [
@@ -131,11 +138,31 @@
             q('previous', 'text', 'علاج أو تقييم سابق', 'Earlier therapy or assessment')] },
         summary] };
 
+    // Typically developing, for the norms: no reason found in the answers. Reasons follow the usual exclusions of
+    // language test norm samples: born before 37 weeks, lack of oxygen at birth, hearing loss or a hearing device, a
+    // diagnosis, lost skills, a first two-word phrase after 24 months (ASHA late-language-emergence sign), and a home
+    // language other than Arabic. Unanswered questions are not counted as reasons.
+    const empty = v => !String(v || '').trim() || /^(لا|لا يوجد|لا شيء|لايوجد|-|—|none|no)$/i.test(String(v).trim());
+    const digits = v => parseFloat(String(v ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g, ''));
+    function typical(a) {
+        const why = [], add = (ar, en) => why.push({ ar, en }), weeks = digits(a.weeks);
+        if (weeks > 0 ? weeks < 37 : a.term === 'مبكرة') add('وُلد قبل 37 أسبوعاً', 'Born before 37 weeks');
+        if ((a.newborn || []).includes('نقص أكسجة')) add('نقص أكسجة عند الولادة', 'Lack of oxygen at birth');
+        if (a.hearing === 'ضعف سمع') add('ضعف سمع', 'Hearing loss');
+        if (a.aid === 'نعم') add('سماعة أو زرعة', 'Hearing aid or implant');
+        if (!empty(a.diagnoses)) add('تشخيص: ' + String(a.diagnoses).trim(), 'Diagnosis: ' + String(a.diagnoses).trim());
+        if (a.lost === 'نعم') add('فقد كلاماً أو مهارات', 'Lost words or skills');
+        if (digits(a.twoWords) > 24) add('أول جملة من كلمتين بعد 24 شهراً', 'First two-word phrase after 24 months');
+        if (!empty(a.langs) && !/عرب|arab/i.test(a.langs)) add('لغة البيت ليست العربية', 'Home language is not Arabic');
+        return { typical: !why.length, consent: a.consent === 'نعم', include: !why.length && a.consent === 'نعم', why };
+    }
+
     window.CH_DATA = {
         versions: [child, teen, adult],
         // The version that fits an age in years (13–17 teen, 18+ adult).
         versionFor: years => years == null ? 'child' : years >= 18 ? 'adult' : years >= 13 ? 'teen' : 'child',
         informants: o(['الأم', 'Mother'], ['الأب', 'Father'], ['الوالدان', 'Both parents'], ['المريض نفسه', 'The client'], ['قريب', 'A relative'], ['أخرى', 'Other']),
-        yesNo: o(['نعم', 'Yes'], ['لا', 'No'])
+        yesNo: o(['نعم', 'Yes'], ['لا', 'No']),
+        typical
     };
 })();

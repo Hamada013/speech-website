@@ -129,6 +129,20 @@
         const detail = q.type === 'yn' && v === 'نعم' ? `<input class="detail" data-q="${q.id}:d" value="${esc(run.answers[q.id + ':d'] || '')}" aria-label="${label}: ${T('التفاصيل', 'details')}" placeholder="${T('التفاصيل (اختياري)', 'Details (optional)')}" autocomplete="off">` : '';
         return `<div class="q q-${q.type}" role="group" aria-labelledby="${id}"><span class="q-label" id="${id}">${label}</span><div class="chips">${chips}</div>${detail}</div>`;
     }
+    // Research part: the automatic decision, shown under the consent question, in the review, the PDF and the cloud.
+    const RLABEL = { ar: 'نمو طبيعي للبحث', en: 'Typical development, for research' };
+    function researchValue(l = lang, a = run.answers) {
+        const r = D.typical(a);
+        return r.typical ? (l === 'ar' ? 'نعم' : 'Yes') : `${l === 'ar' ? 'لا' : 'No'}: ${r.why.map(x => x[l] || x.ar).join(l === 'ar' ? '، ' : ', ')}`;
+    }
+    function researchBox() {
+        const r = D.typical(run.answers);
+        const text = r.include ? T('يُضم هذا الطفل إلى بحث المعايير: تُرسل نتائج بطارية اللغة بلا اسم.', 'This child joins the norms study: language battery results are sent without the name.')
+            : !r.typical ? T('لا يُضم إلى البحث: ', 'Not in the study: ') + r.why.map(x => t(x)).join(lang === 'ar' ? '، ' : ', ')
+            : r.consent ? '' : T('لا يُضم إلى البحث دون موافقة الأهل.', 'Not in the study without the parents\' agreement.');
+        return `<p class="research-note${r.include ? ' in' : ''}" role="status">${esc(text)}</p>`;
+    }
+    const extraRows = (s, l = lang) => s.research ? [[t(RLABEL, l), researchValue(l)]] : [];
     function renderForm() {
         const box = $('[data-view=form]'); if (!run) return;
         const v = version(run.version), part = v.sections[run.part], last = run.part === v.sections.length - 1;
@@ -138,7 +152,7 @@
                 <h1>${esc(run.case.name)}</h1><span class="muted count">${esc(t(v))}</span></div>
             <nav class="parts-nav" aria-label="${T('الأقسام', 'Parts')}">${tabs}</nav>
             <div class="check-body"><section class="part-box"><h2>${run.part + 1}. ${esc(t(part))}${part.note ? ` <small>(${esc(t(part.note))})</small>` : ''}</h2>
-                <div class="qs${part.id === 'development' ? ' grid' : ''}">${part.q.map(field).join('')}</div></section></div>
+                <div class="qs${part.id === 'development' ? ' grid' : ''}">${part.q.map(field).join('')}</div>${part.research ? researchBox() : ''}</section></div>
             <div class="start-row"><button type="button" class="chip nav" data-act="prev" ${run.part ? '' : 'disabled'}>${icon(I.back)}<span>${T('السابق', 'Back')}</span></button>
                 <button type="button" class="start" data-act="${last ? 'review' : 'next'}">${last ? T('مراجعة وحفظ', 'Review and save') : T('التالي', 'Next')}</button></div>`;
         box.querySelector('.pt.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -148,9 +162,9 @@
     function renderReview() {
         const box = $('[data-view=review]'); if (!run) return;
         const v = version(run.version);
-        const parts = v.sections.map(s => { const rows = s.q.filter(q => answered(q));
+        const parts = v.sections.map(s => { const rows = [...s.q.filter(q => answered(q)).map(q => [t(q), valueText(q)]), ...extraRows(s)];
             return `<section class="rv"><header><h2>${esc(t(s))}</h2><button type="button" class="chip" data-part="${v.sections.indexOf(s)}" data-edit>${T('تعديل', 'Edit')}</button></header>
-                ${rows.length ? `<dl>${rows.map(q => `<div><dt>${esc(t(q))}</dt><dd>${esc(valueText(q))}</dd></div>`).join('')}</dl>` : `<p class="muted">${T('لا إجابات', 'No answers')}</p>`}</section>`; }).join('');
+                ${rows.length ? `<dl>${rows.map(([k, val]) => `<div><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join('')}</dl>` : `<p class="muted">${T('لا إجابات', 'No answers')}</p>`}</section>`; }).join('');
         const total = v.sections.reduce((n, s) => n + s.q.length, 0), done = v.sections.reduce((n, s) => n + s.q.filter(q => answered(q)).length, 0);
         box.innerHTML = `<div class="bar"><button class="tool back" type="button" data-act="back-form" aria-label="${T('رجوع إلى الأسئلة', 'Back to the questions')}" title="${T('رجوع إلى الأسئلة', 'Back to the questions')}">${icon(I.back)}</button>
                 <h1>${T('مراجعة', 'Review')}</h1><button type="button" class="chip with-icon" data-act="print">${icon(I.print)}<span>PDF</span></button>
@@ -170,8 +184,8 @@
         const L = (ar, en) => l === 'ar' ? ar : en, v = version(run.version), y = ageOf(run.case.birth);
         const rows = [[L('الاسم', 'Name'), run.case.name], [L('الرقم', 'Number'), fmtCode(run.case.code)], [L('تاريخ الميلاد', 'Birth date'), run.case.birth], [L('العمر', 'Age'), y == null ? '' : l === 'ar' ? `${y} ${y >= 3 && y <= 10 ? 'سنوات' : 'سنة'}` : `${y} y`],
             [L('تاريخ المقابلة', 'Date'), run.date], [L('من أجاب', 'Informant'), optLabelInformant(run.informant, l)], [L('الفاحص', 'Examiner'), run.examiner]].filter(x => x[1]);
-        const parts = v.sections.map(s => { const qs = s.q.filter(q => answered(q)); if (!qs.length) return '';
-            return `<section><h2>${esc(t(s, l))}</h2><table>${qs.map(q => `<tr><th>${esc(t(q, l))}</th><td>${esc(valueText(q, l))}</td></tr>`).join('')}</table></section>`; }).join('');
+        const parts = v.sections.map(s => { const qs = [...s.q.filter(q => answered(q)).map(q => [t(q, l), valueText(q, l)]), ...extraRows(s, l)]; if (!qs.length) return '';
+            return `<section><h2>${esc(t(s, l))}</h2><table>${qs.map(([k, val]) => `<tr><th>${esc(k)}</th><td>${esc(val)}</td></tr>`).join('')}</table></section>`; }).join('');
         return `<div class="rp" dir="${l === 'ar' ? 'rtl' : 'ltr'}" lang="${l}">
             <header><img src="../Hearing/speech-perception/assets/logo.webp" alt=""><div><h1>${L('تاريخ الحالة', 'Case history')} · ${esc(t(v, l))}</h1><p>SLP. AhmadGhanem</p></div></header>
             <table class="kv">${rows.map(([k, val]) => `<tr><th>${esc(k)}</th><td>${esc(val)}</td></tr>`).join('')}</table>${parts}</div>`;
@@ -188,7 +202,7 @@
     function sections() {
         const v = version(run.version);
         return [{ title: 'معلومات المقابلة', items: [{ label: 'النسخة', value: v.ar }, { label: 'من أجاب', value: run.informant }] },
-            ...v.sections.map(s => ({ title: s.ar, items: s.q.filter(q => answered(q)).map(q => ({ label: q.ar, value: valueText(q, 'ar') })) })).filter(s => s.items.length)];
+            ...v.sections.map(s => ({ title: s.ar, items: [...s.q.filter(q => answered(q)).map(q => ({ label: q.ar, value: valueText(q, 'ar') })), ...extraRows(s, 'ar').map(([label, value]) => ({ label, value }))] })).filter(s => s.items.length)];
     }
     async function saveCloud() {
         const say = text => { run.cloudNote = text; saveRun(); const s = $('#res-status'); if (s) s.textContent = text; };
