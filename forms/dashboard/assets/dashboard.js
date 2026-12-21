@@ -48,7 +48,7 @@
         'm-chat': { cat: 'asd', name: 'M-CHAT', about: 'تحري التوحد، النسخة الأصلية 23 بنداً · 16–30 شهراً', en: 'M-CHAT', aboutEn: 'Autism screening, original 23 items, 16–30 months', url: '../ASD/M-CHAT/index.html', withCase: true },
         'blaf': { cat: 'asd', name: 'ملاحظة مهارات التواصل BLAF', about: 'نقطة البدء في 12 مجالاً للتواصل', en: 'Communication skills BLAF', aboutEn: 'Starting point in 12 communication domains', url: '../ASD/BALF/index.html', withCase: true },
         // The articulation app's own test (repo articulation, same site), also listed here so it can start from the case (2026-12-21).
-        'articulation-test': { cat: 'speech', name: 'اختبار النطق', about: 'كل صوت في أول الكلمة ووسطها وآخرها · في تطبيق تدريب النطق', en: 'Articulation test', aboutEn: 'Each sound at the start, middle and end of words, in the articulation app', url: 'https://hamada013.github.io/articulation/test/', withCase: true },
+        'articulation-test': { cat: 'speech', name: 'اختبار النطق', about: 'كل صوت في أول الكلمة ووسطها وآخرها · في تطبيق تدريب النطق', en: 'Articulation test', aboutEn: 'Each sound at the start, middle and end of words, in the articulation app', url: 'https://hamada013.github.io/speech-sound-arctic-/test/', withCase: true },
         // VB-MAPP is its own app (repo vb-mapp, same site); it sends every finished assessment here (2026-12-10).
         'vb-mapp': { cat: 'asd', name: 'VB-MAPP', about: 'معالم السلوك اللفظي والعوائق', en: 'VB-MAPP', aboutEn: 'Verbal behaviour milestones and barriers', url: 'https://hamada013.github.io/vb-mapp/', withCase: true },
         // The Arabic language battery (repo ac-ec, same site; was AC/EC until 2026-12-21, same form id); it sends every visit here.
