@@ -365,8 +365,16 @@
     // Goals the latest assessments suggest join the plan on their own (a deleted one does not come back); each app's
     // goals come from the app and are measured there. Goals are grouped by area; an area with assessments but no app
     // turned on offers one. Graphs stay apart: clinic sessions here, apps in their own reports.
-    const AREA_OF_APP = { voc: 'language', senb: 'language', follow: 'language', songs: 'language', bw: 'language', taffaha: 'speech', articulation: 'speech', 'english-artic': 'speech', arabicsounds: 'hearing', 'auditory-rehabilitation': 'hearing', aural: 'hearing', fluency: 'fluency' };
-    const APP_FOR_AREA = { hearing: 'auditory-rehabilitation', language: 'voc', speech: 'articulation', fluency: 'fluency' };
+    // An app can serve more than one area: قبل الكلمة (attention, joint attention, imitation, turn-taking, gestures) also
+    // serves autism, and كلام وطلاقة's breathing and easy start also serve voice. Its goals sit in the first of its areas
+    // the child was assessed in.
+    const AREAS_OF_APP = { voc: ['language'], senb: ['language'], follow: ['language'], songs: ['language'], bw: ['language', 'asd'], taffaha: ['speech'], articulation: ['speech'], 'english-artic': ['speech'], arabicsounds: ['hearing'], 'auditory-rehabilitation': ['hearing'], aural: ['hearing'], fluency: ['fluency', 'voice'] };
+    const APP_FOR_AREA = { hearing: 'auditory-rehabilitation', language: 'voc', speech: 'articulation', fluency: 'fluency', asd: 'bw', voice: 'fluency' };
+    // Why the offered app fits, where it is not the obvious one.
+    const OFFER_WHY = { asd: ['المقترح «قبل الكلمة»: الانتباه المشترك والتقليد وتبادل الأدوار والإشارات.', 'Suggested: Before the Word, for joint attention, imitation, turn-taking and gestures.'],
+        voice: ['لا يوجد تطبيق للصوت بعد. الأقرب «كلام وطلاقة» لتمارين التنفس والبداية السهلة فقط.', 'There is no voice app yet. The closest is Speech and Fluency, for its breathing and easy-start practice only.'] };
+    const areasOf = id => AREAS_OF_APP[id] || ['other'];
+    const areaOfApp = (c, id) => { const own = areasOf(id), tested = new Set(formsOf(c.id).map(a => catOf(a.form))); return own.find(k => tested.has(k)) || own[0]; };
     const autoSeen = new Set();
     function autoPlan(c) {
         if (autoSeen.has(c.id) || state !== 'ready') return; autoSeen.add(c.id);
@@ -387,7 +395,7 @@
         const apps = appsOf(c).map(g => ({ g, st: appGoals(g) }));
         const clinic = plan.goals.map(goal => ({ kind: 'clinic', goal, area: areaOfGoal(c, goal), now: plans().latest(plan, goal), state: goal.status === 'met' ? 'done' : goal.status }));
         const fromApps = apps.flatMap(({ g, st }) => st ? [...st.working.map(r => ({ r, state: 'active' })), ...st.done.map(r => ({ r, state: 'done' })), ...st.next.map(r => ({ r, state: 'next' }))]
-            .map(({ r, state }) => ({ kind: 'app', g, r, temp: st.temporary, area: AREA_OF_APP[g.app.id] || 'other', now: r.percent, state })) : []);
+            .map(({ r, state }) => ({ kind: 'app', g, r, temp: st.temporary, area: areaOfApp(c, g.app.id), now: r.percent, state })) : []);
         return { plan, apps, rows: [...clinic, ...fromApps] };
     }
     function carePlan(c, forms) {
@@ -395,8 +403,8 @@
         const sessions = plan.sessions.length + apps.reduce((n, x) => n + x.g.sessions.length, 0);
         const last = [plan.sessions.map(x => x.date).sort().pop(), ...apps.map(x => x.g.sessions.length ? dayIso(x.g.sessions.at(-1).date) : '')].filter(Boolean).sort().pop();
         const loading = apps.some(x => x.st === undefined);
-        const order = Object.keys(CATS).filter(k => k !== 'history');
-        const areas = order.filter(k => rows.some(x => x.area === k) || forms.some(a => catOf(a.form) === k) || apps.some(x => AREA_OF_APP[x.g.app.id] === k));
+        const order = Object.keys(CATS).filter(k => k !== 'history'), signs = caseSigns(latestOf(c.id, 'case-history'));
+        const areas = order.filter(k => signs[k] || rows.some(x => x.area === k) || forms.some(a => catOf(a.form) === k) || apps.some(x => areaOfApp(c, x.g.app.id) === k));
         const clinicRow = x => { const g = x.goal, n = plans().scored(plan, g).length, i = plan.goals.indexOf(g) + 1;
             return `<article class="pl-goal pl-${g.status}" style="--c:${plans().colorOf(plan, g)}"><span class="pl-num">${i}</span>
                 <div class="pl-goal-text"><b dir="auto">${esc(g.text)}</b><small>${esc(g.source ? (g.source === 'هدف خاص' ? W('هدف خاص', 'Own goal') : g.source) : W('هدف خاص', 'Own goal'))}${g.auto ? W(' · أضيف تلقائياً', ' · added automatically') : ''}${n ? ` · ${n} ${W(n === 1 ? 'جلسة' : 'جلسات', n === 1 ? 'session' : 'sessions')}` : ''}${g.status === 'met' ? ` · ${W('تحقق', 'achieved')} ${dt(g.metOn)}` : ''}</small>
@@ -413,11 +421,11 @@
         const area = k => {
             const list = rows.filter(x => x.area === k), act = list.filter(x => x.state === 'active' || x.state === 'paused'), met = list.filter(x => x.state === 'done'), next = list.filter(x => x.state === 'next');
             const tests = [...new Set(forms.filter(a => catOf(a.form) === k && a.form !== 'case-history').map(a => a.form))];
-            const on = apps.filter(x => AREA_OF_APP[x.g.app.id] === k);
-            const offer = tests.length && !on.length && APP_FOR_AREA[k] && A ? A.APPS.find(a => a.id === APP_FOR_AREA[k]) : null;
-            const from = [...tests.map(f => `<button type="button" class="fd-chip" data-report="${f}">${esc(formName(f))}</button>`), ...on.map(x => `<button type="button" class="fd-chip fd-chip-app" style="--app:${x.g.app.color}" data-app-report="${x.g.app.id}">${esc(appName(x.g.app))}</button>`)].join('');
+            const on = apps.filter(x => areasOf(x.g.app.id).includes(k));
+            const offer = (tests.length || signs[k]) && !on.length && APP_FOR_AREA[k] && A ? A.APPS.find(a => a.id === APP_FOR_AREA[k]) : null;
+            const from = [...(signs[k] && !tests.length ? [`<span class="pl-sign">${esc(W(signs[k], WHY_EN[signs[k]] || signs[k]))}</span>`] : []), ...tests.map(f => `<button type="button" class="fd-chip" data-report="${f}">${esc(formName(f))}</button>`), ...on.map(x => `<button type="button" class="fd-chip fd-chip-app" style="--app:${x.g.app.color}" data-app-report="${x.g.app.id}">${esc(appName(x.g.app))}</button>`)].join('');
             return `<section class="pl-area" style="--cat:${CATS[k].color}"><header><h3>${esc(catName(k))}</h3><span class="pl-from">${from}</span></header>
-                ${offer ? `<div class="pl-offer"><span>${W(`لا يوجد تطبيق لهذا المجال بعد. المقترح: «${offer.name}».`, `No app for this area yet. Suggested: ${offer.en}.`)}</span><button type="button" class="fd-soft" data-app-on="${offer.id}">${W('فتح التطبيق للطفل', 'Turn the app on')}</button></div>` : ''}
+                ${offer ? `<div class="pl-offer"><span>${OFFER_WHY[k] ? W(...OFFER_WHY[k]) : W(`لا يوجد تطبيق لهذا المجال بعد. المقترح: «${offer.name}».`, `No app for this area yet. Suggested: ${offer.en}.`)}</span><button type="button" class="fd-soft" data-app-on="${offer.id}">${W('فتح التطبيق للطفل', 'Turn the app on')}</button></div>` : ''}
                 ${act.length ? `<div class="pl-goals">${act.slice(0, 6).map(row).join('')}</div>${act.length > 6 ? `<details class="fd-done"><summary>${W('باقي الأهداف', 'The other goals')} <b>${act.length - 6}</b></summary><div class="pl-goals">${act.slice(6).map(row).join('')}</div></details>` : ''}` : `<p class="fd-note">${W('لا أهداف حالية في هذا المجال.', 'No current goals in this area.')}</p>`}
                 ${met.length ? `<details class="fd-done"><summary>${W('تحققت', 'Achieved')} <b>${met.length}</b></summary><div class="pl-goals">${met.map(row).join('')}</div></details>` : ''}
                 ${next.length ? `<h4 class="fd-h4">${W('القادمة', 'Next')}</h4><ul class="fd-next">${next.map(x => `<li dir="auto">${esc(x.r.text)} <small>${esc(appName(x.g.app))}</small></li>`).join('')}</ul>` : ''}</section>`;
@@ -660,7 +668,8 @@
     const PLAN_CAT = { 'السمع': 'hearing', 'اللغة': 'language', 'الطلاقة': 'fluency', 'الصوت': 'voice', 'التواصل الاجتماعي': 'asd', 'النطق': 'speech', 'الإدراك': 'aphasia' };
     const AGES = { 'oases': [84, Infinity], 'my-speech': [84, Infinity], 'ac-ec': [0, 155], 'vb-mapp': [0, 155] };
     const monthsOld = birth => { if (!birth) return null; const b = new Date(birth), n = new Date(); return (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth() - (n.getDate() < b.getDate() ? 1 : 0); };
-    function suggested(c, history) {
+    // Areas the latest case history points to (examiner's suggestions and signs in the answers): { area: reason }.
+    function caseSigns(history) {
         const items = (history?.sections || []).flatMap(s => s.items || []), val = label => String(items.find(i => i.label === label)?.value || '');
         const yes = label => val(label).startsWith('نعم'), num = label => parseFloat(val(label).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))) || 0;
         const why = {}, add = (cat, reason) => { if (!why[cat]) why[cat] = reason; };
@@ -672,7 +681,10 @@
         if (yes('بحة صوت')) add('voice', 'بحة صوت في تاريخ الحالة');
         if (num('أول جملة من كلمتين') > 24) add('language', 'أول جملة بعد 24 شهراً');
         if (yes('فقد كلاماً أو مهارات كانت عنده')) add('language', 'فقد كلاماً أو مهارات');
-        const m = monthsOld(c.birth), fits = id => { const r = AGES[id]; return !r || m == null || (m >= r[0] && m <= r[1]); };
+        return why;
+    }
+    function suggested(c, history) {
+        const why = caseSigns(history), m = monthsOld(c.birth), fits = id => { const r = AGES[id]; return !r || m == null || (m >= r[0] && m <= r[1]); };
         return Object.entries(FORMS).filter(([id, f]) => why[f.cat] && f.cat !== 'history' && fits(id)).map(([id, f]) => [id, f, why[f.cat]]);
     }
     function newAssessment(c) {
@@ -903,7 +915,7 @@
                 { title: 'الخطوة التالية', items: rows.map(([l, p]) => ({ label: l, value: p >= 80 ? '80% أو أكثر: إذا تكرر في الزيارة القادمة انتقل لاختبار أصعب.' : 'أعد الاختبار نفسه في الزيارة القادمة.' })) }] });
         const hist = d => ({ form: 'case-history', title: 'تاريخ الحالة', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T09:00:00Z',
             sections: [{ title: 'معلومات عامة', items: [{ label: 'سبب المراجعة', value: 'تأخر كلام بعد زراعة القوقعة' }, { label: 'اللغة في البيت', value: 'العربية' }] },
-                { title: 'الصحة', items: [{ label: 'السمع', value: 'ضعف سمع' }, { label: 'سماعة أو زرعة', value: 'نعم' }] },
+                { title: 'الصحة', items: [{ label: 'السمع', value: 'ضعف سمع' }, { label: 'سماعة أو زرعة', value: 'نعم' }, { label: 'بحة صوت', value: 'نعم' }] },
                 { title: 'خلاصة الفاحص', items: [{ label: 'التقييمات المقترحة', value: 'السمع، اللغة' }] }] });
         let n = 0; const id = () => 'x' + (++n);
         const kids = [

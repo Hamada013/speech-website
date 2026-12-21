@@ -408,3 +408,4 @@ html[dir=ltr] .fd-dr > svg:last-child { transform: scaleX(-1); }
 .pl-area .pl-goal { box-shadow: none; border: 1px solid var(--line); }
 .pl-logo { width: 32px; height: 32px; border-radius: 10px; box-shadow: 0 0 0 2px var(--c); }
 .pl-area .fd-done .pl-goals { margin-top: 6px; }
+.pl-sign { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 99px; background: var(--wash); color: var(--muted); font-size: 13px; }
