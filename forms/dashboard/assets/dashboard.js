@@ -255,29 +255,61 @@
     // ---- Dialogs ----
     const dialog = $('#fd-dialog');
     function openDialog(html) { dialog.innerHTML = html; dialog.showModal(); dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close()); }
-    // Case history first, then one tab per group of tests (hearing, fluency, autism…), each test with its last date for this case.
+    // Case history first; then the tests it suggests (decided 2026-12-21), then a search box, group buttons and one list.
+    // Suggested: the examiner's «التقييمات المقترحة» in the latest case history, plus signs in its answers (stuttering,
+    // hearing loss or a hearing device, hearing not tested, hoarse voice, late first sentence or lost skills), kept to
+    // the tests that fit the age (OASES and «أنا وكلامي» from 7, the language battery and VB-MAPP to 12:11).
     const GROUP_KEY = 'speech-dashboard-new-group';
+    const PLAN_CAT = { 'السمع': 'hearing', 'اللغة': 'language', 'الطلاقة': 'fluency', 'الصوت': 'voice', 'التواصل الاجتماعي': 'asd', 'النطق': 'speech', 'الإدراك': 'aphasia' };
+    const AGES = { 'oases': [84, Infinity], 'my-speech': [84, Infinity], 'ac-ec': [0, 155], 'vb-mapp': [0, 155] };
+    const monthsOld = birth => { if (!birth) return null; const b = new Date(birth), n = new Date(); return (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth() - (n.getDate() < b.getDate() ? 1 : 0); };
+    function suggested(c, history) {
+        const items = (history?.sections || []).flatMap(s => s.items || []), val = label => String(items.find(i => i.label === label)?.value || '');
+        const yes = label => val(label).startsWith('نعم'), num = label => parseFloat(val(label).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))) || 0;
+        const why = {}, add = (cat, reason) => { if (!why[cat]) why[cat] = reason; };
+        val('التقييمات المقترحة').split(/[،,]\s*/).forEach(x => { if (PLAN_CAT[x.trim()]) add(PLAN_CAT[x.trim()], 'اقترحه الفاحص في تاريخ الحالة'); });
+        if (yes('تأتأة')) add('fluency', 'تأتأة في تاريخ الحالة');
+        if (val('السمع') === 'ضعف سمع') add('hearing', 'ضعف سمع في تاريخ الحالة');
+        else if (yes('سماعة أو زرعة')) add('hearing', 'سماعة أو زرعة');
+        else if (val('السمع') === 'لم يُفحص') add('hearing', 'السمع لم يُفحص');
+        if (yes('بحة صوت')) add('voice', 'بحة صوت في تاريخ الحالة');
+        if (num('أول جملة من كلمتين') > 24) add('language', 'أول جملة بعد 24 شهراً');
+        if (yes('فقد كلاماً أو مهارات كانت عنده')) add('language', 'فقد كلاماً أو مهارات');
+        const m = monthsOld(c.birth), fits = id => { const r = AGES[id]; return !r || m == null || (m >= r[0] && m <= r[1]); };
+        return Object.entries(FORMS).filter(([id, f]) => why[f.cat] && f.cat !== 'history' && fits(id)).map(([id, f]) => [id, f, why[f.cat]]);
+    }
     function newAssessment(c) {
         const done = formsOf(c.id), last = id => done.find(a => a.form === id), href = (id, f) => `${f.url}${f.withCase ? `?case=${encodeURIComponent(c.id)}` : ''}`;
         const groups = Object.keys(CATS).filter(k => k !== 'history' && Object.values(FORMS).some(f => f.cat === k));
-        const here = decodeURIComponent(location.hash.split('/')[2] || ''); let group = groups.includes(here) ? here : groups.includes(localStorage.getItem(GROUP_KEY)) ? localStorage.getItem(GROUP_KEY) : groups[0];
+        const here = decodeURIComponent(location.hash.split('/')[2] || ''), saved = localStorage.getItem(GROUP_KEY); let group = groups.includes(here) ? here : groups.includes(saved) ? saved : 'all', query = '';
         const when = id => { const a = last(id); return a ? `آخر مرة: <bdi dir="ltr">${esc(dayOf(a))}</bdi>` : 'لم يُجرَ بعد'; };
-        const choice = ([id, f]) => `<a class="fd-choice" href="${href(id, f)}" style="--cat:${CATS[f.cat].color}"><span><b>${esc(f.name)}</b><small>${esc(f.about || '')}</small></span><em class="${last(id) ? '' : 'new'}">${when(id)}</em></a>`;
         const ch = FORMS['case-history'], history = last('case-history');
+        // Not yet done first, then the oldest.
+        const sugg = suggested(c, history).sort((x, y) => (last(x[0]) ? dayOf(last(x[0])) : '').localeCompare(last(y[0]) ? dayOf(last(y[0])) : ''));
+        const choice = ([id, f], reason) => `<a class="fd-choice" href="${href(id, f)}" style="--cat:${CATS[f.cat].color}"><span class="fd-dot" aria-hidden="true"></span><span class="fd-ch-text"><b>${esc(f.name)}</b><small>${esc(reason || f.about || '')}</small></span><em class="${last(id) ? '' : 'new'}">${when(id)}</em></a>`;
+        const suggBox = sugg.length ? `<section class="fd-sugg" aria-labelledby="fd-sugg-t"><h3 id="fd-sugg-t">مقترح من تاريخ الحالة</h3><div class="fd-choices">${sugg.map(([id, f, why]) => choice([id, f], why)).join('')}</div></section>`
+            : `<p class="fd-sugg-none">${history ? 'لا اختبارات مقترحة في تاريخ الحالة: اختر من القائمة.' : 'املأ تاريخ الحالة لتظهر هنا الاختبارات المقترحة.'}</p>`;
         openDialog(`<h2 id="fd-dialog-title">تقييم جديد · ${esc(c.name)}</h2>
             <a class="fd-first${history ? ' done' : ''}" href="${href('case-history', ch)}" style="--cat:${CATS.history.color}"><span class="fd-step">1</span><span><b>${esc(ch.name)}</b><small>${history ? `${when('case-history')} · افتحها للتحديث` : 'ابدأ بها قبل أي اختبار'}</small></span>${icon(I.arrow || '<path d="M15 6l-6 6 6 6"/>')}</a>
             <div class="fd-step-row"><span class="fd-step">2</span><b>الاختبارات</b></div>
-            <div class="fd-groups" role="tablist" aria-label="مجموعات الاختبارات">${groups.map(k => `<button type="button" role="tab" id="fd-g-${k}" aria-controls="fd-g-panel" aria-selected="${k === group}" tabindex="${k === group ? 0 : -1}" data-group="${k}" style="--cat:${CATS[k].color}">${esc(CATS[k].name)} <small>${Object.values(FORMS).filter(f => f.cat === k).length}</small></button>`).join('')}</div>
-            <div class="fd-choices" id="fd-g-panel" role="tabpanel"></div>
+            ${suggBox}
+            <input id="fd-test-search" type="search" autocomplete="off" dir="auto" placeholder="ابحث عن اختبار" aria-label="ابحث عن اختبار">
+            <div class="fd-gchips" role="group" aria-label="مجموعات الاختبارات">${['all', ...groups].map(k => `<button type="button" data-group="${k}" aria-pressed="${k === group}">${k === 'all' ? 'الكل' : esc(CATS[k].name)}</button>`).join('')}</div>
+            <div class="fd-choices" id="fd-g-panel" aria-live="polite"></div>
             <footer><button type="button" class="fd-soft" data-close>إغلاق</button></footer>`);
-        const panel = dialog.querySelector('#fd-g-panel'), tabs = [...dialog.querySelectorAll('[data-group]')];
-        const show = (k, focus) => {
-            group = k; try { localStorage.setItem(GROUP_KEY, k); } catch { /* private mode */ }
-            tabs.forEach(t => { const on = t.dataset.group === k; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
-            panel.setAttribute('aria-labelledby', 'fd-g-' + k); panel.innerHTML = Object.entries(FORMS).filter(([, f]) => f.cat === k).map(choice).join('');
+        // Open with nothing highlighted: focus the title, not the case history link.
+        const title = dialog.querySelector('#fd-dialog-title'); title.tabIndex = -1; title.focus();
+        const panel = dialog.querySelector('#fd-g-panel'), chips = [...dialog.querySelectorAll('[data-group]')], norm = s => String(s).replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').toLowerCase();
+        const showList = () => {
+            chips.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.group === group)));
+            const q = norm(query.trim()), skip = new Set(group === 'all' && !q ? sugg.map(x => x[0]) : []);
+            const rows = Object.entries(FORMS).filter(([id, f]) => f.cat !== 'history' && !skip.has(id) && (group === 'all' || f.cat === group) && (!q || norm(f.name + ' ' + (f.about || '') + ' ' + CATS[f.cat].name).includes(q)))
+                .sort((x, y) => groups.indexOf(x[1].cat) - groups.indexOf(y[1].cat));
+            panel.innerHTML = rows.map(r => choice(r)).join('') || `<p class="fd-sugg-none">${q ? 'لا يوجد اختبار بهذا الاسم.' : 'كل اختبارات هذه المجموعة في المقترح أعلاه.'}</p>`;
         };
-        tabs.forEach((t, i) => { t.onclick = () => show(t.dataset.group); t.onkeydown = e => { const step = { ArrowLeft: 1, ArrowRight: -1, Home: -i, End: tabs.length - 1 - i }[e.key]; if (step != null) { e.preventDefault(); show(tabs[(i + step + tabs.length) % tabs.length].dataset.group, true); } }; });
-        show(group);
+        chips.forEach(b => b.onclick = () => { group = b.dataset.group; try { localStorage.setItem(GROUP_KEY, group); } catch { /* private mode */ } showList(); });
+        dialog.querySelector('#fd-test-search').oninput = e => { query = e.target.value; showList(); };
+        showList();
     }
     function addCase() {
         openDialog(`<h2 id="fd-dialog-title">إضافة حالة</h2><form class="fd-form">
@@ -454,7 +486,9 @@
                 { title: 'النتائج', items: rows.map(([l, p]) => ({ label: l, value: `${p}% · تفاصيل` })) },
                 { title: 'الخطوة التالية', items: rows.map(([l, p]) => ({ label: l, value: p >= 80 ? '80% أو أكثر: إذا تكرر في الزيارة القادمة انتقل لاختبار أصعب.' : 'أعد الاختبار نفسه في الزيارة القادمة.' })) }] });
         const hist = d => ({ form: 'case-history', title: 'تاريخ الحالة', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T09:00:00Z',
-            sections: [{ title: 'معلومات عامة', items: [{ label: 'سبب المراجعة', value: 'تأخر كلام بعد زراعة القوقعة' }, { label: 'اللغة في البيت', value: 'العربية' }] }] });
+            sections: [{ title: 'معلومات عامة', items: [{ label: 'سبب المراجعة', value: 'تأخر كلام بعد زراعة القوقعة' }, { label: 'اللغة في البيت', value: 'العربية' }] },
+                { title: 'الصحة', items: [{ label: 'السمع', value: 'ضعف سمع' }, { label: 'سماعة أو زرعة', value: 'نعم' }] },
+                { title: 'خلاصة الفاحص', items: [{ label: 'التقييمات المقترحة', value: 'السمع، اللغة' }] }] });
         let n = 0; const id = () => 'x' + (++n);
         const kids = [
             { id: 'd1', name: 'ليان سليمان', code: '482913', birth: '2020-05-14', gender: 'female', apps: [] },
