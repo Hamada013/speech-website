@@ -37,14 +37,14 @@ window.FDPlan = api => {
             const latest = forms.find(a => a.form === form);
             for (const it of (latest.sections || []).find(s => s.title === 'الأهداف المقترحة')?.items || []) {
                 const text = String(it.value).replace(/\s*\([^()]*\)\s*$/, '').trim();
-                if (text && !have.has(text)) { have.add(text); out.push({ text, source: latest.title || form, date: latest.date }); }
+                if (text && !have.has(text)) { have.add(text); out.push({ text, source: latest.title || form, form, date: latest.date }); }
             }
         }
         const perception = forms.find(a => a.form === 'speech-perception');
         for (const it of (perception?.sections || []).find(s => s.title === 'النتائج')?.items || []) {
             const m = /(\d+)%/.exec(it.value);
             const text = `يصل في «${it.label}» إلى 80% أو أكثر`;
-            if (m && Number(m[1]) < MET && !have.has(text)) out.push({ text, source: 'إدراك الكلام', date: perception.date, now: Number(m[1]) });
+            if (m && Number(m[1]) < MET && !have.has(text)) out.push({ text, source: 'إدراك الكلام', form: 'speech-perception', date: perception.date, now: Number(m[1]) });
         }
         return out;
     }
@@ -97,7 +97,13 @@ window.FDPlan = api => {
                 <button type="button" class="fd-soft" data-goal-add="${i}">${W('إضافة', 'Add')}</button></div>`).join('')}</section>` : ''}
             <section class="pl-goals"><h3>${W('الأهداف', 'Goals')} <small>${W('يتحقق الهدف عند 80% في جلستين متتاليتين', 'A goal is achieved at 80% in two sessions in a row')}</small></h3>
                 ${plan.goals.length ? plan.goals.map(goalCard).join('') : `<p class="fd-empty">${W('لا توجد أهداف بعد. أضف من المقترحات أو «هدف خاص».', 'No goals yet. Add from the suggestions or «Own goal».')}</p>`}</section>
-            ${sessions.length ? `<section class="pl-log"><h3>${W('سجل الجلسات', 'Session log')}</h3>${sessions.map(s => `<details class="fd-entry" style="--cat:#0e7490"><summary><span class="fd-date">${dt(s.date)}</span>
+            ${log(plan)}`;
+    }
+
+    // The clinic's session log (newest first).
+    function log(plan) {
+        const sessions = plan.sessions.slice().sort((a, b) => b.date.localeCompare(a.date));
+        return `${sessions.length ? `<section class="pl-log"><h3>${W('سجل الجلسات', 'Session log')}</h3>${sessions.map(s => `<details class="fd-entry" style="--cat:#0e7490"><summary><span class="fd-date">${dt(s.date)}</span>
                     <span class="fd-entry-title"><b>${esc(s.activity || W('جلسة', 'Session'))}</b><small>${Object.keys(s.scores || {}).length} ${W('هدف', 'goals')}${s.source === 'app' ? W(' · من التطبيق', ' · from the app') : ''}</small></span>${icon(I.chevron)}</summary>
                     <div class="fd-entry-body"><dl>${Object.entries(s.scores || {}).map(([id, v]) => { const g = plan.goals.find(x => x.id === id); return g ? `<div><dt>${plan.goals.indexOf(g) + 1}. ${esc(g.text)}</dt><dd>${v}%</dd></div>` : ''; }).join('')}
                     ${s.note ? `<div><dt>${W('ملاحظات', 'Notes')}</dt><dd>${esc(s.note)}</dd></div>` : ''}</dl>
@@ -164,5 +170,5 @@ window.FDPlan = api => {
         return [{ title: 'الأهداف', items: plan.goals.map((g, i) => ({ label: `هدف ${i + 1}`, value: `${g.text} · ${latest(plan, g) ?? '—'}% · ${{ active: 'قيد العمل', met: 'تحقق', paused: 'موقوف' }[g.status]}` })) },
             { title: 'الجلسات', items: [{ label: 'عدد الجلسات', value: String(plan.sessions.length) }] }];
     }
-    return { blank, render, suggestions, settle, sessionDialog, goalDialog, report, sections, uid, latest };
+    return { blank, render, suggestions, settle, sessionDialog, goalDialog, report, sections, uid, latest, first, scored, colorOf, progressChart, goalBars, log };
 };

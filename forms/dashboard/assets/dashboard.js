@@ -88,7 +88,7 @@
             const all = await Promise.all(list.map(c => C.assessments(c.id).catch(() => [])));
             const got = await Promise.all(list.map(c => C.records ? C.records(c.id).catch(() => []) : []));
             devs = C.devices ? await C.devices().catch(() => []) : [];
-            cases = list; assess = new Map(list.map((c, i) => [c.id, all[i]])); recs = new Map(list.map((c, i) => [c.id, got[i]])); appCache.clear(); state = 'ready';
+            cases = list; assess = new Map(list.map((c, i) => [c.id, all[i]])); recs = new Map(list.map((c, i) => [c.id, got[i]])); appCache.clear(); autoSeen.clear(); state = 'ready';
         } catch (e) { state = 'error'; error = C.explain?.(e) || W('تعذّر التحميل.', 'Could not load.'); }
         route();
     }
@@ -190,6 +190,7 @@
 
     // ---- Case file ----
     function renderCase(c, tab, kind) {
+        autoPlan(c);
         const forms = formsOf(c.id);
         const meta = [code(c) ? `<bdi dir="ltr">${esc(code(c))}</bdi>` : '', esc(age(c.birth)), esc(genderName(c.gender))].filter(Boolean).join(' · ');
         const until = c.until ? `<i class="fd-tag">${W('الحساب حتى', 'Account until')}&nbsp;${dt(String(c.until).slice(0, 10))}</i>` : '';
@@ -213,7 +214,7 @@
     const ym = m => `<bdi dir="ltr">${Math.floor(m / 12)}:${m % 12}</bdi>`;
     function summaryTab(c, forms) {
         const plan = planOf(c.id), lang1 = latestOf(c.id, 'ac-ec'), months = label => Number(/بالأشهر: (\d+)/.exec(itemOf(lang1, 'النتائج', label) || '')?.[1]);
-        const la = months('العمر اللغوي'), ca = months('العمر الزمني'), met = plan.goals.filter(g => g.status === 'met').length, goals = plan.goals.filter(g => g.status !== 'paused').length;
+        const la = months('العمر اللغوي'), ca = months('العمر الزمني'), all = mergedPlan(c).rows, met = all.filter(x => x.state === 'done').length, goals = all.filter(x => x.state === 'active' || x.state === 'done').length;
         const last = forms[0];
         const kpi = (label, value, sub) => `<div class="fd-kpi"><span>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
         return `${needBox(c)}<div class="fd-kpis">
@@ -268,7 +269,7 @@
             <div class="fd-timeline">${shown.map(entry).join('') || `<p class="fd-empty">${W('لا توجد تقييمات محفوظة لهذه الحالة بعد. ابدأ بزر «تقييم جديد».', 'No saved assessments for this case yet. Start with «New assessment».')}</p>`}</div>`;
     }
     function careTab(c, forms) {
-        return `${accountCard(c)}${appPlans(c)}<h3 class="fd-pl-title">${W('خطة التأهيل من التقييمات', 'Rehab plan from the assessments')}</h3><div class="pl">${plans().render(c, forms, planOf(c.id))}</div>`;
+        return `${accountCard(c)}${carePlan(c, forms)}`;
     }
     // ---- The apps' progress (step 3, 2026-12-21): read by assets/apps.js from the database and this browser ----
     const A = window.FDApps;
@@ -299,9 +300,9 @@
     const goalRow = (text, sub, p) => `<div class="fd-goal"><span><b dir="auto">${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="fd-bar" role="img" aria-label="${p == null ? W('لم يُقس بعد', 'Not measured yet') : p + '%'}"><i style="width:${p || 0}%"></i><s></s></span><b class="fd-goal-pct"><bdi dir="ltr">${p == null ? '—' : p + '%'}</bdi></b></div>`;
     const dayIso = d => { const t = new Date(d); return Number.isNaN(t.getTime()) ? String(d || '').slice(0, 10) : t.toISOString().slice(0, 10); };
     function appChart(g, paper = false) {
-        const ser = A.series(g); if (!ser.length) return '';
+        const { days, lines: ser } = A.series(g); if (!ser.length) return '';
         const title = paper ? `${g.app.name}: نتائج الاختبارات` : W(`${g.app.name}: نتائج الاختبارات`, `${appName(g.app)}: test results`);
-        return lineChart(g.tests.map(s => dayIso(s.date)), ser.map(([id, pts]) => [paper ? (g.app.skills[id] || id) : skillName(g.app, id), pts]), title, paper, paper ? 'المهارة' : W('المهارة', 'Skill'));
+        return lineChart(days, ser.map(([id, pts]) => [paper ? (g.app.skills[id] || id) : skillName(g.app, id), pts]), title, paper, paper ? 'المهارة' : W('المهارة', 'Skill'));
     }
     // A start-to-now row (same look as the assessments'): empty circle = first test, filled = latest, dashed 80%.
     function drRow({ label, sub, a, b, color, attr }) {
@@ -313,7 +314,7 @@
     function appProgress(c) {
         const list = appsOf(c), tested = list.filter(g => g.tests.length);
         if (!tested.length) return `<p class="fd-note">${list.length ? W('لم تصل نتائج اختبارات من التطبيقات بعد. تظهر هنا بعد أول اختبار في أي تطبيق.', 'No app test results yet. They show here after the first test in any app.') : W('لم يُفتح للطفل أي تطبيق بعد. افتحها من تبويب «التدخل».', 'No apps are turned on for this child yet. Turn them on in the Intervention tab.')}</p>`;
-        const rows = tested.flatMap(g => A.series(g).map(([id, pts], i) => drRow({ label: skillName(g.app, id), sub: `${appName(g.app)} · ${pts.length} ${W(pts.length === 1 ? 'اختبار' : 'اختبارات', pts.length === 1 ? 'test' : 'tests')}`, a: pts[0].y, b: pts[pts.length - 1].y, color: COLORS[i % COLORS.length], attr: `data-app-report="${g.app.id}"` }))).join('');
+        const rows = tested.flatMap(g => A.series(g).lines.map(([id, pts], i) => drRow({ label: skillName(g.app, id), sub: `${appName(g.app)} · ${pts.length} ${W(pts.length === 1 ? 'اختبار' : 'اختبارات', pts.length === 1 ? 'test' : 'tests')}`, a: pts[0].y, b: pts[pts.length - 1].y, color: COLORS[i % COLORS.length], attr: `data-app-report="${g.app.id}"` }))).join('');
         return `${tested.map(g => appChart(g)).join('')}${rows ? `<h3 class="fd-h3">${W('من البداية إلى الآن', 'From the start to now')} <small>${W('اضغط لفتح تقرير التطبيق كاملاً', 'Tap to open the full app report')}</small></h3>${rows}` : ''}`;
     }
     // «التدخل»: each app's plan, run by the app itself: goals now (with their automatic %), achieved, and next.
@@ -326,13 +327,6 @@
             ${st.working.length ? `<h4 class="fd-h4">${W('نعمل عليها الآن', 'Working on now')} <b>${st.working.length}</b></h4>${st.working.slice(0, paper ? Infinity : 5).map(row).join('')}${!paper && st.working.length > 5 ? `<details class="fd-done"><summary>${W('باقي الأهداف', 'The other goals')} <b>${st.working.length - 5}</b></summary>${st.working.slice(5).map(row).join('')}</details>` : ''}` : ''}
             ${st.done.length ? `<details class="fd-done"${paper ? ' open' : ''}><summary>${W('تحققت', 'Achieved')} <b>${st.done.length}</b></summary>${st.done.map(r => `<p><span>${esc(r.text)}</span><small>${typeof r.achieved === 'string' ? dt(r.achieved.slice(0, 10)) : ''}</small></p>`).join('')}</details>` : ''}
             ${st.next.length ? `<h4 class="fd-h4">${W('الأهداف القادمة', 'Next goals')}</h4><ul class="fd-next">${st.next.map(r => `<li>${esc(r.text)}${r.long ? ` <small>${esc(r.long)}</small>` : ''}</li>`).join('')}</ul>` : ''}`;
-    }
-    function appPlans(c) {
-        const list = appsOf(c); if (!list.length) return '';
-        return `<section class="fd-card fd-appplans"><header class="fd-card-head"><h3>${W('خطط التطبيقات', 'App plans')}</h3><small class="fd-head-note">${W('تعمل تلقائياً داخل التطبيقات · يتحقق الهدف عند 80%', 'They run by themselves in the apps · a goal is achieved at 80%')}</small></header>
-            ${tested(c.id) ? '' : `<p class="fd-temp">${W('يحتاج تقييماً: أهداف التطبيقات هنا مؤقتة حتى أول تقييم.', 'Needs assessment: the app goals here are temporary until the first assessment.')}</p>`}
-            ${list.map(g => { const st = appGoals(g), t = A.totals(g); return `<article class="fd-appplan" style="--app:${g.app.color}"><header><img src="${g.app.logo}" alt="" decoding="async"><span><b>${esc(appName(g.app))}</b><small>${t.sessions} ${W(t.sessions === 1 ? 'جلسة' : 'جلسات', t.sessions === 1 ? 'session' : 'sessions')} · ${t.tests} ${W(t.tests === 1 ? 'اختبار' : 'اختبارات', t.tests === 1 ? 'test' : 'tests')}${t.last ? ` · ${W('آخرها', 'last')} ${dt(dayIso(t.last))}` : ''}</small></span>
-                ${st?.percent != null ? `<b class="fd-appplan-pct"><bdi dir="ltr">${st.percent}%</bdi></b>` : ''}<button type="button" class="fd-soft" data-app-report="${g.app.id}">${W('التقرير', 'Report')}</button></header>${appGoalsHtml(g, st)}</article>`; }).join('')}</section>`;
     }
     // The full report of one app: numbers, the chart, each skill, the plan and every session, with a PDF.
     function appReportHtml(c, g, paper = false) {
@@ -366,6 +360,90 @@
         const title = document.title; document.title = `${c.name} - ${g.app.name}`;
         addEventListener('afterprint', () => { document.title = title; }, { once: true });
         const img = $('#fd-print img'); img && !img.complete ? (img.onload = img.onerror = () => window.print()) : window.print();
+    }
+    // ---- One intervention plan (2026-12-21): assessments and apps together, built by itself ----
+    // Goals the latest assessments suggest join the plan on their own (a deleted one does not come back); each app's
+    // goals come from the app and are measured there. Goals are grouped by area; an area with assessments but no app
+    // turned on offers one. Graphs stay apart: clinic sessions here, apps in their own reports.
+    const AREA_OF_APP = { voc: 'language', senb: 'language', follow: 'language', songs: 'language', bw: 'language', taffaha: 'speech', articulation: 'speech', 'english-artic': 'speech', arabicsounds: 'hearing', 'auditory-rehabilitation': 'hearing', aural: 'hearing', fluency: 'fluency' };
+    const APP_FOR_AREA = { hearing: 'auditory-rehabilitation', language: 'voc', speech: 'articulation', fluency: 'fluency' };
+    const autoSeen = new Set();
+    function autoPlan(c) {
+        if (autoSeen.has(c.id) || state !== 'ready') return; autoSeen.add(c.id);
+        const plan = planOf(c.id), gone = new Set(plan.dismissed || []);
+        const add = plans().suggestions(formsOf(c.id), plan).filter(x => !gone.has(x.text)); if (!add.length) return;
+        const day = new Date().toISOString().slice(0, 10);
+        add.forEach(x => plan.goals.push({ id: plans().uid(), text: x.text, source: x.source, form: x.form, added: day, status: 'active', auto: true }));
+        savePlan(c, plan).catch(() => {});
+    }
+    function areaOfGoal(c, g) {
+        if (g.form) return catOf(g.form);
+        const a = formsOf(c.id).find(x => x.title === g.source) || Object.entries(FORMS).map(([form, f]) => ({ form, title: f.name })).find(x => x.title === g.source);
+        return a ? catOf(a.form) : 'other';
+    }
+    // Everything the plan shows, from both sources.
+    function mergedPlan(c) {
+        const plan = planOf(c.id); plans().settle(plan);
+        const apps = appsOf(c).map(g => ({ g, st: appGoals(g) }));
+        const clinic = plan.goals.map(goal => ({ kind: 'clinic', goal, area: areaOfGoal(c, goal), now: plans().latest(plan, goal), state: goal.status === 'met' ? 'done' : goal.status }));
+        const fromApps = apps.flatMap(({ g, st }) => st ? [...st.working.map(r => ({ r, state: 'active' })), ...st.done.map(r => ({ r, state: 'done' })), ...st.next.map(r => ({ r, state: 'next' }))]
+            .map(({ r, state }) => ({ kind: 'app', g, r, temp: st.temporary, area: AREA_OF_APP[g.app.id] || 'other', now: r.percent, state })) : []);
+        return { plan, apps, rows: [...clinic, ...fromApps] };
+    }
+    function carePlan(c, forms) {
+        const { plan, apps, rows } = mergedPlan(c), now = rows.filter(x => x.state === 'active'), done = rows.filter(x => x.state === 'done');
+        const sessions = plan.sessions.length + apps.reduce((n, x) => n + x.g.sessions.length, 0);
+        const last = [plan.sessions.map(x => x.date).sort().pop(), ...apps.map(x => x.g.sessions.length ? dayIso(x.g.sessions.at(-1).date) : '')].filter(Boolean).sort().pop();
+        const loading = apps.some(x => x.st === undefined);
+        const order = Object.keys(CATS).filter(k => k !== 'history');
+        const areas = order.filter(k => rows.some(x => x.area === k) || forms.some(a => catOf(a.form) === k) || apps.some(x => AREA_OF_APP[x.g.app.id] === k));
+        const clinicRow = x => { const g = x.goal, n = plans().scored(plan, g).length, i = plan.goals.indexOf(g) + 1;
+            return `<article class="pl-goal pl-${g.status}" style="--c:${plans().colorOf(plan, g)}"><span class="pl-num">${i}</span>
+                <div class="pl-goal-text"><b dir="auto">${esc(g.text)}</b><small>${esc(g.source ? (g.source === 'هدف خاص' ? W('هدف خاص', 'Own goal') : g.source) : W('هدف خاص', 'Own goal'))}${g.auto ? W(' · أضيف تلقائياً', ' · added automatically') : ''}${n ? ` · ${n} ${W(n === 1 ? 'جلسة' : 'جلسات', n === 1 ? 'session' : 'sessions')}` : ''}${g.status === 'met' ? ` · ${W('تحقق', 'achieved')} ${dt(g.metOn)}` : ''}</small>
+                    <span class="pl-meter"><i style="inline-size:${x.now ?? 0}%"></i><s></s></span></div>
+                <strong class="pl-now"><bdi dir="ltr">${x.now == null ? '—' : x.now + '%'}</bdi></strong>
+                <div class="pl-goal-acts">${g.status === 'met' ? `<button type="button" class="fd-soft" data-goal-reopen="${g.id}">${W('إعادة فتح', 'Reopen')}</button>`
+                    : `<button type="button" class="fd-soft" data-goal-met="${g.id}">${W('تحقق', 'Achieved')}</button><button type="button" class="fd-soft" data-goal-pause="${g.id}">${g.status === 'paused' ? W('استئناف', 'Resume') : W('إيقاف', 'Pause')}</button>`}
+                    <button type="button" class="fd-icon fd-danger" data-goal-del="${g.id}" aria-label="${W('حذف الهدف', 'Delete goal')} ${i}" title="${W('حذف', 'Delete')}">${icon(I.trash)}</button></div></article>`; };
+        const appRow = x => `<article class="pl-goal pl-app${x.state === 'done' ? ' pl-met' : ''}" style="--c:${x.g.app.color}"><img class="pl-logo" src="${x.g.app.logo}" alt="" decoding="async">
+                <div class="pl-goal-text"><b dir="auto">${esc(x.r.text)}</b><small>${esc(appName(x.g.app))}${x.r.long ? ` · ${esc(x.r.long)}` : ''} · ${x.state === 'done' ? W('تحقق في التطبيق', 'achieved in the app') : x.r.by === 'app' ? W('يقيسه التطبيق', 'measured by the app') : x.r.by === 'therapist' ? W('تقييم المعالج في التطبيق', 'therapist rating in the app') : W('لم يُقس بعد', 'not measured yet')}${x.temp ? W(' · خطة مؤقتة', ' · temporary plan') : ''}</small>
+                    <span class="pl-meter"><i style="inline-size:${x.now ?? 0}%"></i><s></s></span></div>
+                <strong class="pl-now"><bdi dir="ltr">${x.now == null ? '—' : x.now + '%'}</bdi></strong><span></span></article>`;
+        const row = x => x.kind === 'clinic' ? clinicRow(x) : appRow(x);
+        const area = k => {
+            const list = rows.filter(x => x.area === k), act = list.filter(x => x.state === 'active' || x.state === 'paused'), met = list.filter(x => x.state === 'done'), next = list.filter(x => x.state === 'next');
+            const tests = [...new Set(forms.filter(a => catOf(a.form) === k && a.form !== 'case-history').map(a => a.form))];
+            const on = apps.filter(x => AREA_OF_APP[x.g.app.id] === k);
+            const offer = tests.length && !on.length && APP_FOR_AREA[k] && A ? A.APPS.find(a => a.id === APP_FOR_AREA[k]) : null;
+            const from = [...tests.map(f => `<button type="button" class="fd-chip" data-report="${f}">${esc(formName(f))}</button>`), ...on.map(x => `<button type="button" class="fd-chip fd-chip-app" style="--app:${x.g.app.color}" data-app-report="${x.g.app.id}">${esc(appName(x.g.app))}</button>`)].join('');
+            return `<section class="pl-area" style="--cat:${CATS[k].color}"><header><h3>${esc(catName(k))}</h3><span class="pl-from">${from}</span></header>
+                ${offer ? `<div class="pl-offer"><span>${W(`لا يوجد تطبيق لهذا المجال بعد. المقترح: «${offer.name}».`, `No app for this area yet. Suggested: ${offer.en}.`)}</span><button type="button" class="fd-soft" data-app-on="${offer.id}">${W('فتح التطبيق للطفل', 'Turn the app on')}</button></div>` : ''}
+                ${act.length ? `<div class="pl-goals">${act.slice(0, 6).map(row).join('')}</div>${act.length > 6 ? `<details class="fd-done"><summary>${W('باقي الأهداف', 'The other goals')} <b>${act.length - 6}</b></summary><div class="pl-goals">${act.slice(6).map(row).join('')}</div></details>` : ''}` : `<p class="fd-note">${W('لا أهداف حالية في هذا المجال.', 'No current goals in this area.')}</p>`}
+                ${met.length ? `<details class="fd-done"><summary>${W('تحققت', 'Achieved')} <b>${met.length}</b></summary><div class="pl-goals">${met.map(row).join('')}</div></details>` : ''}
+                ${next.length ? `<h4 class="fd-h4">${W('القادمة', 'Next')}</h4><ul class="fd-next">${next.map(x => `<li dir="auto">${esc(x.r.text)} <small>${esc(appName(x.g.app))}</small></li>`).join('')}</ul>` : ''}</section>`;
+        };
+        const kpi = (n, label) => `<div><strong>${n}</strong><span>${label}</span></div>`;
+        return `<div class="pl"><header class="pl-head"><h2>${W('خطة التدخل', 'Intervention plan')}</h2><small>${W('تُبنى تلقائياً من التقييمات والتطبيقات · يتحقق الهدف عند 80%', 'Built by itself from the assessments and the apps · a goal is achieved at 80%')}</small></header>
+            ${tested(c.id) ? '' : `<p class="fd-temp">${W('يحتاج تقييماً: الأهداف الآن من التطبيقات فقط، وهي مؤقتة حتى أول تقييم.', 'Needs assessment: the goals now come from the apps only and are temporary until the first assessment.')}</p>`}
+            <div class="fd-stats pl-stats">${kpi(now.length, W('أهداف حالية', 'Current goals'))}${kpi(done.length, W('تحققت', 'Achieved'))}${kpi(sessions, W('جلسات', 'Sessions'))}${kpi(last ? dt(last) : '—', W('آخر جلسة', 'Last session'))}</div>
+            <div class="pl-actions"><button type="button" class="fd-primary" data-session-new ${plan.goals.some(g => g.status === 'active') ? '' : 'disabled'}>${W('تسجيل جلسة عيادة', 'Log a clinic session')}</button>
+                <button type="button" class="fd-soft" data-goal-new>${W('هدف خاص', 'Own goal')}</button>
+                <button type="button" class="fd-soft" data-print-plan ${rows.length ? '' : 'disabled'}>${W('PDF الخطة', 'Plan PDF')}</button></div>
+            ${loading ? `<p class="fd-note">${W('جارٍ تحميل أهداف التطبيقات…', 'Loading the apps’ goals…')}</p>` : ''}
+            ${areas.map(area).join('') || `<p class="fd-empty">${W('لا أهداف بعد. تظهر وحدها بعد أول تقييم أو أول تطبيق.', 'No goals yet. They appear by themselves after the first assessment or app.')}</p>`}
+            ${plan.sessions.length ? `<h3 class="fd-h3">${W('جلسات العيادة', 'Clinic sessions')}</h3>${plans().progressChart(plan)}${plans().goalBars(plan)}` : ''}
+            ${plans().log(plan)}</div>`;
+    }
+    // The plan's PDF: one table of every goal by area (source, now, state), the clinic graphs and the session log.
+    function planReport(c) {
+        const { plan, rows, apps } = mergedPlan(c), state = x => ({ active: 'قيد العمل', paused: 'موقوف', done: 'تحقق', next: 'قادم' }[x.state]);
+        const order = Object.keys(CATS).filter(k => rows.some(x => x.area === k));
+        return `<h2>خطة التدخل <small>تُبنى تلقائياً من التقييمات والتطبيقات · يتحقق الهدف عند 80%</small></h2>
+            <table><tr><th>المجال</th><th>الهدف</th><th>المصدر</th><th>الآن</th><th>الحالة</th></tr>
+            ${order.flatMap(k => rows.filter(x => x.area === k).sort((a, b) => ['active', 'paused', 'done', 'next'].indexOf(a.state) - ['active', 'paused', 'done', 'next'].indexOf(b.state)).map(x => `<tr><td>${esc(CATS[k].name)}</td><td>${esc(x.kind === 'clinic' ? x.goal.text : x.r.text)}</td><td>${esc(x.kind === 'clinic' ? (x.goal.source || 'هدف خاص') : x.g.app.name)}</td><td>${x.now == null ? '—' : x.now + '%'}</td><td>${state(x)}</td></tr>`)).join('')}</table>
+            ${plan.sessions.length ? `<h2>جلسات العيادة</h2>${plans().progressChart(plan, true)}${plans().goalBars(plan, true)}<table><tr><th>التاريخ</th><th>النشاط</th><th>النسب</th></tr>
+            ${plan.sessions.slice().sort((a, b) => a.date.localeCompare(b.date)).map(x => `<tr><td>${dt(x.date)}</td><td>${esc(x.activity || '')}${x.note ? ` · ${esc(x.note)}` : ''}</td><td>${Object.entries(x.scores || {}).map(([id, v]) => `${plan.goals.findIndex(g => g.id === id) + 1}: ${v}%`).join(' · ')}</td></tr>`).join('')}</table>` : ''}
+            ${apps.some(x => x.g.tests.length) ? `<h2>التطبيقات <small>كل تطبيق في رسم وحده</small></h2>${apps.filter(x => x.g.tests.length).map(x => appChart(x.g, true)).join('')}` : ''}`;
     }
     // ---- The child's app account (moved from the tools reports page, 2026-12-21): the child's number, how long the
     // account lasts, which apps the child appears in, the parents' link and the devices linked to this child. ----
@@ -411,7 +489,7 @@
         const ap = t.closest('[data-app-toggle]');
         if (ap) {
             const before = c.apps || [], id = ap.dataset.appToggle, apps = before.includes(id) ? before.filter(x => x !== id) : [...before, id];
-            c.apps = apps; route();
+            c.apps = apps; appCache.delete(c.id); route();
             try { await C.setApps(c.id, apps); } catch (e) { c.apps = before; route(); fail(e); }
             return true;
         }
@@ -552,10 +630,10 @@
         return charts(formsOf(c.id).filter(a => dayOf(a) <= last), true);
     }
     function printPlan(c) {
-        $('#fd-print').innerHTML = `<div class="rp"><header><img src="assets/logo-128.webp" alt=""><div><h1>${esc(c.name)}</h1><p>خطة التأهيل · SLP. AhmadGhanem</p></div></header>
+        $('#fd-print').innerHTML = `<div class="rp"><header><img src="assets/logo-128.webp" alt=""><div><h1>${esc(c.name)}</h1><p>خطة التدخل · SLP. AhmadGhanem</p></div></header>
             <table class="kv">${[['الاسم', c.name], ['الرقم', code(c)], ['العمر', age(c.birth)], ['التاريخ', new Date().toISOString().slice(0, 10)]].filter(r => r[1]).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
-            ${plans().report(c, planOf(c.id))}</div>`;
-        const title = document.title; document.title = `${c.name} - خطة التأهيل`;
+            ${planReport(c)}</div>`;
+        const title = document.title; document.title = `${c.name} - خطة التدخل`;
         addEventListener('afterprint', () => { document.title = title; }, { once: true });
         const img = $('#fd-print img'); img && !img.complete ? (img.onload = img.onerror = () => window.print()) : window.print();
     }
@@ -739,6 +817,8 @@
         const sw = t.closest('[data-which]'); if (sw && c) { which = sw.dataset.which; return route(); }
         const rp = t.closest('[data-report]'); if (rp && c) return openReport(c, rp.dataset.report);
         const ar = t.closest('[data-app-report]'); if (ar && c) return openAppReport(c, ar.dataset.appReport);
+        const ao = t.closest('[data-app-on]');
+        if (ao && c) { const before = c.apps || []; c.apps = [...new Set([...before, ao.dataset.appOn])]; appCache.delete(c.id); route(); C.setApps(c.id, c.apps).catch(e => { c.apps = before; appCache.delete(c.id); route(); alert(C.explain?.(e) || W('تعذّر الحفظ.', 'Could not save.')); }); return; }
         if (drawer && t.closest('.fd-row')) { drawer = false; }
         if (t.closest('[data-new]') && c) return newAssessment(c);
         if (c && t.closest('.fd-acct')) { accountClick(c, t); return; }
@@ -756,7 +836,7 @@
             if ((g = goal('data-goal-pause'))) { g.status = g.status === 'paused' ? 'active' : 'paused'; return save().catch(fail); }
             const two = (b, run) => { if (!b.classList.contains('armed')) { b.classList.add('armed'); b.title = 'اضغط مرة ثانية للحذف'; setTimeout(() => b.isConnected && b.classList.remove('armed'), 4000); return; } run(); };
             const gd = t.closest('[data-goal-del]');
-            if (gd) return two(gd, () => { plan.goals = plan.goals.filter(x => x.id !== gd.dataset.goalDel); plan.sessions.forEach(s => { delete s.scores?.[gd.dataset.goalDel]; }); save().catch(fail); });
+            if (gd) return two(gd, () => { const gone = plan.goals.find(x => x.id === gd.dataset.goalDel); if (gone) plan.dismissed = [...new Set([...(plan.dismissed || []), gone.text])]; plan.goals = plan.goals.filter(x => x.id !== gd.dataset.goalDel); plan.sessions.forEach(s => { delete s.scores?.[gd.dataset.goalDel]; }); save().catch(fail); });
             const sd = t.closest('[data-session-del]');
             if (sd) return two(sd, () => { plan.sessions = plan.sessions.filter(x => x.id !== sd.dataset.sessionDel); save().catch(fail); });
         }

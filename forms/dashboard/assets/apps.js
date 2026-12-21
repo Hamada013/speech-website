@@ -193,11 +193,19 @@
     }
     const percent = skill => skill?.total ? Math.round(skill.correct / skill.total * 100) : null;
     const scoreOf = session => { const parts = Object.values(session.skills || {}); const total = sum(parts, 'total'); return total ? Math.round(sum(parts, 'correct') / total * 100) : null; };
-    // Each skill's % over the app's tests: [[skill id, [{x, y}]]], x = index into the test dates.
+    // Each skill's % over the app's test days: { days: ['YYYY-MM-DD'…], lines: [[skill id, [{x, y}]]] }, x = index into days
+    // (tests of one skill on the same day count together).
+    const dayOf = d => { const t = new Date(d); return Number.isNaN(t.getTime()) ? String(d || '').slice(0, 10) : t.toISOString().slice(0, 10); };
     function series(group) {
-        const out = new Map();
-        group.tests.forEach((s, x) => { for (const [id, skill] of Object.entries(s.skills || {})) { const y = percent(skill); if (y == null) continue; if (!out.has(id)) out.set(id, []); out.get(id).push({ x, y }); } });
-        return [...out];
+        const days = [...new Set(group.tests.map(s => dayOf(s.date)))].sort(), sums = new Map();
+        for (const s of group.tests) for (const [id, skill] of Object.entries(s.skills || {})) {
+            if (!skill?.total) continue;
+            const key = id + '|' + dayOf(s.date), t = sums.get(key) || { id, x: days.indexOf(dayOf(s.date)), correct: 0, total: 0 };
+            t.correct += Number(skill.correct) || 0; t.total += Number(skill.total) || 0; sums.set(key, t);
+        }
+        const lines = new Map();
+        for (const t of [...sums.values()].sort((a, b) => a.x - b.x)) { if (!lines.has(t.id)) lines.set(t.id, []); lines.get(t.id).push({ x: t.x, y: Math.round(t.correct / t.total * 100) }); }
+        return { days, lines: [...lines] };
     }
     function totals(group) {
         const skills = Object.fromEntries(Object.keys(group.app.skills).map(id => { const parts = group.tests.map(s => s.skills[id]).filter(Boolean); const total = sum(parts, 'total'); return [id, { correct: sum(parts, 'correct'), total, percent: total ? Math.round(sum(parts, 'correct') / total * 100) : null }]; }));
