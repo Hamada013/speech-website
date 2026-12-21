@@ -56,3 +56,8 @@ html[dir="ltr"] .start-row .nav svg { transform: scaleX(-1); }
     .rate button { min-width: 0; }
 }
 @media print { .rp ol { margin: 4px 0; padding-inline-start: 22px; } }
+
+/* Switch-on date of the implant or aid (hearing age is counted from it) */
+.on-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#f-on { font: inherit; font-size: 16px; min-height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper, #fff); color: var(--ink); }
+#f-on:focus-visible { outline: 3px solid var(--accent, #2f855a); outline-offset: 2px; }

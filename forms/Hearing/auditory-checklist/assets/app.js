@@ -18,6 +18,9 @@
         cloud: '<path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/><path d="M9.5 13.5l2 2 3.5-3.5"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>' };
     const ITEMS = D.levels.flatMap(level => level.items.map(item => ({ ...item, level })));
     const today = () => new Date().toISOString().slice(0, 10);
+    // Hearing age: months from the day the implant or aid was switched on to the day of the check.
+    const monthsBetween = (from, to) => { if (!from || !to) return null; const a = new Date(from), b = new Date(to); let m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(); if (b.getDate() < a.getDate()) m--; return m < 0 ? null : m; };
+    const ym = m => m == null ? '' : `${Math.floor(m / 12)}${lang === 'ar' ? ':' : ';'}${m % 12}`;
     const rateName = (v, l = lang) => v == null ? (l === 'ar' ? 'لم يُقيَّم' : 'Not rated') : D.ratings[v][l];
 
     // ---- Scores ----
@@ -112,7 +115,8 @@
                         if (item && m) ratings[item.id] = Number(m[1]);
                     }
                 }
-                return { id: a.id, date: a.date || '', started: '', ratings };
+                const on = (a.sections || []).find(s => s.title === 'معلومات الجلسة')?.items?.find(it => it.label === 'تاريخ تشغيل الجهاز')?.value;
+                return { id: a.id, date: a.date || '', started: '', ratings, switchOn: /^\d{4}-\d{2}-\d{2}$/.test(on || '') ? on : '' };
             }));
             render();
         } catch { /* offline: this device's history still shows */ }
@@ -120,7 +124,7 @@
 
     // ---- Setup ----
     const setup = get(KEY.setup, null) || {};
-    setup.informant ??= 'both'; setup.device ??= 'ci'; setup.from ??= 'blank';
+    setup.informant ??= 'both'; setup.device ??= 'ci'; setup.from ??= 'blank'; setup.on ??= {};
     const saveSetup = () => put(KEY.setup, setup);
     function chooseCase(c) {
         setup.case = c ? { id: c.id, name: c.name, code: c.code, birth: c.birth || null, ...(c.demo ? { demo: true } : {}) } : null;
@@ -144,6 +148,16 @@
         } else { chosen.hidden = true; pick.hidden = false; renderCases(); }
         chips('f-informant', D.informants, 'informant');
         chips('f-device', D.devices, 'device');
+        const onBox = $('#f-on-box'), on = $('#f-on');
+        onBox.hidden = !setup.case || setup.device === 'none';
+        if (!onBox.hidden) {
+            const id = setup.case.id;
+            setup.on[id] ||= earlier(id).map(e => e.switchOn).filter(Boolean).pop() || '';
+            on.value = setup.on[id]; on.max = today(); if (setup.case.birth) on.min = setup.case.birth;
+            const showAge = () => { const m = monthsBetween(on.value, today()); $('#f-on-age').innerHTML = m == null ? T('اختياري: منه يُحسب العمر السمعي.', 'Optional: the hearing age is counted from it.') : `${T('العمر السمعي', 'Hearing age')}: <bdi dir="ltr">${ym(m)}</bdi>`; };
+            showAge();
+            on.onchange = () => { setup.on[id] = on.value && on.value <= today() ? on.value : ''; if (on.value !== setup.on[id]) on.value = setup.on[id]; saveSetup(); showAge(); };
+        }
         const last = setup.case ? earlier(setup.case.id).pop() : null;
         $('#f-last-box').hidden = !last;
         if (last) {
@@ -159,13 +173,13 @@
     const saveRun = () => { put(KEY.run, run); remember(); };
     function remember() {
         if (!run?.case?.id) return;
-        const all = get(KEY.history, {}), list = (all[run.case.id] ||= []), entry = { started: run.started, date: run.date, ratings: run.ratings };
+        const all = get(KEY.history, {}), list = (all[run.case.id] ||= []), entry = { started: run.started, date: run.date, ratings: run.ratings, switchOn: run.switchOn || '' };
         const i = list.findIndex(e => e.started === run.started); i >= 0 ? (list[i] = entry) : list.push(entry); put(KEY.history, all);
     }
     function start() {
         if (!setup.case) return;
         const last = earlier(setup.case.id).pop();
-        run = { started: new Date().toISOString(), date: today(), case: setup.case, informant: setup.informant, device: setup.device, level: 0,
+        run = { started: new Date().toISOString(), date: today(), case: setup.case, informant: setup.informant, device: setup.device, switchOn: setup.device === 'none' ? '' : (setup.on[setup.case.id] || ''), level: 0,
             ratings: setup.from === 'last' && last ? { ...last.ratings } : {}, notes: '', examiner: get(KEY.examiner, '') };
         saveRun(); go('check');
     }
@@ -230,6 +244,7 @@
         const L = (ar, en) => l === 'ar' ? ar : en, n = x => x[l] ?? x.ar, prev = lastBefore(run), r = run.ratings;
         const rows = [[L('الاسم', 'Name'), run.case.name], [L('الرقم', 'Number'), fmtCode(run.case.code)], [L('التاريخ', 'Date'), run.date],
             [L('مصدر المعلومات', 'Source'), n(D.informants.find(x => x.id === run.informant))], [L('الجهاز', 'Device'), n(D.devices.find(x => x.id === run.device))],
+            [L('تاريخ تشغيل الجهاز', 'Switch-on date'), run.switchOn], [L('العمر السمعي', 'Hearing age'), run.switchOn ? `${Math.floor(monthsBetween(run.switchOn, run.date) / 12)}${l === 'ar' ? ':' : ';'}${monthsBetween(run.switchOn, run.date) % 12}` : ''],
             [L('الفاحص', 'Examiner'), run.examiner], [L('مقارنة مع', 'Compared with'), prev?.date]].filter(x => x[1]);
         const bars = D.levels.map((lv, i) => { const s = levelScore(lv, r), ps = prev ? levelScore(lv, prev.ratings) : null; if (s.pct == null) return '';
             return `<div class="rp-bar band-${band(s.pct)}"><span class="rp-bar-name">${i + 1}. ${esc(n(lv))}</span><span class="rp-track"><i style="inline-size:${s.pct}%"></i>${ps?.pct != null ? `<u style="inline-size:${ps.pct}%"></u>` : ''}<s></s></span><b>${s.pct}%</b></div>`; }).join('');
@@ -260,6 +275,7 @@
         const r = run.ratings, out = [];
         out.push({ title: 'معلومات الجلسة', items: [
             { label: 'مصدر المعلومات', value: D.informants.find(x => x.id === run.informant).ar }, { label: 'الجهاز', value: D.devices.find(x => x.id === run.device).ar },
+            ...(run.switchOn ? [{ label: 'تاريخ تشغيل الجهاز', value: run.switchOn }, { label: 'العمر السمعي', value: `${Math.floor(monthsBetween(run.switchOn, run.date) / 12)}:${monthsBetween(run.switchOn, run.date) % 12} (${monthsBetween(run.switchOn, run.date)} شهراً)` }] : []),
             { label: 'البنود المقيَّمة', value: `${ITEMS.filter(it => r[it.id] != null).length} من 40` }, { label: 'الطريقة', value: 'بالسمع فقط · قائمة ملاحظة غير رسمية' }] });
         out.push({ title: 'النتائج', items: D.levels.map(lv => ({ lv, s: levelScore(lv, r) })).filter(x => x.s.pct != null).map(({ lv, s }) => ({ label: lv.ar, value: `${s.pct}% · ${s.mastered}/${s.of} متقن` })) });
         const g = goals(r);
