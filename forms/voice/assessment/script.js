@@ -657,7 +657,8 @@ function getSection8Therapy() {
 // Update report textarea if exists
 function updateSection8Report() {
   const reportTextarea = document.getElementById("report");
-  if (reportTextarea) reportTextarea.value = getSection8Therapy();
+  // The whole report, not section 8 alone (it used to replace everything above it).
+  if (reportTextarea) generateReport();
 }
 
 
@@ -922,3 +923,44 @@ function overlayClick(event) {
     closeInfoBox();
   }
 }
+
+
+// =============================
+// Save under the case on the clinic board (../voice-cloud.js)
+// =============================
+// «النتائج» is always Arabic: the board graphs VHI-10 («N من 40») and each GRBAS score («N من 3») over the visits.
+(() => {
+  if (!window.VoiceCloud) return;
+  const GRBAS_AR = ["G: الدرجة العامة", "R: الخشونة", "B: النفَسية", "A: الوهن", "S: الإجهاد"];
+  const VHI_AR = { "Normal / Minimal handicap": "طبيعي / إعاقة طفيفة", "Mild handicap": "إعاقة خفيفة", "Moderate handicap": "إعاقة متوسطة", "Severe handicap": "إعاقة شديدة" };
+  const v = id => (document.getElementById(id)?.value || "").trim();
+  function results() {
+    const items = [];
+    if (Object.keys(vhiData).length) {
+      const total = Object.values(vhiData).reduce((sum, val) => sum + val, 0), band = getVHIInterpretation(total);
+      items.push({ label: "VHI-10: المجموع", value: `${total} من 40 · ${VHI_AR[band] || band}` });
+    }
+    grbasFields.forEach((field, i) => { if (grbasData[field] !== undefined && grbasData[field] !== "") items.push({ label: GRBAS_AR[i], value: `${grbasData[field]} من 3` }); });
+    return items;
+  }
+  VoiceCloud.mount({
+    host: document.querySelector(".btn-download"),
+    className: "btn-download",
+    details: () => {
+      generateReport();
+      const res = results();
+      return {
+        form: "voice-assessment", title: "تقييم الصوت", date: v("testDate"), examiner: v("examiner"),
+        child: { name: v("name"), birth: v("dob") || undefined },
+        sections: [...(res.length ? [{ title: "النتائج", items: res }] : []),
+          ...VoiceCloud.parse(v("report"), { skip: ["Name", "الاسم", "Note", "ملاحظة", "Prepared by", "أعدّه"] })]
+      };
+    },
+    prefill: child => {
+      const name = document.getElementById("name"), dob = document.getElementById("dob");
+      if (!name.value) name.value = child.name || "";
+      if (child.birth && !dob.value) { dob.value = child.birth; calculateAge(); }
+      generateReport();
+    }
+  });
+})();

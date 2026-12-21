@@ -346,9 +346,37 @@ window.addEventListener("click", e => { if (e.target === infoModal) infoModal.st
 renderForm("en");
 
 
-
-
-
-
-
-
+// ==========================
+// Save under the case on the clinic board (../voice-cloud.js)
+// ==========================
+// «النتائج» is always Arabic: the board graphs the SVHI total («N من 144», 36 items scored 0–4) over the visits.
+(() => {
+  if (!window.VoiceCloud) return;
+  const v = id => (document.getElementById(id)?.value || "").trim();
+  const picked = sel => Array.from(document.querySelectorAll(sel)).map(b => b.textContent.trim()).join("، ");
+  VoiceCloud.mount({
+    host: document.getElementById("submit-svhi"),
+    className: "submit-btn",
+    details: () => {
+      const items = Array.from(document.querySelectorAll(".svhi-item")), answers = [];
+      let total = 0, answered = 0;
+      items.forEach(item => {
+        const on = item.querySelector(".button-group .btn.active");
+        if (on) { total += parseInt(on.dataset.value, 10); answered++; }
+        answers.push({ label: item.querySelector("p").textContent.trim(), value: on ? on.dataset.value : "—" });
+      });
+      const about = [["أنواع الغناء", picked("#music-types .btn.active")], ["مستوى الغناء", picked("#singing-level .btn.active")], ["الغناء", picked("#income-level .btn.active")]]
+        .filter(([, value]) => value).map(([label, value]) => ({ label, value }));
+      return {
+        form: "svhi", title: "مؤشر إعاقة الصوت في الغناء SVHI", date: v("assessment-date") || new Date().toISOString().slice(0, 10), examiner: "",
+        child: { name: v("patient-name") },
+        sections: [
+          ...(answered ? [{ title: "النتائج", items: [{ label: "SVHI: المجموع", value: `${total} من 144` }, { label: "الأسئلة المجابة", value: `${answered} من ${items.length}` }] }] : []),
+          ...(about.length ? [{ title: "الغناء", items: about }] : []),
+          ...(answered ? [{ title: "الإجابات (0 أبداً – 4 دائماً)", items: answers }] : [])
+        ]
+      };
+    },
+    prefill: child => { const name = document.getElementById("patient-name"); if (!name.value) name.value = child.name || ""; }
+  });
+})();

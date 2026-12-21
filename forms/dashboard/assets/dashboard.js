@@ -40,6 +40,9 @@
         'case-history': { cat: 'history', name: 'تاريخ الحالة', about: 'معلومات الحالة قبل أي تقييم', en: 'Case history', aboutEn: 'Information about the case before any test', url: '../case-history/index.html', withCase: true },
         'ssi-4': { cat: 'fluency', name: 'شدة التأتأة SSI-4', about: 'الشدة من عينة كلام مسجلة', en: 'Stuttering severity SSI-4', aboutEn: 'Severity from a recorded speech sample', url: '../stuttering/ssi-4/index.html', withCase: true },
         'oases': { cat: 'fluency', name: 'تأثير التأتأة OASES', about: 'أثر التأتأة من النموذج الورقي · من 7 سنوات', en: 'Stuttering impact OASES', aboutEn: 'Impact of stuttering, paper form, from 7 years', url: '../stuttering/oases/index.html', withCase: true },
+        // Voice forms (voice/assessment, its Arabic copy, voice/SVHI) save through voice/voice-cloud.js (2026-12-21).
+        'voice-assessment': { cat: 'voice', name: 'تقييم الصوت', about: 'التاريخ والفحص وGRBAS وVHI-10', en: 'Voice assessment', aboutEn: 'History, examination, GRBAS and VHI-10', url: '../voice/assessment%20arabic/index.html', withCase: true },
+        'svhi': { cat: 'voice', name: 'إعاقة الصوت في الغناء SVHI', about: 'استبيان للمغنين · 36 سؤالاً', en: 'Singing Voice Handicap Index SVHI', aboutEn: 'Questionnaire for singers, 36 items', url: '../voice/SVHI/svhi.html', withCase: true },
         'my-speech': { cat: 'fluency', name: 'أنا وكلامي', about: 'استبيان على الشاشة عن أثر التأتأة · من 7 سنوات', en: 'Me and my speech', aboutEn: 'On-screen questionnaire on the impact of stuttering, from 7 years', url: '../stuttering/my-speech/index.html', withCase: true },
         // VB-MAPP is its own app (repo vb-mapp, same site); it sends every finished assessment here (2026-12-10).
         'vb-mapp': { cat: 'asd', name: 'VB-MAPP', about: 'معالم السلوك اللفظي والعوائق', en: 'VB-MAPP', aboutEn: 'Verbal behaviour milestones and barriers', url: 'https://hamada013.github.io/vb-mapp/', withCase: true },
@@ -239,11 +242,11 @@
     // One row per line of every chart: empty circle = first visit, filled = latest, dashed 80% where it applies.
     function startNow(forms) {
         // Each row has its line's colour in the chart above (the chart colours its lines in order, per form).
-        return CHARTS.flatMap(([form]) => {
+        return CHARTS.flatMap(([form, , , key = form]) => {
             let i = 0;
             const visits = forms.filter(a => a.form === form).slice().reverse(); if (!visits.length) return [];
-            const pts = POINTS[form], max = pts?.max || 100, min = pts?.min || 0;
-            return seriesOf(visits, form).map(([label, list]) => {
+            const pts = POINTS[key], max = pts?.max || 100, min = pts?.min || 0;
+            return seriesOf(visits, key).map(([label, list]) => {
                 const a = list[0].y, b = list[list.length - 1].y, color = COLORS[i++ % COLORS.length];
                 const show = v => form === 'ac-ec' ? ym(v) : `<bdi dir="ltr">${v}${pts ? '' : '%'}</bdi>`;
                 const X = v => { const f = (v - min) / (max - min); return lang === 'ar' ? 590 - f * 580 : 10 + f * 580; };
@@ -588,18 +591,24 @@
     // Each form with % results gets its own chart: speech-perception (per test), auditory-checklist and VB-MAPP (per level).
     // A tab shows the charts of its own kind of form; the summary and the PDF show them all.
     const CHARTS = [['speech-perception', 'إدراك الكلام عبر الزيارات', 'Speech perception over visits'], ['auditory-checklist', 'المهارات السمعية حسب المستوى', 'Auditory skills by level'], ['vb-mapp', 'VB-MAPP: المعالم حسب المستوى', 'VB-MAPP milestones by level'],
-        ['ac-ec', 'العمر اللغوي عبر الزيارات', 'Language age over visits'], ['ssi-4', 'شدة التأتأة SSI-4 عبر الزيارات', 'Stuttering severity SSI-4 over visits'], ['oases', 'تأثير التأتأة OASES عبر الزيارات', 'Stuttering impact OASES over visits'], ['my-speech', 'أنا وكلامي: أثر التأتأة عبر الزيارات', 'Me and my speech over visits']];
+        ['ac-ec', 'العمر اللغوي عبر الزيارات', 'Language age over visits'], ['ssi-4', 'شدة التأتأة SSI-4 عبر الزيارات', 'Stuttering severity SSI-4 over visits'], ['oases', 'تأثير التأتأة OASES عبر الزيارات', 'Stuttering impact OASES over visits'], ['my-speech', 'أنا وكلامي: أثر التأتأة عبر الزيارات', 'Me and my speech over visits'],
+        // One form can have more than one chart: the 4th item names its POINTS (VHI-10 and GRBAS have different scales, never one axis).
+        ['voice-assessment', 'VHI-10 عبر الزيارات', 'VHI-10 over visits', 'vhi-10'], ['voice-assessment', 'GRBAS عبر الزيارات', 'GRBAS over visits', 'grbas'], ['svhi', 'SVHI عبر الزيارات', 'SVHI over visits']];
     // SSI-4 saves points («24 من 56»), not %, and lower is better: its graph has its own axis and no 80% line.
     const POINTS = { 'ssi-4': { max: 56, ticks: [0, 14, 28, 42, 56], note: 'الدرجة من 56، الأقل أفضل', noteEn: 'Score out of 56, lower is better' },
         'oases': { min: 1, max: 5, ticks: [1, 2, 3, 4, 5], note: 'من 1 إلى 5، الأقل أفضل', noteEn: '1 to 5, lower is better' },
         'my-speech': { max: 100, ticks: [0, 25, 50, 75, 100], note: 'من 0 إلى 100، الأقل أفضل', noteEn: '0 to 100, lower is better' },
         // The language battery saves ages («5:4 · بالأشهر: 64»): one line for the child's age, one each for the language age, understanding and expression; no 80% line.
+        // Voice: VHI-10 total of 40 (above 11 is outside normal, Arffa et al. 2012), each GRBAS score 0–3, SVHI total of 144.
+        'vhi-10': { max: 40, ticks: [0, 10, 20, 30, 40], note: 'الدرجة من 40، الأقل أفضل', noteEn: 'Score out of 40, lower is better', re: /^(\d+) من 40/ },
+        'grbas': { max: 3, ticks: [0, 1, 2, 3], note: 'من 0 إلى 3، الأقل أفضل', noteEn: '0 to 3, lower is better', re: /^(\d) من 3$/ },
+        'svhi': { max: 144, ticks: [0, 36, 72, 108, 144], note: 'الدرجة من 144، الأقل أفضل', noteEn: 'Score out of 144, lower is better', re: /^(\d+) من 144/ },
         'ac-ec': { max: 156, ticks: [0, 36, 72, 108, 144], note: 'العمر بالأشهر: عمر الطفل والعمر اللغوي والفهم والتعبير', noteEn: 'Age in months: the child\'s age, language age, understanding and expression', re: /بالأشهر: (\d+)/ } };
-    const charts = (forms, paper = false, cat = '') => CHARTS.filter(([form]) => !cat || FORMS[form].cat === cat).map(([form, title, en]) => chart(forms, paper, form, paper ? title : W(title, en))).join('');
-    function chart(forms, paper = false, form = 'speech-perception', title = CHARTS[0][1]) {
+    const charts = (forms, paper = false, cat = '') => CHARTS.filter(([form]) => !cat || FORMS[form].cat === cat).map(([form, title, en, key]) => chart(forms, paper, form, paper ? title : W(title, en), key)).join('');
+    function chart(forms, paper = false, form = 'speech-perception', title = CHARTS[0][1], key = form) {
         const visits = forms.filter(a => a.form === form).slice().reverse();
         if (!visits.length) return '';
-        return lineChart(visits.map(dayOf), seriesOf(visits, form), title, paper, W('الاختبار', 'Test'), POINTS[form]);
+        return lineChart(visits.map(dayOf), seriesOf(visits, key), title, paper, W('الاختبار', 'Test'), POINTS[key]);
     }
     // Each «النتائج» line of a form over its visits (oldest first): [[label, [{x, y}]]].
     function seriesOf(visits, form) {
@@ -666,7 +675,8 @@
     const GROUP_KEY = 'speech-dashboard-new-group';
     const WHY_EN = { 'اقترحه الفاحص في تاريخ الحالة': 'Suggested by the examiner in the case history', 'تأتأة في تاريخ الحالة': 'Stuttering in the case history', 'ضعف سمع في تاريخ الحالة': 'Hearing loss in the case history', 'سماعة أو زرعة': 'Hearing aid or implant', 'السمع لم يُفحص': 'Hearing not tested', 'بحة صوت في تاريخ الحالة': 'Hoarse voice in the case history', 'أول جملة بعد 24 شهراً': 'First sentence after 24 months', 'فقد كلاماً أو مهارات': 'Lost speech or skills' };
     const PLAN_CAT = { 'السمع': 'hearing', 'اللغة': 'language', 'الطلاقة': 'fluency', 'الصوت': 'voice', 'التواصل الاجتماعي': 'asd', 'النطق': 'speech', 'الإدراك': 'aphasia' };
-    const AGES = { 'oases': [84, Infinity], 'my-speech': [84, Infinity], 'ac-ec': [0, 155], 'vb-mapp': [0, 155] };
+    // SVHI was built and checked with adult singers (Cohen et al. 2007): suggested from 18 years.
+    const AGES = { 'svhi': [216, Infinity], 'oases': [84, Infinity], 'my-speech': [84, Infinity], 'ac-ec': [0, 155], 'vb-mapp': [0, 155] };
     const monthsOld = birth => { if (!birth) return null; const b = new Date(birth), n = new Date(); return (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth() - (n.getDate() < b.getDate() ? 1 : 0); };
     // Areas the latest case history points to (examiner's suggestions and signs in the answers): { area: reason }.
     function caseSigns(history) {
@@ -956,6 +966,11 @@
                 { title: 'الاختبارات', items: [{ label: 'المفردات', value: `${acRaw + 40}% من البنود المتوقعة للعمر · الدرجة الخام ${acRaw} من 60` }, { label: 'الصرف', value: `${ecRaw + 30}% من البنود المتوقعة للعمر · الدرجة الخام ${ecRaw} من 50` }] },
                 { title: 'ملاحظات', items: [{ label: 'الصرف', value: 'الأضعف: المفرد والمثنى والجمع 40%' }] }] });
         store.d3.push(lang(day(160), 45, 27, 21, 27, 22), lang(day(12), 50, 39, 33, 34, 29));
+        // Two voice assessments for ليان (hoarse voice in her case history), in the shape voice/voice-cloud.js sends.
+        const vo = (d, vhi, band, gr) => ({ form: 'voice-assessment', title: 'تقييم الصوت', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T11:00:00Z',
+            sections: [{ title: 'النتائج', items: [{ label: 'VHI-10: المجموع', value: `${vhi} من 40 · ${band}` }, ...['G: الدرجة العامة', 'R: الخشونة', 'B: النفَسية', 'A: الوهن', 'S: الإجهاد'].map((label, i) => ({ label, value: `${gr[i]} من 3` }))] },
+                { title: 'Breathing & Phonation Assessment', items: [{ label: 'Breathing Pattern', value: 'Clavicular' }, { label: 'Pitch', value: 'Low' }] }] });
+        store.d1.push(vo(day(90), 24, 'إعاقة متوسطة', [2, 2, 1, 0, 2]), vo(day(10), 13, 'إعاقة خفيفة', [1, 1, 1, 0, 1]));
         // A sample rehab plan for ليان: three goals, eight weekly sessions.
         const g = ['يميز بين صوتين من البيئة مختلفين جداً.', 'يتعرف على كلمات تختلف في عدد المقاطع من مجموعة صور.', 'ينفذ أمراً بسيطاً مألوفاً بالسمع فقط.'];
         const marks = [[40, 20, null], [60, 20, null], [60, 40, null], [80, 40, 20], [80, 60, 20], [100, 60, 40], [null, 60, 40], [null, 80, 60]];
