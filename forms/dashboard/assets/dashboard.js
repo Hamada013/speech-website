@@ -155,7 +155,44 @@
         const sideLabel = W('قائمة الحالات', 'Cases list'); $('#fd-side-toggle').setAttribute('aria-label', sideLabel); $('#fd-side-toggle').title = sideLabel;
         $('#fd-side-toggle').setAttribute('aria-expanded', String(wide() ? sideOpen() : drawer));
         renderList(found);
-        if (found) renderCase(found, at.tab, at.kind); else $('#fd-case').innerHTML = `<p class="fd-pick-note">${W('اختر حالة من القائمة.', 'Choose a case from the list.')}</p>`;
+        if (found) renderCase(found, at.tab, at.kind); else $('#fd-case').innerHTML = overview();
+        const door = $('#fd-welcome'), out = state === 'signed-out' || state === 'idle' || state === 'none';
+        shell.hidden = !open || out; door.hidden = !out; $('#fd-side-toggle').hidden = !open || out; $('#fd-cloud').hidden = !open || !C || out;
+        if (out) door.innerHTML = welcome();
+    }
+
+    // ---- Before sign-in: one calm door (2026-12-24) ----
+    function welcome() {
+        const waiting = state === 'idle', none = state === 'none';
+        return `<div class="fd-door"><img src="${LOGO}" width="104" height="104" alt="">
+            <h2>${W('أهلاً بك في لوحة العيادة', 'Welcome to the clinic board')}</h2>
+            <p>${none ? W('قاعدة بيانات العيادة غير متاحة الآن. تأكد من الإنترنت ثم أعد فتح الصفحة.', 'The clinic database is not available now. Check the internet, then open the page again.') : W('سجّل الدخول بحساب العيادة لتفتح ملفات الحالات.', 'Sign in with the clinic account to open the case files.')}</p>
+            ${none ? '' : waiting ? `<span class="fd-door-wait" role="status" aria-label="${W('جارٍ الاتصال', 'Connecting')}"><i></i><i></i><i></i></span>` : `<button type="button" class="fd-door-go" data-signin>${W('تسجيل الدخول', 'Sign in')}</button>`}
+        </div>
+        <svg class="fd-door-art" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="a" d="M0 210C150 190 230 200 340 160S560 150 680 110 900 110 1010 60 1140 40 1200 24V260H0Z"/><path class="b" d="M0 236C170 222 260 226 380 200S620 190 740 160 960 158 1070 120 1160 104 1200 92V260H0Z"/></svg>`;
+    }
+
+    // ---- No case chosen: the clinic at a glance, from the same data as the list (2026-12-24) ----
+    function overview() {
+        if (state === 'loading' || state === 'idle') return `<div class="fd-ov" role="status" aria-label="${W('جارٍ التحميل', 'Loading')}"><div class="fd-ov-tiles">${'<span class="fd-bone"></span>'.repeat(4)}</div><span class="fd-bone tall"></span></div>`;
+        if (state !== 'ready') return '';
+        if (!cases.length) return `<div class="fd-ov-none"><h2>${W('لا توجد حالات بعد', 'No cases yet')}</h2><p>${W('أضف أول حالة لتبدأ التقييم.', 'Add the first case to start assessing.')}</p><button type="button" class="fd-primary" data-add-case>${W('إضافة حالة', 'Add a case')}</button></div>`;
+        const forms = cases.flatMap(c => formsOf(c.id).map(a => ({ c, a, day: String(dayOf(a)).slice(0, 10) }))), need = cases.filter(c => !tested(c.id));
+        let met = 0, active = 0; for (const c of cases) { try { for (const row of mergedPlan(c).rows) { if (row.state === 'done') met++; else if (row.state === 'active') active++; } } catch { /* a plan that cannot be read is not counted */ } }
+        const now = new Date(), months = Array.from({ length: 6 }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1), key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; return { name: new Intl.DateTimeFormat(W('ar', 'en'), { month: 'short' }).format(d), n: forms.filter(x => x.day.startsWith(key)).length }; });
+        const kinds = Object.keys(CATS).map(k => ({ k, n: forms.filter(x => catOf(x.a.form) === k).length })).filter(x => x.n).sort((a, b) => b.n - a.n), most = Math.max(1, ...kinds.map(x => x.n)), top = Math.max(1, ...months.map(m => m.n));
+        const recent = forms.slice().sort((a, b) => b.day.localeCompare(a.day)).slice(0, 4), link = c => `#case/${encodeURIComponent(c.id)}`;
+        const tile = (n, text, cls = '') => `<div class="fd-ov-tile ${cls}"><b>${n}</b><span>${text}</span></div>`;
+        return `<div class="fd-ov"><h2 id="fd-case-name">${W('نظرة على العيادة', 'The clinic at a glance')}</h2>
+            <div class="fd-ov-tiles">${tile(cases.length, W('الحالات', 'Cases'))}${tile(need.length, W('تحتاج تقييماً', 'Need assessment'), need.length ? 'need' : '')}${tile(active, W('أهداف قيد العمل', 'Goals in progress'))}${tile(met, W('أهداف تحققت', 'Goals achieved'), 'good')}</div>
+            <div class="fd-ov-two">
+                <figure class="fd-ov-box"><figcaption>${W('التقييمات في آخر 6 أشهر', 'Assessments in the last 6 months')}</figcaption><div class="fd-ov-bars">${months.map(m => `<div><b>${m.n || ''}</b><i style="height:${m.n ? Math.max(6, m.n / top * 100) : 0}%"></i><span>${esc(m.name)}</span></div>`).join('')}</div></figure>
+                <figure class="fd-ov-box"><figcaption>${W('حسب النوع', 'By kind')}</figcaption>${kinds.length ? `<div class="fd-ov-kinds">${kinds.map(x => `<div style="--cat:${CATS[x.k].color}"><span>${esc(catName(x.k))}</span><em><i style="width:${x.n / most * 100}%"></i></em><b>${x.n}</b></div>`).join('')}</div>` : `<p>${W('لا تقييمات بعد.', 'No assessments yet.')}</p>`}</figure>
+            </div>
+            <div class="fd-ov-two">
+                ${need.length ? `<section class="fd-ov-box"><h3>${W('ابدأ من هنا', 'Start here')}</h3>${need.slice(0, 4).map(c => `<a class="fd-ov-row" href="${link(c)}"><b>${esc(c.name)}</b><small>${W('يحتاج تقييماً', 'Needs assessment')}</small></a>`).join('')}</section>` : ''}
+                ${recent.length ? `<section class="fd-ov-box"><h3>${W('آخر التقييمات', 'Latest assessments')}</h3>${recent.map(x => `<a class="fd-ov-row" href="${link(x.c)}/assess"><b>${esc(x.c.name)}</b><small>${esc(formName(x.a.form) || x.a.title || '')} · ${dt(x.day)}</small></a>`).join('')}</section>` : ''}
+            </div></div>`;
     }
 
     // ---- Case status: needs an assessment, in the norms study (from the latest case history) ----
@@ -922,6 +959,7 @@
             dialog.querySelector('[data-signout]').onclick = async () => { await C.signOut?.(); dialog.close(); };
         };
         $('#fd-add').onclick = addCase;
+        $('#fd-case').addEventListener('click', event => { if (event.target.closest('[data-add-case]')) addCase(); });
         $('#fd-merge').onclick = mergeDialog;
         $('#fd-search').oninput = renderList;
         addEventListener('hashchange', () => { drawer = false; route(); scrollTo(0, 0); });
