@@ -188,8 +188,14 @@
     const LISTS = { voc: ['sessions'], senb: ['senb', 'sessions'], taffaha: ['taffaha', 'attempts'], follow: ['sessions'], songs: ['sessions'], aural: ['aural', 'log'],
         arabicsounds: ['soundApps', 'arabicsounds', 'sessions'], 'auditory-rehabilitation': ['soundApps', 'auditory-rehabilitation', 'sessions'] };
     const at = (child, path) => path.reduce((o, k) => o?.[k], child), when = x => x.t || Date.parse(x.finished || x.date || x.started || x.startedAt || 0) || 0;
+    // Articulation (Arabic and English) sends each goal's numbers with the child: the newest of every therapist device.
+    function withGoals(main, accounts) {
+        const all = accounts.map(a => a.child?.summary?.goals).filter(Boolean); if (all.length < 2) return main.child;
+        const goals = {}; for (const one of all) for (const [id, n] of Object.entries(one)) if (!goals[id] || String(n.last) > String(goals[id].last)) goals[id] = n;
+        return { ...main.child, summary: { ...main.child.summary, goals } };
+    }
     function joined(main, accounts) {
-        const path = LISTS[main.app.id]; if (accounts.length < 2 || !path) return main.child;
+        const path = LISTS[main.app.id]; if (accounts.length < 2 || !path) return withGoals(main, accounts);
         const child = structuredClone(main.child), seen = new Set(), all = [];
         for (const a of accounts) for (const x of at(a.child, path) || []) { const k = x.id ? `${x.id}|${when(x)}|${x.wordId || ''}` : `${when(x)}|${x.l || ''}${x.v || ''}${x.s || x.wordId || ''}`; if (!seen.has(k)) { seen.add(k); all.push(x); } }
         let box = child; for (const k of path.slice(0, -1)) box = box[k] ||= {};
@@ -285,7 +291,7 @@
             const manualFirst = goal.rating != null && (!est?.last || (manualAt && manualAt >= est.last));
             const value = manualFirst ? goal.rating : est?.percent ?? goal.rating ?? null;
             const long = b.short(goal.id).long;
-            return { id: goal.id, text: b.short(goal.id).text, long: long?.title || '', longId: long?.id || '', area: long?.area || '', percent: value, achieved: goal.achieved || est?.achieved || null, by: manualFirst ? 'therapist' : est ? 'app' : null };
+            return { id: goal.id, text: b.short(goal.id).text, long: long?.title || '', longId: long?.id || '', area: long?.area || '', percent: value, history: est?.history || null, name: [long?.title, b.short(goal.id).where].filter(Boolean).join(' · '), achieved: goal.achieved || est?.achieved || null, by: manualFirst ? 'therapist' : est ? 'app' : null };
         });
         const done = rows.filter(r => r.achieved), working = rows.filter(r => !r.achieved);
         let next = []; try { next = (b.suggest?.(plan.goals.map(g => g.id), done.map(r => r.id)) || []).map(id => ({ id, text: b.short(id)?.text || id, long: b.short(id)?.long?.title || '', longId: b.short(id)?.long?.id || '', area: b.short(id)?.long?.area || '' })); } catch { /* none */ }

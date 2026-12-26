@@ -52,6 +52,8 @@
         // The articulation app's own test (repo articulation, same site), also listed here so it can start from the case; it
     // opens the case from ?case= and sends every test here by itself (2026-12-21).
         'articulation-test': { cat: 'speech', name: 'اختبار النطق', about: 'كل صوت في أول الكلمة ووسطها وآخرها · في تطبيق تدريب النطق', en: 'Articulation test', aboutEn: 'Each sound at the start, middle and end of words, in the articulation app', url: 'https://hamada013.github.io/speech-sound-arctic-/test/', withCase: true },
+        // The English articulation app's test (repo English-speech-artic, test/clinic-link.js, 2026-12-26), linked the same way.
+        'english-articulation-test': { cat: 'speech', name: 'اختبار النطق بالإنجليزية', about: 'أصوات الإنجليزية في أول الكلمة ووسطها وآخرها · في تطبيق النطق الإنجليزي', en: 'English articulation test', aboutEn: 'English sounds at the start, middle and end of words, in the English articulation app', url: 'https://hamada013.github.io/English-speech-artic/test/', withCase: true },
         // VB-MAPP is its own app (repo vb-mapp, same site); it sends every finished assessment here (2026-12-10).
         'vb-mapp': { cat: 'asd', name: 'VB-MAPP', about: 'معالم السلوك اللفظي والعوائق', en: 'VB-MAPP', aboutEn: 'Verbal behaviour milestones and barriers', url: 'https://hamada013.github.io/vb-mapp/', withCase: true },
         // The Arabic language battery (repo ac-ec, same site; was AC/EC until 2026-12-21, same form id); it sends every visit here.
@@ -361,6 +363,12 @@
         const title = paper ? `${g.app.name}: نتائج الاختبارات` : W(`${g.app.name}: نتائج الاختبارات`, `${appName(g.app)}: test results`);
         return lineChart(days, ser.map(([id, pts]) => [paper ? (g.app.skills[id] || id) : skillName(g.app, id), pts]), title, paper, paper ? 'المهارة' : W('المهارة', 'Skill'));
     }
+    // The app's goals over the days, for apps that keep each goal's history (articulation, Arabic and English): the eight practised last.
+    function goalsChart(g, st, paper = false) {
+        const rows = [...(st?.working || []), ...(st?.done || [])].filter(r => r.history?.length).sort((a, b) => b.history.at(-1).date.localeCompare(a.history.at(-1).date)).slice(0, 8); if (!rows.length) return '';
+        const days = [...new Set(rows.flatMap(r => r.history.map(h => h.date)))].sort();
+        return lineChart(days, rows.map(r => [r.name || r.text, r.history.map(h => ({ x: days.indexOf(h.date), y: h.percent }))]), paper ? 'الأهداف عبر الأيام' : W('الأهداف عبر الأيام', 'Goals over the days'), paper, paper ? 'الهدف' : W('الهدف', 'Goal'));
+    }
     // A start-to-now row (same look as the assessments'): empty circle = first test, filled = latest, dashed 80%.
     function drRow({ label, sub, a, b, color, attr }) {
         const X = v => lang === 'ar' ? 590 - v * 5.8 : 10 + v * 5.8, show = v => `<bdi dir="ltr">${v}%</bdi>`;
@@ -393,7 +401,7 @@
         return `<div class="fd-kpis fd-kpis3"><div class="fd-kpi"><span>${T('جلسات', 'Sessions')}</span><strong>${t.sessions}</strong></div><div class="fd-kpi"><span>${T('اختبارات', 'Tests')}</span><strong>${t.tests}</strong></div><div class="fd-kpi"><span>${T('آخر جلسة', 'Last session')}</span><strong>${t.last ? dt(dayIso(t.last)) : '—'}</strong></div></div>
             ${appChart(g, paper)}
             ${bars ? `<h3 class="fd-h3">${T('كل مهارة في كل الاختبارات', 'Each skill over all tests')}</h3>${bars}` : ''}
-            <h3 class="fd-h3">${T('خطة التطبيق', 'App plan')}${st?.percent != null ? ` <small><bdi dir="ltr">${st.percent}%</bdi></small>` : ''}</h3>${appGoalsHtml(g, st, paper)}
+            <h3 class="fd-h3">${T('خطة التطبيق', 'App plan')}${st?.percent != null ? ` <small><bdi dir="ltr">${st.percent}%</bdi></small>` : ''}</h3>${goalsChart(g, st, paper)}${appGoalsHtml(g, st, paper)}
             ${sessions.length ? `<h3 class="fd-h3">${T('كل الجلسات', 'Every session')} <small>${sessions.length}</small></h3><table class="fd-table"><thead><tr><th>${T('التاريخ', 'Date')}</th><th>${T('النشاط', 'Activity')}</th><th>${T('من', 'By')}</th><th>${T('النتيجة', 'Result')}</th></tr></thead><tbody>${sessions.map(s => { const v = A.scoreOf(s); return `<tr><td>${dt(dayIso(s.date))}</td><td>${esc(sourceName(g.app, s))}</td><td>${esc(whoName(s.by))}</td><td>${v == null ? '—' : `<bdi dir="ltr">${v}%</bdi>`}</td></tr>`; }).join('')}</tbody></table>` : `<p class="fd-note">${T('لا جلسات بعد.', 'No sessions yet.')}</p>`}`;
     }
     function openAppReport(c, id) {
@@ -642,7 +650,8 @@
         ['voice-assessment', 'VHI-10 عبر الزيارات', 'VHI-10 over visits', 'vhi-10'], ['voice-assessment', 'GRBAS عبر الزيارات', 'GRBAS over visits', 'grbas'], ['svhi', 'SVHI عبر الزيارات', 'SVHI over visits'],
         ['m-chat', 'M-CHAT عبر الزيارات', 'M-CHAT over visits'], ['blaf', 'BLAF: مجموع المجالات عبر الزيارات', 'BLAF total over visits'],
         // The articulation test (test/assets/clinic-link.js in the articulation repo): % correct overall and per position.
-        ['articulation-test', 'اختبار النطق: الصحيح عبر الزيارات', 'Articulation test: correct over visits']];
+        ['articulation-test', 'اختبار النطق: الصحيح عبر الزيارات', 'Articulation test: correct over visits'],
+        ['english-articulation-test', 'اختبار النطق بالإنجليزية: الصحيح عبر الزيارات', 'English articulation test: correct over visits']];
     // SSI-4 saves points («24 من 56»), not %, and lower is better: its graph has its own axis and no 80% line.
     const POINTS = { 'ssi-4': { max: 56, ticks: [0, 14, 28, 42, 56], note: 'الدرجة من 56، الأقل أفضل', noteEn: 'Score out of 56, lower is better' },
         'oases': { min: 1, max: 5, ticks: [1, 2, 3, 4, 5], note: 'من 1 إلى 5، الأقل أفضل', noteEn: '1 to 5, lower is better' },
