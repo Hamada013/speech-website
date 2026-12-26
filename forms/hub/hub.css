@@ -36,6 +36,7 @@ body[data-hub] { --teal: #0e7490; --green: #2f8f63; }
 .hub-item span { display: grid; min-width: 0; }
 .hub-item b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hub-item small { color: var(--muted); font-size: 13px; }
+.hub-item mark { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #007a9c; color: #fff; font-size: 13px; }
 .hub-none { margin: 2px 8px 6px; color: var(--muted); font-size: 14px; }
 
 /* The report */

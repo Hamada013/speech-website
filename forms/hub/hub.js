@@ -16,6 +16,7 @@
     const IC = {
         print: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>',
         close: '<path d="M6 6l12 12M18 6 6 18"/>', search: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/>',
+        home: '<path d="M4 11.5 12 5l8 6.5M6 10v9h12v-9"/><path d="M12 16.500s-2.700-1.500-2.700-3.200a1.350 1.350 0 0 1 2.700-.7 1.350 1.350 0 0 1 2.700.7c0 1.700-2.700 3.200-2.700 3.200z"/>',
         form: '<path d="M9 4h6v3H9zM8 5H6v15h12V5h-2"/>', chart: '<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>'
     };
     const STATES = [['active', 'نشطة', 'Active'], ['stopped', 'توقفت', 'Stopped'], ['finished', 'انتهت', 'Finished']];
@@ -130,12 +131,12 @@
         const c = child();
         if (!c) return say(W('اختر الطفل مرة واحدة، فيُفتح حسابه في كل تطبيقاته.', 'Choose the child once; their account opens in all their apps.'), `<button type="button" class="fd-primary" data-switch>${W('اختيار الطفل', 'Choose the child')}</button>`);
         const forms = formGroups(c), apps = b.appsOf(c);
-        if (!sel || (sel.type === 'app' ? !apps.some(g => g.app.id === sel.id) : !forms.some(f => f.id === sel.id))) {
+        if (!sel || (sel.type === 'app' ? !apps.some(g => g.app.id === sel.id) : sel.type === 'form' && !forms.some(f => f.id === sel.id))) {
             const used = apps.filter(g => g.sessions.length).sort((x, y) => lastDayOf(y).localeCompare(lastDayOf(x)))[0];
             sel = used ? { type: 'app', id: used.app.id } : forms[0] ? { type: 'form', id: forms[0].id } : apps[0] ? { type: 'app', id: apps[0].app.id } : null;
         }
         main.innerHTML = `<div class="hub-shell"><aside class="hub-side" aria-label="${W('الطفل', 'Child')}">${side(c, forms, apps)}</aside>
-            <section class="hub-view" aria-live="polite">${sel?.type === 'app' ? appView(c, apps.find(g => g.app.id === sel.id)) : sel ? formView(c, sel.id) : `<p class="hub-empty">${W('لا تقييمات ولا تطبيقات لهذا الطفل بعد.', 'No assessments or apps for this child yet.')}</p>`}</section></div>`;
+            <section class="hub-view" aria-live="polite">${sel?.type === 'app' ? appView(c, apps.find(g => g.app.id === sel.id)) : sel?.type === 'home' ? homeView(c) : sel ? formView(c, sel.id) : `<p class="hub-empty">${W('لا تقييمات ولا تطبيقات لهذا الطفل بعد.', 'No assessments or apps for this child yet.')}</p>`}</section></div>`;
     }
     // One entry per kind of form, newest visit first.
     function formGroups(c) {
@@ -149,11 +150,14 @@
         const item = (on, attr, pic, name, date) => `<button type="button" class="hub-item" ${attr} aria-current="${on}">${pic}<span><b>${name}</b>${date ? `<small>${b.dt(date)}</small>` : ''}</span></button>`;
         return `<div class="hub-kid"><span class="hub-av">${head(c.id)}</span><span class="hub-kid-name"><b>${b.esc(c.name)}</b><small>${meta}</small></span><button type="button" class="fd-soft" data-switch>${W('تبديل', 'Switch')}</button></div>
             <div class="hub-seg" role="group" aria-label="${W('حالة الملف', 'Case state')}">${STATES.map(([k, ar, en]) => `<button type="button" data-status="${k}" aria-pressed="${st === k}">${W(ar, en)}</button>`).join('')}</div>
+            ${item(sel?.type === 'home', 'data-home', `<span class="hub-ic" style="--cat:#007a9c">${svg(IC.home)}</span>`, W('الأهل', 'Parents') + (b.family.unread(c).length ? ` <mark>${b.family.unread(c).length}</mark>` : ''), '')}
             <div class="hub-grp"><h2>${W('التقييمات', 'Assessments')}</h2><button type="button" class="hub-add" data-new>${W('تقييم جديد', 'New assessment')}</button></div>
             ${forms.map(f => item(sel?.type === 'form' && sel.id === f.id, `data-form="${b.esc(f.id)}"`, `<span class="hub-ic" style="--cat:${b.CATS[b.catOf(f.id)].color}">${svg(f.id === 'case-history' ? IC.form : IC.chart)}</span>`, b.esc(b.formName(f.id, f.visits[0])), b.dayOf(f.visits[0]))).join('') || `<p class="hub-none">${W('لا تقييمات بعد.', 'No assessments yet.')}</p>`}
             <div class="hub-grp"><h2>${W('التطبيقات', 'Apps')}</h2></div>
             ${apps.map(g => item(sel?.type === 'app' && sel.id === g.app.id, `data-app="${g.app.id}"`, `<img src="${g.app.logo}" alt="" decoding="async">`, b.esc(b.appName(g.app)), lastDayOf(g))).join('') || `<p class="hub-none">${W('لم يُفتح له أي تطبيق بعد. افتحه من لوحة العيادة.', 'No apps turned on yet. Turn them on in the clinic board.')}</p>`}`;
     }
+    // «الأهل»: everything that comes from home, next to the therapist's own work (dashboard/assets/family.js draws it).
+    const homeView = c => `<header class="hub-head"><span class="hub-ic big" style="--cat:#007a9c">${svg(IC.home)}</span><div><h2>${B().W('الأهل', 'Parents')} · ${B().esc(c.name)}</h2><small>${B().W('ما تدرّبوا عليه في البيت، ورسائلهم', 'What they practised at home, and their messages')}</small></div></header>${B().family.tab(c)}`;
     const LEVEL = { easy: ['سهل', 'easy'], moderate: ['متوسط', 'moderate'], advanced: ['متقدم', 'advanced'] };
     function appView(c, g) {
         const b = B(), W = b.W; if (!g) return '';
@@ -423,6 +427,7 @@
         if (!c) return;
         const st = t.closest('[data-status]'); if (st) return setStatus(c, st.dataset.status);
         if (t.closest('[data-new]')) return b.newAssessment(c);
+        if (t.closest('[data-home]')) { sel = { type: 'home' }; render(); return narrow() && $('.hub-view')?.scrollIntoView({ block: 'start' }); }
         const f = t.closest('[data-form]'); if (f) { sel = { type: 'form', id: f.dataset.form }; render(); return narrow() && $('.hub-view')?.scrollIntoView({ block: 'start' }); }
         const a = t.closest('[data-app]'); if (a) { sel = { type: 'app', id: a.dataset.app }; render(); return narrow() && $('.hub-view')?.scrollIntoView({ block: 'start' }); }
         const d = t.closest('tr[data-day]'); if (d && sel?.type === 'app') return daySheet(c, b.appsOf(c).find(g => g.app.id === sel.id), d.dataset.day);

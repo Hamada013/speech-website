@@ -135,6 +135,21 @@
             }) }) },
     ];
 
+    // «كلام وطلاقة» has two versions. Teens and adults practise in the second one (fluency-flow/index.html): its own goals,
+    // practice days, and how easy talking felt that day, rated by the person (1 very easy … 5 very hard).
+    const FLUENCY = APPS.find(app => app.id === 'fluency'), OLDER = { ...FLUENCY, goalsId: 'fluency-older', url: SITE + 'fluency-flow/', goals: SITE + 'fluency-flow/assets/older-goals.js',
+        skills: { ...FLUENCY.skills, ease: 'سهولة الكلام في تقييمه لنفسه' }, sources: { ...FLUENCY.sources, practice: 'تدريب', self: 'تقييمه لكلامه' },
+        read: child => {
+            const o = child.ff?.older || {}, before = FLUENCY.read(child), ids = Object.keys(o.goals || {});
+            return { level: null, plan: ids.length ? { goals: ids.map(id => ({ id })) } : null,
+                sessions: [...before.sessions, ...(o.days || []).filter(d => d.n).map(d => ({ date: d.at, kind: 'practice', source: 'practice', by: d.by, skills: {}, raw: { id: 'older-' + d.day, ...d } })),
+                    ...(o.self || []).map(r => ({ date: new Date(r.at).toISOString(), kind: 'assessment', source: 'self', skills: { ease: { correct: 5 - r.value, total: 4 } }, raw: { id: 'self-' + r.at } }))] };
+        } };
+    const older = child => child?.group ? child.group !== 'child' : !!child?.birth && Date.now() - Date.parse(child.birth) >= 13 * 365.25 * 864e5;
+    /** The version of an app for one child of the clinic (its boy/girl and age are on the account card). */
+    const versionFor = (app, child) => app === FLUENCY && older(child) ? OLDER : app;
+    const versionOf = (app, saved) => app === FLUENCY && saved.ff?.older ? OLDER : app;
+
     // English names (the Arabic ones above are what the apps show).
     const EN = {
         voc: ['Vocabulary Builder', { receptive: 'Understanding', expressive: 'Naming' }, { workplace: 'Workplace', test: 'Understanding test', rapid: 'Naming test', matching: 'Matching', memory: 'Memory', where: 'Where?' }],
@@ -151,6 +166,7 @@
         songs: ['Yalla Sing', { tap: 'Word with the card', said: 'Word aloud' }, { words: 'Finishing the word', sing: 'The song' }]
     };
     for (const app of APPS) { const [name, skills = {}, sources = {}] = EN[app.id] || []; app.en = name || app.name; app.skillsEn = skills; app.sourcesEn = sources; }
+    Object.assign(OLDER, { en: FLUENCY.en, skillsEn: { ...FLUENCY.skillsEn, ease: 'How easy talking felt (own rating)' }, sourcesEn: { ...FLUENCY.sourcesEn, practice: 'Practice', self: 'Own rating' } });
 
     const normalizeName = name => String(name || '').normalize('NFKC').replace(/[\u064B-\u0670\u065F\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
     const sessionKey = s => { const r = s.raw; const id = r && typeof r === 'object' ? (r.id ?? r.started ?? r.startedAt ?? r.at ?? '') : ''; return `${id || ''}|${String(s.date || '').slice(0, 16)}|${s.source || ''}`; };
@@ -162,33 +178,60 @@
             let data = null; try { data = JSON.parse(localStorage.getItem(app.key)); } catch { /* none */ }
             for (const child of data?.children || []) {
                 if (!child?.id || child.role === 'admin' || data.deletedChildren?.[child.id] || normalizeName(child.name) !== key) continue;
-                const r = readOne(app, child); if (r) out.push({ app, child, from: null, updated: '', ...r });
+                const own = versionOf(app, child), r = readOne(own, child); if (r) out.push({ app: own, child, from: null, updated: '', ...r });
             }
         }
         return out;
+    }
+    // Practice at home and in the clinic count together (2026-12-26): one child made of every device's saved answers, so the
+    // app's own rule (three sessions in a row at 80%, every station…) sees all of them. The rest stays as on the main device.
+    const LISTS = { voc: ['sessions'], senb: ['senb', 'sessions'], taffaha: ['taffaha', 'attempts'], follow: ['sessions'], songs: ['sessions'], aural: ['aural', 'log'],
+        arabicsounds: ['soundApps', 'arabicsounds', 'sessions'], 'auditory-rehabilitation': ['soundApps', 'auditory-rehabilitation', 'sessions'] };
+    const at = (child, path) => path.reduce((o, k) => o?.[k], child), when = x => x.t || Date.parse(x.finished || x.date || x.started || x.startedAt || 0) || 0;
+    function joined(main, accounts) {
+        const path = LISTS[main.app.id]; if (accounts.length < 2 || !path) return main.child;
+        const child = structuredClone(main.child), seen = new Set(), all = [];
+        for (const a of accounts) for (const x of at(a.child, path) || []) { const k = x.id ? `${x.id}|${when(x)}|${x.wordId || ''}` : `${when(x)}|${x.l || ''}${x.v || ''}${x.s || x.wordId || ''}`; if (!seen.has(k)) { seen.add(k); all.push(x); } }
+        let box = child; for (const k of path.slice(0, -1)) box = box[k] ||= {};
+        box[path.at(-1)] = all.sort((a, b) => when(a) - when(b));
+        // The aural app also keeps the best score of each station: the best of every device.
+        if (main.app.id === 'aural') for (const a of accounts) for (const [lesson, p] of Object.entries(a.child.aural?.progress || {})) {
+            const mine = (box.progress ||= {})[lesson] ||= {};
+            for (const field of ['best', 'pct', 'last']) for (const [k, v] of Object.entries(p[field] || {})) (mine[field] ||= {})[k] = Math.max(mine[field][k] || 0, v);
+            for (const [k, r] of Object.entries(p.rate || {})) if (!(mine.rate ||= {})[k] || mine.rate[k].t < r.t) mine.rate[k] = r;
+        }
+        return child;
+    }
+    // Goals a phone at home added by itself: shown once the child has practised them (goals() checks), unless the
+    // therapist took them out of the plan.
+    function homeGoals(main, others) {
+        const have = new Set((main.plan.goals || []).map(g => g.id)), out = new Set(main.plan.auto || []), list = [];
+        for (const a of others) for (const g of a.plan.goals) { const id = g.id || g.prefix; if (!id || have.has(id) || out.has(id)) continue; have.add(id); list.push(g); }
+        return list;
     }
     // Every app of one child: the database records plus this browser's accounts, joined per app.
     function of(name, records = []) {
         const list = [...local(name)];
         for (const rec of records) {
-            const app = APPS.find(a => a.id === rec.app); if (!app || !rec.child) continue;
-            const r = readOne(app, rec.child); if (!r) continue;
-            const by = rec.child._by || {}; for (const s of r.sessions) s.by = by[sessionKey(s).split('|')[0]] || by[String(s.raw?.id ?? s.raw?.started ?? s.raw?.date ?? '')] || null;
+            const known = APPS.find(a => a.id === rec.app); if (!known || !rec.child) continue;
+            const app = versionOf(known, rec.child), r = readOne(app, rec.child); if (!r) continue;
+            const by = rec.child._by || {}; for (const s of r.sessions) s.by = by[sessionKey(s).split('|')[0]] || by[String(s.raw?.id ?? s.raw?.started ?? s.raw?.date ?? '')] || s.by || null;
             list.push({ app, child: rec.child, from: { role: rec.role, name: rec.label }, updated: rec.updated || '', ...r });
         }
         const byApp = new Map();
         for (const acc of list) {
             const g = byApp.get(acc.app.id) || { app: acc.app, accounts: [], sessions: [], seen: new Set() };
-            g.accounts.push(acc);
+            g.accounts.push(acc); if (acc.app.goalsId) g.app = acc.app;
             for (const s of acc.sessions) { const k = sessionKey(s); if (g.seen.has(k)) continue; g.seen.add(k); g.sessions.push({ ...s, by: s.by || acc.from?.role || 'therapist' }); }
             byApp.set(acc.app.id, g);
         }
         return [...byApp.values()].map(g => {
             g.sessions.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
-            // The plan and level: from the account with goals that was updated last (this browser's counts as newest).
-            const withPlan = g.accounts.filter(a => a.plan?.goals?.length).sort((a, b) => (b.from ? b.updated : '9') > (a.from ? a.updated : '9') ? 1 : -1);
-            const main = withPlan[0] || g.accounts[0];
-            delete g.seen; return { ...g, plan: main.plan || null, child: main.child, level: main.level || null, tests: g.sessions.filter(s => s.kind === 'assessment') };
+            // The plan and level: the therapist's own plan first (a phone at home builds its own automatic plan, which must
+            // not replace it), else the one updated last (this browser's counts as newest).
+            const mine = a => a.from?.role !== 'parents', withPlan = g.accounts.filter(a => a.plan?.goals?.length).sort((a, b) => mine(b) - mine(a) || ((b.from ? b.updated : '9') > (a.from ? a.updated : '9') ? 1 : -1));
+            const main = withPlan[0] || g.accounts.find(mine) || g.accounts[0], plan = main.plan ? { ...main.plan, home: homeGoals(main, withPlan.slice(1)) } : null;
+            delete g.seen; return { ...g, plan, child: joined(main, g.accounts), level: main.level || null, tests: g.sessions.filter(s => s.kind === 'assessment') };
         });
     }
     const percent = skill => skill?.total ? Math.round(skill.correct / skill.total * 100) : null;
@@ -215,10 +258,11 @@
     const banks = new Map();
     function bank(app) {
         if (!app.goals) return Promise.resolve(null);
-        if (!banks.has(app.id)) banks.set(app.id, Promise.all([].concat(app.goals).map(url => fetch(url).then(r => r.ok ? r.text() : Promise.reject(new Error(url))))).then(parts => parts.join(';\n'))
+        const id = app.goalsId || app.id;
+        if (!banks.has(id)) banks.set(id, Promise.all([].concat(app.goals).map(url => fetch(url).then(r => r.ok ? r.text() : Promise.reject(new Error(url))))).then(parts => parts.join(';\n'))
             .then(code => { const sandbox = {}; new Function('globalThis', 'window', 'self', 'module', code)(sandbox, sandbox, sandbox, undefined); return sandbox.InterventionGoals || null; })
             .catch(() => null));
-        return banks.get(app.id);
+        return banks.get(id);
     }
     // A goal's value: the therapist's rating when newer than the last measured session, else the app's estimate.
     // Without a plan, the app's ready plan for the child's level (سهل→بداية …) stands as a temporary plan.
@@ -230,8 +274,11 @@
             if (!ready?.goals?.length) return null;
             plan = { goals: ready.goals.map(id => ({ id })) }; temporary = true;
         }
-        if (plan.goals.some(goal => goal.prefix)) plan = { ...plan, goals: plan.goals.flatMap(goal => goal.prefix ? b.GOALS.flatMap(long => long.short).filter(item => item.id.startsWith(goal.prefix + '.')).map(item => ({ id: item.id })) : [goal]) };
+        const open = list => list.flatMap(goal => goal.prefix ? b.GOALS.flatMap(long => long.short).filter(item => item.id.startsWith(goal.prefix + '.')).map(item => ({ id: item.id })) : [goal]);
         let estimates = {}; try { estimates = b.estimate?.(child) || {}; } catch { /* old data */ }
+        plan = { ...plan, goals: open(plan.goals) };
+        const have = new Set([...plan.goals.map(goal => goal.id), ...(plan.auto || [])]);
+        for (const goal of open(plan.home || [])) if (!have.has(goal.id) && estimates[goal.id]) { have.add(goal.id); plan.goals.push(goal); }
         if (b.migrate) plan = { ...plan, goals: b.migrate(plan.goals).goals }; // كلمة renamed its goals on 2026-12-21
         const rows = plan.goals.filter(goal => b.short(goal.id)).map(goal => {
             const est = estimates[goal.id], manualAt = goal.history?.at?.(-1)?.date;
@@ -245,5 +292,19 @@
         const measured = rows.filter(r => r.percent != null);
         return { done, working, next, temporary, percent: measured.length ? Math.round(sum(measured, 'percent') / measured.length) : null };
     }
-    root.FDApps = { APPS, of, series, totals, bank, goals, percent, scoreOf, normalizeName };
+    // Minutes at home per phone: { phone: { app: [minutes per day] } }. A phone that was signed out and in again sends the
+    // same days under two numbers: when three days or more match, it is one phone and counts once.
+    function oncePerPhone(phones) {
+        const ids = Object.keys(phones);
+        for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+            const a = phones[ids[i]], b = phones[ids[j]]; if (!a || !b) continue;
+            let same = 0, other = 0;
+            for (const app of Object.keys(a)) a[app].forEach((m, k) => { const n = b[app]?.[k] || 0; if (m && n) { if (m === n) same++; else other++; } });
+            if (same < 3 || same <= other * 3) continue;
+            for (const app of Object.keys(b)) { const x = a[app] || [], y = b[app]; a[app] = Array.from({ length: Math.max(x.length, y.length) }, (_, k) => Math.max(x[k] || 0, y[k] || 0)); }
+            delete phones[ids[j]];
+        }
+        return phones;
+    }
+    root.FDApps = { APPS, versionFor, oncePerPhone, of, series, totals, bank, goals, percent, scoreOf, normalizeName };
 })(globalThis);

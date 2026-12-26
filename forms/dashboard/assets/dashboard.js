@@ -3,9 +3,9 @@
    for them. Opened from forms.html (and the tools page); therapist only. Arabic, or English with the EN button.
    - Side list (folds away with the list button): search by name or number, filters, status tags («يحتاج تقييماً»,
      «ضمن البحث»). On phones it is its own screen.
-   - Case file, three tabs: الملخص (quick numbers, progress with an assessments / apps switch, start-to-now rows, goals
+   - Case file, four tabs: الملخص (quick numbers, progress with an assessments / apps switch, start-to-now rows, goals
      being worked on), التقييمات (charts and every saved form in full, by kind), التدخل (the rehab plan; the app account
-     and app progress join it). Tapping a start-to-now row opens that form's full report with its PDF.
+     and app progress join it), الأهل (everything from home: time, sessions, messages; assets/family.js). Tapping a start-to-now row opens that form's full report with its PDF.
    - «تقييم جديد» opens a syncing form with the case already chosen.
    - + adds a case (decided 2026-12-10: this dashboard and the reports page may add cases; forms and apps never do).
    - «غير مرتبطة»: forms that could not be saved under a case wait on this device until attached with one tap.
@@ -105,6 +105,7 @@
             const got = await Promise.all(list.map(c => C.records ? C.records(c.id).catch(() => []) : []));
             devs = C.devices ? await C.devices().catch(() => []) : [];
             cases = list; assess = new Map(list.map((c, i) => [c.id, all[i]])); recs = new Map(list.map((c, i) => [c.id, got[i]])); appCache.clear(); autoSeen.clear(); state = 'ready';
+            setTimeout(() => fam().publish(), 0); // the parents' boards follow by themselves (assets/family.js)
         } catch (e) { if (quiet && state === 'ready') return; state = 'error'; error = C.explain?.(e) || W('تعذّر التحميل.', 'Could not load.'); }
         route();
     }
@@ -135,7 +136,7 @@
         if (HUB) { const id = window.FDHub?.childId?.(); return id ? { id, tab: 'summary', kind: '' } : null; }
         const m = /^#case\/([^/]+)(?:\/(\w+))?(?:\/(\w+))?/.exec(location.hash); if (!m) return null;
         let tab = m[2] || 'summary', kind = m[3] || '';
-        if (tab === 'plan') tab = 'care'; else if (CATS[tab]) { kind = tab; tab = 'assess'; } else if (!['summary', 'assess', 'care'].includes(tab)) tab = 'summary';
+        if (tab === 'plan') tab = 'care'; else if (CATS[tab]) { kind = tab; tab = 'assess'; } else if (!['summary', 'assess', 'care', 'home'].includes(tab)) tab = 'summary';
         return { id: decodeURIComponent(m[1]), tab, kind };
     }
     const wide = () => matchMedia('(min-width: 900px)').matches;
@@ -203,7 +204,7 @@
         const ch = latestOf(id, 'case-history');
         return itemOf(ch, 'البحث', 'يوافق الأهل على استخدام نتائج الطفل في البحث بلا اسم') === 'نعم' && itemOf(ch, 'البحث', 'نمو طبيعي للبحث') === 'نعم';
     }
-    const tags = c => (tested(c.id) ? '' : `<i class="fd-tag need">${W('يحتاج تقييماً', 'Needs assessment')}</i>`) + (inStudy(c.id) ? `<i class="fd-tag in">${W('ضمن البحث', 'In the study')}</i>` : '');
+    const tags = c => (tested(c.id) ? '' : `<i class="fd-tag need">${W('يحتاج تقييماً', 'Needs assessment')}</i>`) + (inStudy(c.id) ? `<i class="fd-tag in">${W('ضمن البحث', 'In the study')}</i>` : '') + (fam().unread(c).length ? `<i class="fd-tag in">${W('رسالة من الأهل', 'Message from the parents')}</i>` : '');
 
     // ---- Side list ----
     function renderList(current) {
@@ -249,7 +250,7 @@
         const forms = formsOf(c.id);
         const meta = [code(c) ? `<bdi dir="ltr">${esc(code(c))}</bdi>` : '', esc(age(c.birth)), esc(genderName(c.gender))].filter(Boolean).join(' · ');
         const until = c.until ? `<i class="fd-tag">${W('الحساب حتى', 'Account until')}&nbsp;${dt(String(c.until).slice(0, 10))}</i>` : '';
-        const TABS = [['summary', W('الملخص', 'Summary')], ['assess', W('التقييمات', 'Assessments'), forms.length], ['care', W('التدخل', 'Intervention')]];
+        const TABS = [['summary', W('الملخص', 'Summary')], ['assess', W('التقييمات', 'Assessments'), forms.length], ['care', W('التدخل', 'Intervention')], ['home', W('الأهل', 'Parents'), fam().unread(c).length]];
         $('#fd-case').innerHTML = `<div class="fd-case-head">
                 <div class="fd-case-title"><h2 id="fd-case-name">${esc(c.name)}</h2><p>${meta}</p></div>
                 <span class="fd-case-tags">${tags(c)}${until}</span>
@@ -257,7 +258,7 @@
                 <button type="button" class="fd-icon fd-soft-icon" data-print-file ${forms.length ? '' : 'disabled'} aria-label="${W('PDF الملف كاملاً', 'PDF of the whole file')}" title="${W('PDF الملف كاملاً', 'PDF of the whole file')}">${icon(I.print)}</button>
             </div>
             <nav class="fd-tabs" aria-label="${W('أقسام الملف', 'File sections')}">${TABS.map(([k, name, n]) => `<a href="#case/${encodeURIComponent(c.id)}/${k}" aria-current="${tab === k ? 'page' : 'false'}">${name}${n ? ` <b>${n}</b>` : ''}</a>`).join('')}</nav>
-            ${tab === 'summary' ? summaryTab(c, forms) : tab === 'assess' ? assessTab(c, forms, kind) : careTab(c, forms)}`;
+            ${tab === 'summary' ? summaryTab(c, forms) : tab === 'assess' ? assessTab(c, forms, kind) : tab === 'home' ? fam().tab(c) : careTab(c, forms)}`;
     }
     // A form that has not been followed by any test yet: start with the case history, or pick the next test.
     function needBox(c) {
@@ -272,7 +273,7 @@
         const la = months('العمر اللغوي'), ca = months('العمر الزمني'), all = mergedPlan(c).rows, met = all.filter(x => x.state === 'done').length, goals = all.filter(x => x.state === 'active' || x.state === 'done').length;
         const last = forms[0];
         const kpi = (label, value, sub) => `<div class="fd-kpi"><span>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
-        return `${needBox(c)}<div class="fd-kpis">
+        return `${needBox(c)}${fam().news(c)}<div class="fd-kpis">
             ${kpi(W('العمر اللغوي', 'Language age'), la ? ym(la) : '—', la ? `${W('العمر الزمني', 'Age')} ${ca ? ym(ca) : '—'}` : W('لا يوجد تقييم لغة', 'No language test'))}
             ${kpi(W('آخر تقييم', 'Last assessment'), last ? dt(dayOf(last).slice(5)) : '—', last ? esc(formName(last.form, last)) : W('لا يوجد', 'None'))}
             ${kpi(W('التقييمات', 'Assessments'), forms.length, forms.length ? `${W('أولها', 'first')} ${dt(dayOf(forms[forms.length - 1]))}` : W('لا يوجد', 'None'))}
@@ -334,7 +335,7 @@
         if (!A) return [];
         if (!appCache.has(c.id)) {
             const found = A.of(c.name, recs.get(c.id) || []), ids = new Set(found.map(g => g.app.id));
-            for (const id of c.apps || []) { const app = A.APPS.find(a => a.id === id); if (app && !ids.has(id)) found.push({ app, accounts: [], sessions: [], tests: [], plan: null, child: null, level: null }); }
+            for (const id of c.apps || []) { const app = A.APPS.find(a => a.id === id); if (app && !ids.has(id)) found.push({ app: A.versionFor(app, c), accounts: [], sessions: [], tests: [], plan: null, child: null, level: null }); }
             appCache.set(c.id, found);
         }
         return appCache.get(c.id);
@@ -345,8 +346,9 @@
     const whoName = by => ({ therapist: W('المعالج', 'Therapist'), parents: W('الأهل', 'Parents'), other: W('معالج آخر', 'Other therapist') }[by] || W('المعالج', 'Therapist'));
     // The goal file loads once per app (from the app's own site); the page draws again when it arrives.
     function bankOf(app) {
-        if (!bankState.has(app.id)) { bankState.set(app.id, undefined); A.bank(app).then(b => { bankState.set(app.id, b); appCache.forEach(list => list.forEach(g => { delete g.goalsCache; })); route(); }); }
-        return bankState.get(app.id);
+        const id = app.goalsId || app.id;
+        if (!bankState.has(id)) { bankState.set(id, undefined); A.bank(app).then(b => { bankState.set(id, b); appCache.forEach(list => list.forEach(g => { delete g.goalsCache; })); route(); }); }
+        return bankState.get(id);
     }
     function appGoals(g) {
         const b = bankOf(g.app); if (!b) return b;
@@ -424,7 +426,7 @@
     // serves autism, and كلام وطلاقة's breathing and easy start also serve voice. Its goals sit in the first of its areas
     // the child was assessed in.
     const AREAS_OF_APP = { voc: ['language'], senb: ['language'], follow: ['language'], songs: ['language'], bw: ['language', 'asd'], taffaha: ['speech'], articulation: ['speech'], 'english-artic': ['speech'], arabicsounds: ['hearing'], 'auditory-rehabilitation': ['hearing'], aural: ['hearing'], fluency: ['fluency', 'voice'] };
-    const APP_FOR_AREA = { hearing: 'auditory-rehabilitation', language: 'voc', speech: 'articulation', fluency: 'fluency', asd: 'bw', voice: 'fluency' };
+    const APP_FOR_AREA = { hearing: 'aural', language: 'voc', speech: 'articulation', fluency: 'fluency', asd: 'bw', voice: 'fluency' };
     // Why the offered app fits, where it is not the obvious one.
     const OFFER_WHY = { asd: ['المقترح «قبل الكلمة»: الانتباه المشترك والتقليد وتبادل الأدوار والإشارات.', 'Suggested: Before the Word, for joint attention, imitation, turn-taking and gestures.'],
         voice: ['لا يوجد تطبيق للصوت بعد. الأقرب «كلام وطلاقة» لتمارين التنفس والبداية السهلة فقط.', 'There is no voice app yet. The closest is Speech and Fluency, for its breathing and easy-start practice only.'] };
@@ -531,7 +533,8 @@
         ['bw', 'قبل الكلمة', 'Before the Word', 'before-the-word/', 'icons/icon-192.png', '#2f7d8c'],
         ['fluency', 'كلام وطلاقة', 'Speech and Fluency', 'fluency-flow/kids.html', 'assets/icons/icon-192.png', '#3d7a6a'],
         ['aural', 'التأهيل السمعي', 'Aural Rehabilitation', 'aural-rehabilitation-/', 'icons/icon-192.png', '#0369a1'],
-        ['songs', 'يلا نغني', 'Yalla Sing', 'songs-builder/', 'assets/icons/icon-192.png', '#c026d3']
+        ['songs', 'يلا نغني', 'Yalla Sing', 'songs-builder/', 'assets/icons/icon-192.png', '#c026d3'],
+        ['board', 'لوحتي', 'My Board', 'my-board/', 'assets/icons/icon-192.png', '#0f766e']
     ].map(([id, ar, en, url, logo, color]) => ({ id, ar, en, color, url: SITE + url, logo: SITE + url.replace(/[^/]*$/, '') + logo }));
     const monthsLabel = m => W(m === 12 ? '12 شهراً' : `${m} أشهر`, `${m} months`);
     let devs = [];
@@ -548,13 +551,30 @@
                     <div class="fd-seg2" role="group" aria-labelledby="fd-months-h">${[3, 6, 9, 12].map(m => `<button type="button" data-months="${m}" aria-pressed="${st !== 'none' && c.months === m}">${monthsLabel(m)}</button>`).join('')}</div>
                     <small class="fd-until" data-state="${st}">${st === 'none' ? W('اختر المدة ليفتح الأهل التطبيقات.', 'Choose a period so the parents can open the apps.') : st === 'ended' ? W(`انتهى في ${dt(until)} · مقفل حتى التجديد`, `Ended on ${dt(until)} · locked until renewed`) : W(`صالح حتى ${dt(until)}`, `Valid until ${dt(until)}`)}</small></div>
             </div>
-            ${c.gender ? '' : `<div class="fd-acct-row"><small id="fd-gender-h">${W('صبي أو بنت (لتخاطبه التطبيقات بالكلمات الصحيحة)', 'Boy or girl (so the apps use the right words)')}</small><div class="fd-seg2" role="group" aria-labelledby="fd-gender-h"><button type="button" data-gender="male" aria-pressed="false">${W('صبي', 'Boy')}</button><button type="button" data-gender="female" aria-pressed="false">${W('بنت', 'Girl')}</button></div></div>`}
+            <div class="fd-acct-row fd-acct-who">
+                <div><small id="fd-gender-h">${W('صبي أو بنت', 'Boy or girl')}</small><div class="fd-seg2" role="group" aria-labelledby="fd-gender-h">${[['male', W('صبي', 'Boy')], ['female', W('بنت', 'Girl')]].map(([v, n]) => `<button type="button" data-gender="${v}" aria-pressed="${c.gender === v}">${n}</button>`).join('')}</div></div>
+                <div><small id="fd-birth-h">${W('تاريخ الميلاد', 'Date of birth')}${age(c.birth) ? ` · <b>${esc(age(c.birth))}</b>` : ''}</small><input type="date" class="fd-birth" aria-labelledby="fd-birth-h" data-birth value="${esc(c.birth || '')}" min="1920-01-01" max="${new Date().toISOString().slice(0, 10)}"></div>
+                <div><small id="fd-group-h">${W('نسخة التطبيقات', 'Version of the apps')}</small><div class="fd-seg2" role="group" aria-labelledby="fd-group-h">${[['child', W('طفل', 'Child')], ['teen', W('يافع', 'Teen')], ['adult', W('بالغ', 'Adult')]].map(([v, n]) => `<button type="button" data-group="${v}" aria-pressed="${ageGroup(c) === v}">${n}</button>`).join('')}</div></div>
+                <p>${W('تصل وحدها إلى كل التطبيقات: كلمات المدح للصبي أو البنت، والنسخة المناسبة للعمر.', 'Sent to every app by itself: praise for a boy or a girl, and the version for the age.')}</p>
+            </div>
             <div class="fd-acct-row"><small id="fd-apps-h">${W('التطبيقات التي يظهر فيها الطفل', 'Apps the child appears in')} <b>${on.length}</b></small>
                 <div class="fd-apps" role="group" aria-labelledby="fd-apps-h">${APP_LIST.map(a => `<button type="button" class="fd-app" style="--app:${a.color}" data-app-toggle="${a.id}" aria-pressed="${on.includes(a)}">${esc(appName(a))}</button>`).join('')}</div>
                 ${on.length ? '' : `<p class="fd-apps-on">${W('لم يُفتح له أي تطبيق بعد.', 'No apps turned on yet.')}</p>`}</div>
             ${mine.length ? `<details class="fd-devs"><summary>${W('الأجهزة المرتبطة بهذا الطفل', 'Devices linked to this child')} <b>${mine.length}</b></summary><ul>${mine.map(d => `<li><span><b>${esc(d.label || W('جهاز', 'Device'))}</b><small>${esc(ROLE[d.role] || '')}${d.joined ? ` · ${dt(String(d.joined).slice(0, 10))}` : ''}</small></span><button type="button" class="fd-icon fd-danger" data-device-del="${esc(d.id)}" aria-label="${W('فصل الجهاز', 'Unlink device')}" title="${W('فصل الجهاز', 'Unlink device')}">${icon(I.trash)}</button></li>`).join('')}</ul></details>` : ''}
         </section>`;
     }
+    // Child up to 12, teen 13 to 17, adult from 18: the case history's three versions. The therapist can choose another one.
+    const byAge = birth => { const m = monthsOld(birth); return m == null || m < 0 ? '' : m < 156 ? 'child' : m < 216 ? 'teen' : 'adult'; };
+    const ageGroup = c => c.group || byAge(c.birth);
+    async function saveProfile(c, change) {
+        const before = Object.fromEntries(Object.keys(change).map(key => [key, c[key]]));
+        Object.assign(c, change); appCache.delete(c.id); route();
+        try { await C.setProfile(c.id, change); } catch (e) { Object.assign(c, before); appCache.delete(c.id); route(); alert(C.explain?.(e) || W('تعذّر الحفظ.', 'Could not save.')); }
+    }
+    document.addEventListener('change', event => {
+        const field = event.target.closest?.('[data-birth]'), at = field && where(), c = at && cases.find(x => x.id === at.id); if (!c || !field.checkValidity()) return;
+        if (field.value !== (c.birth || '')) saveProfile(c, { birth: field.value });
+    });
     async function accountClick(c, t) {
         const fail = e => alert(C.explain?.(e) || W('تعذّر الحفظ.', 'Could not save.'));
         const ap = t.closest('[data-app-toggle]');
@@ -570,9 +590,11 @@
             try { const until = await C.setUntil(c, Number(mo.dataset.months)); c.until = until; c.months = Number(mo.dataset.months); route(); } catch (e) { mo.disabled = false; fail(e); }
             return true;
         }
-        const ge = t.closest('[data-gender]');
-        if (ge) { try { await C.setGender(c.id, ge.dataset.gender); c.gender = ge.dataset.gender; route(); } catch (e) { fail(e); } return true; }
-        if (t.closest('[data-share]')) { shareDialog(c); return true; }
+        const ge = t.closest('[data-gender]'), gr = t.closest('[data-group]');
+        if (ge) { await saveProfile(c, { gender: ge.dataset.gender }); return true; }
+        // A group that is the age's own is not kept, so it moves on with the next birthday.
+        if (gr) { await saveProfile(c, { group: gr.dataset.group === byAge(c.birth) ? '' : gr.dataset.group }); return true; }
+        if (t.closest('[data-share]')) { fam().share(c); return true; }
         const dd = t.closest('[data-device-del]');
         if (dd) {
             if (!dd.classList.contains('armed')) { dd.classList.add('armed'); const again = W('اضغط مرة ثانية لفصل الجهاز', 'Tap again to unlink'); dd.title = again; dd.setAttribute('aria-label', again); setTimeout(() => dd.isConnected && dd.classList.remove('armed'), 4000); return true; }
@@ -582,48 +604,12 @@
         }
         return false;
     }
-    // «مشاركة مع الأهل»: the personal link (opens «تطبيقاتي» with only this child's apps), a QR code, WhatsApp, and the
-    // full message with the name and the number each on its own line (left-to-right marks keep links and digits whole).
-    const LTR = '\u200E';
-    let qrLib;
-    const loadQR = () => qrLib ||= new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = 'vendor/qrcode.js'; s.onload = () => resolve(window.qrcode); s.onerror = reject; document.head.append(s); });
+    // The parents' board, their messages and «مشاركة مع الأهل» live in assets/family.js.
+    let qrLib, family;
+    const loadQR = () => qrLib ||= new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = (HUB ? '../dashboard/' : '') + 'vendor/qrcode.js'; s.onload = () => resolve(window.qrcode); s.onerror = reject; document.head.append(s); });
     async function qrSvg(text) { const q = (await loadQR())(0, 'M'); q.addData(unescape(encodeURIComponent(text))); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
-    function parentMessage(c, apps, ml) {
-        const number = String(c.code || '').replace(/\D/g, ''), until = String(c.until || '').slice(0, 10);
-        return ml === 'en'
-            ? [`${c.name}: sign-in for the clinic apps`, '', 'Child’s name:', c.name, '', 'Child number:', number, '', 'Valid until:', until, '', 'Open each app, then type the name and the number:', '', ...apps.flatMap(a => [a.en, a.url, ''])].join('\n').trim()
-            : [`دخول ${c.name} إلى تطبيقات العيادة`, '', 'اسم الطفل:', c.name, '', 'رقم الطفل:', LTR + number + LTR, '', 'صالح حتى:', LTR + until + LTR, '', 'افتح كل تطبيق، ثم اكتب الاسم والرقم:', '', ...apps.flatMap(a => [a.ar, LTR + a.url + LTR, ''])].join('\n').trim();
-    }
-    async function shareDialog(c) {
-        const apps = APP_LIST.filter(a => (c.apps || []).includes(a.id)), title = W('مشاركة مع الأهل', 'Share with parents');
-        const ok = `<footer><button type="button" class="fd-primary" data-close>${W('حسناً', 'OK')}</button></footer>`;
-        if (!apps.length || !c.until) return openDialog(`<h2 id="fd-dialog-title">${title}</h2><p>${!apps.length ? W('اختر أولاً التطبيقات التي يظهر فيها الطفل.', 'First choose the apps the child appears in.') : W('اختر أولاً مدة الحساب (3 أو 6 أو 9 أو 12 شهراً).', 'First choose the account period (3, 6, 9 or 12 months).')}</p>${ok}`);
-        openDialog(`<h2 id="fd-dialog-title">${title}</h2><p>${W('جارٍ التجهيز…', 'Getting it ready…')}</p>`);
-        try {
-            await C.ticket(c);
-            const link = `${SITE}apps/#c=${String(c.code || '').replace(/\D/g, '')}&n=${encodeURIComponent(c.name)}&a=${apps.map(a => a.id).join(',')}`, qr = await qrSvg(link).catch(() => '');
-            let ml = lang;
-            const draw = () => {
-                const text = (ml === 'en' ? `Open ${c.name}'s apps (one tap, no typing):\n${link}\n\n` : `افتح تطبيقات ${c.name} بضغطة واحدة دون كتابة:\n${LTR}${link}${LTR}\n\nأو استخدم الاسم والرقم:\n\n`) + parentMessage(c, apps, ml);
-                dialog.innerHTML = `<h2 id="fd-dialog-title">${title} · ${esc(c.name)}</h2>
-                    <div class="fd-seg2 fd-share-lang" role="group" aria-label="${W('لغة الرسالة', 'Message language')}"><button type="button" data-ml="ar" aria-pressed="${ml === 'ar'}" lang="ar">العربية</button><button type="button" data-ml="en" aria-pressed="${ml === 'en'}" lang="en">English</button></div>
-                    <div class="fd-share">${qr ? `<div class="fd-qr" role="img" aria-label="${W('رمز QR للرابط الشخصي', 'QR code of the personal link')}">${qr}</div>` : ''}<div><p>${W('الرابط الشخصي يفتح تطبيقات الطفل فقط، دون كتابة. أو امسح الرمز بكاميرا الهاتف.', 'The personal link opens only this child’s apps, no typing. Or scan the code with the phone camera.')}</p><code dir="ltr">${esc(link)}</code>
-                        <div class="fd-share-actions"><a class="fd-primary" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${W('واتساب', 'WhatsApp')}</a><button type="button" class="fd-soft" data-copy-link>${W('نسخ الرابط', 'Copy link')}</button></div></div></div>
-                    <details class="fd-share-text"><summary>${W('الرسالة كاملة', 'Full message')}</summary><pre dir="${ml === 'en' ? 'ltr' : 'rtl'}" lang="${ml}">${esc(text)}</pre></details>
-                    <footer>${navigator.share ? `<button type="button" class="fd-soft" data-native-share>${W('مشاركة', 'Share')}</button>` : ''}<button type="button" class="fd-soft" data-copy-text>${W('نسخ النص', 'Copy text')}</button><button type="button" class="fd-primary" data-close>${W('تم', 'Done')}</button></footer>`;
-                const copied = async (b, value) => { try { await navigator.clipboard.writeText(value); b.textContent = W('نُسخ', 'Copied'); } catch { /* no clipboard */ } };
-                dialog.querySelectorAll('[data-ml]').forEach(b => { b.onclick = () => { ml = b.dataset.ml; draw(); }; });
-                dialog.querySelector('[data-native-share]')?.addEventListener('click', () => navigator.share({ text }).catch(() => {}));
-                dialog.querySelector('[data-copy-text]').onclick = e => copied(e.currentTarget, text);
-                dialog.querySelector('[data-copy-link]').onclick = e => copied(e.currentTarget, link);
-                dialog.querySelector('[data-close]').onclick = () => dialog.close();
-            };
-            draw();
-        } catch (e) {
-            dialog.innerHTML = `<h2 id="fd-dialog-title">${title}</h2><p class="fd-error">${esc(C.explain?.(e) || String(e))}</p>${ok}`;
-            dialog.querySelector('[data-close]').onclick = () => dialog.close();
-        }
-    }
+    const fam = () => family ||= window.FDFamily({ W, esc, dt, dmy, A, C, SITE, demo: DEMO, qrSvg, mergedPlan, appsOf, bankOf, dayIso, openDialog, appName, sourceName, lineChart, printReport, records: id => recs.get(id), redraw: () => route(),
+        get cases() { return cases; }, get dialog() { return dialog; }, get lang() { return lang; } });
     // The full report of one form: its chart and every visit in full, with a PDF of all of it.
     function openReport(c, form) {
         const list = formsOf(c.id).filter(a => a.form === form); if (!list.length) return;
@@ -687,9 +673,9 @@
         return [...series];
     }
     // One line per series over dates (x = index into dates), y in % with a dashed 80% line (or in points on its own axis), legend with the latest %, and a hidden table.
-    function lineChart(dates, series, title, paper = false, rowHead = 'البند', points = null) {
+    function lineChart(dates, series, title, paper = false, rowHead = 'البند', points = null, narrow = false) {
         if (!dates.length || !series.length) return '';
-        const small = !paper && innerWidth < 600, W = small ? 380 : 640, H = small ? 240 : 230, L = 40, R = 16, T = 14, B = 34, n = dates.length;
+        const small = !paper && (narrow || innerWidth < 600), W = small ? 380 : 640, H = small ? 240 : 230, L = 40, R = 16, T = 14, B = 34, n = dates.length;
         const px = x => n === 1 ? (L + W - R) / 2 : L + x * (W - L - R) / (n - 1), max = points?.max || 100, min = points?.min || 0, unit = points ? '' : '%', py = y => T + (max - y) * (H - T - B) / (max - min);
         const grid = (points?.ticks || [0, 25, 50, 100]).map(v => `<line x1="${L}" x2="${W - R}" y1="${py(v)}" y2="${py(v)}" class="g"/><text x="${L - 8}" y="${py(v) + 4}" class="t" text-anchor="end">${v}${unit}</text>`).join('')
             + (points ? '' : `<line x1="${L}" x2="${W - R}" y1="${py(80)}" y2="${py(80)}" class="g80"/><text x="${L - 8}" y="${py(80) + 4}" class="t t80" text-anchor="end">80%</text>`);
@@ -712,11 +698,12 @@
         const last = list.map(dayOf).sort().pop();
         return charts(formsOf(c.id).filter(a => dayOf(a) <= last), true);
     }
-    function printPlan(c) {
-        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>خطة التدخل · SLP. AhmadGhanem</p></div></header>
-            <table class="kv">${[['الاسم', c.name], ['الرقم', code(c)], ['العمر', age(c.birth)], ['التاريخ', new Date().toISOString().slice(0, 10)]].filter(r => r[1]).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
-            ${planReport(c)}</div>`;
-        const title = document.title; document.title = `${c.name} - خطة التدخل`;
+    const printPlan = c => printReport(c, 'خطة التدخل', planReport(c));
+    function printReport(c, name, html) {
+        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>${esc(name)} · SLP. AhmadGhanem</p></div></header>
+            <table class="kv">${[['الاسم', c.name], ['الرقم', code(c)], ['العمر', age(c.birth)], ['التاريخ', dmy(new Date().toISOString().slice(0, 10))]].filter(r => r[1]).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
+            ${html}</div>`;
+        const title = document.title; document.title = `${c.name} - ${name}`;
         addEventListener('afterprint', () => { document.title = title; }, { once: true });
         const img = $('#fd-print img'); img && !img.complete ? (img.onload = img.onerror = () => window.print()) : window.print();
     }
@@ -909,6 +896,7 @@
         if (ao && c) { const before = c.apps || []; c.apps = [...new Set([...before, ao.dataset.appOn])]; appCache.delete(c.id); route(); C.setApps(c.id, c.apps).catch(e => { c.apps = before; appCache.delete(c.id); route(); alert(C.explain?.(e) || W('تعذّر الحفظ.', 'Could not save.')); }); return; }
         if (drawer && t.closest('.fd-row')) { drawer = false; }
         if (t.closest('[data-new]') && c) return newAssessment(c);
+        if (c && t.closest('.fm-card') && t.closest('button')) { fam().click(c, t); return; }
         if (c && t.closest('.fd-acct')) { accountClick(c, t); return; }
         if (c && t.closest('.pl, [data-print-plan]')) {
             const plan = planOf(c.id), save = () => savePlan(c, plan), fail = e => alert(C.explain?.(e) || 'تعذّر الحفظ.');
@@ -1085,6 +1073,7 @@
             async removeAssessment(cid, aid) { store[cid] = (store[cid] || []).filter(a => a.id !== aid); },
             async setApps(cid, apps) { kids.find(k => k.id === cid).apps = [...apps]; },
             async setGender(cid, gender) { kids.find(k => k.id === cid).gender = gender; },
+            async setProfile(cid, profile) { Object.assign(kids.find(k => k.id === cid), profile); },
             async setUntil(child, months) { const u = new Date(); u.setMonth(u.getMonth() + months); Object.assign(kids.find(k => k.id === child.id), { until: u.toISOString(), months }); return u.toISOString(); },
             async ticket() {},
             async records(cid) { return (recStore[cid] || []).map(r => ({ ...r })); },
@@ -1102,6 +1091,7 @@
         get demo() { return DEMO; }, dmy, get dialog() { return dialog; }, C, A, CATS, FORMS, CHARTS, POINTS, COLORS, PLAN_ID, I, icon, esc, dt, W, age, code, catOf, catName, formName, dayOf, dayIso,
         refresh, formsOf, catsOf, appsOf, appGoals, bankOf, appName, skillName, sourceName, appGoalsHtml, appChart, appReportHtml,
         charts, chart, lineChart, seriesOf, sectionsHtml, newAssessment, openDialog, openReport, print, printApp, areasOf, monthsOld,
+        get family() { return fam(); },
         setLang(value) { lang = value === 'en' ? 'en' : 'ar'; put(LANG_KEY, lang); route(); },
         forget(id) { appCache.delete(id); }
     };
