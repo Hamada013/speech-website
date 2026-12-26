@@ -153,3 +153,12 @@ body[data-hub] { --teal: #0e7490; --green: #2f8f63; }
   .hub-rp ul { line-height: 1.8; }
   .hub-rp .hub-log { font-size: 10pt; }
 }
+
+/* «عمل اليوم» */
+.hub-today { width: 100%; margin: 10px 0 6px; min-height: 48px; } .hub-text { display: block; width: 100%; margin-top: 12px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--wash); font: inherit; line-height: 1.65; resize: vertical; } .hub-text:focus { outline: 3px solid #2563eb; outline-offset: 1px; }
+.hub-center { max-height: 58vh; overflow: auto; } .hub-letter { white-space: pre-line; line-height: 1.8; } .hub-steps { padding: 0; list-style: none; } .hub-steps li { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-top: 1px solid #d9e1e8; break-inside: avoid; } .hub-steps li > span:first-child { flex: 1; }
+.hub-step { display: flex; gap: 5px; } .hub-step i { width: 30px; height: 11px; border-radius: 6px; background: #e3eaef; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .hub-step i.on { background: #0e7490; } .hub-steps b { min-width: 5.5em; }
+.hub-text + .hub-acts, .hub-center + .hub-acts { margin-top: 14px; }
+.hub-center > * + * { margin-top: 12px; }
+.hub-per { flex-wrap: wrap; } .hub-acts { flex-wrap: wrap; } .hub-center table { width: 100%; }
+@media (max-width: 599px) { .hub-per:has(.hub-seg + .hub-seg) .hub-seg { flex: 1 1 100%; display: flex; } .hub-per:has(.hub-seg + .hub-seg) .hub-seg button { flex: 1; min-width: 0; padding-inline: 4px; } .hub-text { min-height: 250px; } .hub-acts:has([data-a=home]) [data-a=home] { flex: 1 1 100%; } .hub-acts > .fd-soft { flex: 1; } }

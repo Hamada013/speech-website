@@ -138,7 +138,7 @@
         if (HUB) { const id = window.FDHub?.childId?.(); return id ? { id, tab: 'summary', kind: '' } : null; }
         const m = /^#case\/([^/]+)(?:\/(\w+))?(?:\/(\w+))?/.exec(location.hash); if (!m) return null;
         let tab = m[2] || 'summary', kind = m[3] || '';
-        if (tab === 'plan') tab = 'care'; else if (CATS[tab]) { kind = tab; tab = 'assess'; } else if (!['summary', 'assess', 'care', 'home'].includes(tab)) tab = 'summary';
+        if (tab === 'plan') tab = 'care'; else if (CATS[tab]) { kind = tab; tab = 'assess'; } else if (!['summary', 'assess', 'care', 'progress', 'home'].includes(tab)) tab = 'summary';
         return { id: decodeURIComponent(m[1]), tab, kind };
     }
     const wide = () => matchMedia('(min-width: 900px)').matches;
@@ -252,7 +252,7 @@
         const forms = formsOf(c.id);
         const meta = [code(c) ? `<bdi dir="ltr">${esc(code(c))}</bdi>` : '', esc(age(c.birth)), esc(genderName(c.gender))].filter(Boolean).join(' · ');
         const until = c.until ? `<i class="fd-tag">${W('الحساب حتى', 'Account until')}&nbsp;${dt(String(c.until).slice(0, 10))}</i>` : '';
-        const TABS = [['summary', W('الملخص', 'Summary')], ['assess', W('التقييمات', 'Assessments'), forms.length], ['care', W('التدخل', 'Intervention')], ['home', W('الأهل', 'Parents'), fam().unread(c).length]];
+        const TABS = [['summary', W('الملخص', 'Summary')], ['assess', W('التقييمات', 'Assessments'), forms.length], ['care', W('التدخل', 'Intervention')], ['progress', W('التقدّم', 'Progress')], ['home', W('الأهل', 'Parents'), fam().unread(c).length]];
         $('#fd-case').innerHTML = `<div class="fd-case-head">
                 <div class="fd-case-title"><h2 id="fd-case-name">${esc(c.name)}</h2><p>${meta}</p></div>
                 <span class="fd-case-tags">${tags(c)}${until}</span>
@@ -260,7 +260,7 @@
                 <button type="button" class="fd-icon fd-soft-icon" data-print-file ${forms.length ? '' : 'disabled'} aria-label="${W('PDF الملف كاملاً', 'PDF of the whole file')}" title="${W('PDF الملف كاملاً', 'PDF of the whole file')}">${icon(I.print)}</button>
             </div>
             <nav class="fd-tabs" aria-label="${W('أقسام الملف', 'File sections')}">${TABS.map(([k, name, n]) => `<a href="#case/${encodeURIComponent(c.id)}/${k}" aria-current="${tab === k ? 'page' : 'false'}">${name}${n ? ` <b>${n}</b>` : ''}</a>`).join('')}</nav>
-            ${tab === 'summary' ? summaryTab(c, forms) : tab === 'assess' ? assessTab(c, forms, kind) : tab === 'home' ? fam().tab(c) : careTab(c, forms)}`;
+            ${tab === 'summary' ? summaryTab(c, forms) : tab === 'assess' ? assessTab(c, forms, kind) : tab === 'home' ? fam().tab(c) : tab === 'progress' ? prog().view(c) : careTab(c, forms)}`;
     }
     // A form that has not been followed by any test yet: start with the case history, or pick the next test.
     function needBox(c) {
@@ -337,14 +337,15 @@
         if (!A) return [];
         if (!appCache.has(c.id)) {
             const found = A.of(c.name, recs.get(c.id) || []), ids = new Set(found.map(g => g.app.id));
-            for (const id of c.apps || []) { const app = A.APPS.find(a => a.id === id); if (app && !ids.has(id)) found.push({ app: A.versionFor(app, c), accounts: [], sessions: [], tests: [], plan: null, child: null, level: null }); }
+            for (const id of [...new Set([...(c.apps || []), ...(c.locked || [])])]) { const app = A.APPS.find(a => a.id === id); if (app && !ids.has(id)) found.push({ app: A.versionFor(app, c), accounts: [], sessions: [], tests: [], plan: null, child: null, level: null }); }
             appCache.set(c.id, found);
         }
         return appCache.get(c.id);
     }
     const appName = app => W(app.ar || app.name, app.en || app.name);
     const skillName = (app, id) => W(app.skills[id] || id, app.skillsEn?.[id] || app.skills[id] || id);
-    const sourceName = (app, s) => W(app.sources?.[s.source], app.sourcesEn?.[s.source] || app.sources?.[s.source]) || (s.kind === 'assessment' ? W('اختبار', 'Test') : W('تدريب', 'Practice'));
+    // The aural app names the lesson of that day, not «محطة».
+    const sourceName = (app, s) => (app.id === 'aural' && [...new Set((s.raw?.records || []).map(r => r.l).filter(l => app.skills[l]))].map(l => skillName(app, l)).join(W('، ', ', '))) || W(app.sources?.[s.source], app.sourcesEn?.[s.source] || app.sources?.[s.source]) || (s.kind === 'assessment' ? W('اختبار', 'Test') : W('تدريب', 'Practice'));
     const whoName = by => ({ therapist: W('المعالج', 'Therapist'), parents: W('الأهل', 'Parents'), other: W('معالج آخر', 'Other therapist') }[by] || W('المعالج', 'Therapist'));
     // The goal file loads once per app (from the app's own site); the page draws again when it arrives.
     function bankOf(app) {
@@ -544,15 +545,13 @@
         ['songs', 'يلا نغني', 'Yalla Sing', 'songs-builder/', 'assets/icons/icon-192.png', '#c026d3'],
         ['board', 'لوحتي', 'My Board', 'my-board/', 'assets/icons/icon-192.png', '#0f766e']
     ].map(([id, ar, en, url, logo, color]) => ({ id, ar, en, color, url: SITE + url, logo: SITE + url.replace(/[^/]*$/, '') + logo }));
-    const monthsLabel = m => W(m === 12 ? '12 شهراً' : `${m} أشهر`, `${m} months`);
+    const monthsLabel = (m, ar = false) => { const text = m === 12 ? '12 شهراً' : `${m} أشهر`; return ar ? text : W(text, `${m} months`); };
     let devs = [];
     function accountCard(c) {
-        const on = APP_LIST.filter(a => (c.apps || []).includes(a.id)), until = c.until ? String(c.until).slice(0, 10) : '';
+        const on = APP_LIST.filter(a => (c.apps || []).includes(a.id) || (c.locked || []).includes(a.id)), until = c.until ? String(c.until).slice(0, 10) : '';
         const st = !until ? 'none' : Date.parse(c.until) < Date.now() ? 'ended' : 'ok';
-        const mine = devs.filter(d => !d.all && (d.children || []).includes(c.id));
-        const ROLE = { therapist: W('المعالج', 'Therapist'), parents: W('الأهل', 'Parents'), other: W('معالج آخر', 'Other therapist') };
         return `<section class="fd-card fd-acct" aria-labelledby="fd-acct-h">
-            <header class="fd-card-head"><h3 id="fd-acct-h">${W('حساب الطفل في التطبيقات', 'App account')}</h3><button type="button" class="fd-primary" data-share>${W('مشاركة مع الأهل', 'Share with parents')}</button></header>
+            <header class="fd-card-head"><h3 id="fd-acct-h">${W('حساب الطفل في التطبيقات', 'App account')}</h3><a class="fd-soft" href="#case/${encodeURIComponent(c.id)}/home">${W('دخول الأهل', 'Parents’ access')}</a></header>
             <div class="fd-acct-top">
                 <div class="fd-acct-num"><small>${W('رقم الطفل', 'Child number')}</small><b><bdi dir="ltr">${esc(code(c) || '—')}</bdi></b></div>
                 <div class="fd-acct-time"><small id="fd-months-h">${W('مدة الحساب', 'Account period')}</small>
@@ -568,7 +567,6 @@
             <div class="fd-acct-row"><small id="fd-apps-h">${W('التطبيقات التي يظهر فيها الطفل', 'Apps the child appears in')} <b>${on.length}</b></small>
                 <div class="fd-apps" role="group" aria-labelledby="fd-apps-h">${APP_LIST.map(a => `<button type="button" class="fd-app" style="--app:${a.color}" data-app-toggle="${a.id}" aria-pressed="${on.includes(a)}">${esc(appName(a))}</button>`).join('')}</div>
                 ${on.length ? '' : `<p class="fd-apps-on">${W('لم يُفتح له أي تطبيق بعد.', 'No apps turned on yet.')}</p>`}</div>
-            ${mine.length ? `<details class="fd-devs"><summary>${W('الأجهزة المرتبطة بهذا الطفل', 'Devices linked to this child')} <b>${mine.length}</b></summary><ul>${mine.map(d => `<li><span><b>${esc(d.label || W('جهاز', 'Device'))}</b><small>${esc(ROLE[d.role] || '')}${d.joined ? ` · ${dt(String(d.joined).slice(0, 10))}` : ''}</small></span><button type="button" class="fd-icon fd-danger" data-device-del="${esc(d.id)}" aria-label="${W('فصل الجهاز', 'Unlink device')}" title="${W('فصل الجهاز', 'Unlink device')}">${icon(I.trash)}</button></li>`).join('')}</ul></details>` : ''}
         </section>`;
     }
     // Child up to 12, teen 13 to 17, adult from 18: the case history's three versions. The therapist can choose another one.
@@ -587,9 +585,10 @@
         const fail = e => alert(C.explain?.(e) || W('تعذّر الحفظ.', 'Could not save.'));
         const ap = t.closest('[data-app-toggle]');
         if (ap) {
-            const before = c.apps || [], id = ap.dataset.appToggle, apps = before.includes(id) ? before.filter(x => x !== id) : [...before, id];
-            c.apps = apps; appCache.delete(c.id); route();
-            try { await C.setApps(c.id, apps); } catch (e) { c.apps = before; route(); fail(e); }
+            // Chosen or not. Locking a chosen app for the parents for a while is in «الأهل» (assets/family.js).
+            const before = c.apps || [], old = c.locked || [], id = ap.dataset.appToggle, had = before.includes(id) || old.includes(id), apps = had ? before.filter(x => x !== id) : [...before, id], locked = old.filter(x => x !== id);
+            Object.assign(c, { apps, locked }); appCache.delete(c.id); route();
+            try { await C.setApps(c.id, apps, locked); } catch (e) { Object.assign(c, { apps: before, locked: old }); appCache.delete(c.id); route(); fail(e); }
             return true;
         }
         const mo = t.closest('[data-months]');
@@ -602,22 +601,18 @@
         if (ge) { await saveProfile(c, { gender: ge.dataset.gender }); return true; }
         // A group that is the age's own is not kept, so it moves on with the next birthday.
         if (gr) { await saveProfile(c, { group: gr.dataset.group === byAge(c.birth) ? '' : gr.dataset.group }); return true; }
-        if (t.closest('[data-share]')) { fam().share(c); return true; }
-        const dd = t.closest('[data-device-del]');
-        if (dd) {
-            if (!dd.classList.contains('armed')) { dd.classList.add('armed'); const again = W('اضغط مرة ثانية لفصل الجهاز', 'Tap again to unlink'); dd.title = again; dd.setAttribute('aria-label', again); setTimeout(() => dd.isConnected && dd.classList.remove('armed'), 4000); return true; }
-            dd.disabled = true;
-            try { await C.removeDevice(dd.dataset.deviceDel); devs = devs.filter(d => d.id !== dd.dataset.deviceDel); route(); } catch (e) { dd.disabled = false; fail(e); }
-            return true;
-        }
         return false;
     }
     // The parents' board, their messages and «مشاركة مع الأهل» live in assets/family.js.
     let qrLib, family;
     const loadQR = () => qrLib ||= new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = (HUB ? '../dashboard/' : '') + 'vendor/qrcode.js'; s.onload = () => resolve(window.qrcode); s.onerror = reject; document.head.append(s); });
     async function qrSvg(text) { const q = (await loadQR())(0, 'M'); q.addData(unescape(encodeURIComponent(text))); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
-    const fam = () => family ||= window.FDFamily({ W, esc, dt, dmy, A, C, SITE, demo: DEMO, qrSvg, mergedPlan, appsOf, bankOf, dayIso, openDialog, appName, sourceName, lineChart, printReport, records: id => recs.get(id), redraw: () => route(),
+    const fam = () => family ||= window.FDFamily({ W, esc, dt, dmy, A, C, SITE, demo: DEMO, qrSvg, mergedPlan, appsOf, bankOf, dayIso, openDialog, appName, sourceName, lineChart, printReport, records: id => recs.get(id), redraw: () => route(), forget: id => appCache.delete(id), APP_LIST, monthsLabel,
+        get devs() { return devs; }, set devs(list) { devs = list; },
         get cases() { return cases; }, get dialog() { return dialog; }, get lang() { return lang; } });
+    // «التقدّم» over 3, 6, 9 or 12 months lives in assets/progress.js.
+    let progress;
+    const prog = () => progress ||= window.FDProgress({ W, esc, dt, dmy, A, COLORS, mergedPlan, appsOf, appGoals, bankOf, dayIso, dayOf, formsOf, formName, charts, lineChart, appName, monthsLabel, MONTHS, printReport, records: id => recs.get(id), redraw: () => route(), get family() { return fam(); } });
     // The full report of one form: its chart and every visit in full, with a PDF of all of it.
     function openReport(c, form) {
         const list = formsOf(c.id).filter(a => a.form === form); if (!list.length) return;
@@ -682,6 +677,7 @@
         return [...series];
     }
     // One line per series over dates (x = index into dates), y in % with a dashed 80% line (or in points on its own axis), legend with the latest %, and a hidden table.
+    const MONTHS = [['ك2', 'Jan'], ['شباط', 'Feb'], ['آذار', 'Mar'], ['نيسان', 'Apr'], ['أيار', 'May'], ['حزيران', 'Jun'], ['تموز', 'Jul'], ['آب', 'Aug'], ['أيلول', 'Sep'], ['ت1', 'Oct'], ['ت2', 'Nov'], ['ك1', 'Dec']];
     function lineChart(dates, series, title, paper = false, rowHead = 'البند', points = null, narrow = false) {
         if (!dates.length || !series.length) return '';
         const small = !paper && (narrow || innerWidth < 600), W = small ? 380 : 640, H = small ? 240 : 230, L = 40, R = 16, T = 14, B = 34, n = dates.length;
@@ -690,7 +686,7 @@
             + (points ? '' : `<line x1="${L}" x2="${W - R}" y1="${py(80)}" y2="${py(80)}" class="g80"/><text x="${L - 8}" y="${py(80) + 4}" class="t t80" text-anchor="end">80%</text>`);
         // Date labels: every one when few, otherwise about six spread evenly.
         const every = Math.max(1, Math.ceil(n / (small ? 4 : 7)));
-        const xs = dates.map((d, x) => x % every && x !== n - 1 ? '' : `<text x="${px(x)}" y="${H - 10}" class="t" text-anchor="middle">${esc(dmy(String(d).slice(5)))}</text>`).join('');
+        const xs = dates.map((d, x) => x % every && x !== n - 1 ? '' : `<text x="${px(x)}" y="${H - 10}" class="t" text-anchor="middle">${esc(/^\d{4}-\d\d$/.test(d) ? MONTHS[Number(d.slice(5)) - 1][!paper && lang === 'en' ? 1 : 0] : dmy(String(d).slice(5)))}</text>`).join('');
         const color = (s, i) => s[2] || COLORS[i % COLORS.length];
         const lines = series.map((s, i) => { const pts = s[1]; return `<g style="--c:${color(s, i)}">${pts.length > 1 ? `<polyline points="${pts.map(p => `${px(p.x)},${py(p.y)}`).join(' ')}"/>` : ''}${pts.map(p => `<circle cx="${px(p.x)}" cy="${py(p.y)}" r="4.5"/>`).join('')}</g>`; }).join('');
         const legend = series.map((s, i) => `<li style="--c:${color(s, i)}"><span aria-hidden="true"></span>${esc(s[0])} <b>${s[1].length ? s[1][s[1].length - 1].y + unit : '—'}</b></li>`).join('');
@@ -887,7 +883,8 @@
             // The same app on the same device for both cases: keep the newer progress.
             if (!old.exists() || String(old.data().updated || '') < String(value.updated || '')) await store.setDoc(target, value);
         }
-        await C.setApps(keep.id, [...new Set([...(keep.apps || []), ...(drop.apps || [])])]);
+        const apps = [...new Set([...(keep.apps || []), ...(drop.apps || [])])];
+        await C.setApps(keep.id, apps, [...new Set([...(keep.locked || []), ...(drop.locked || [])])].filter(id => !apps.includes(id)));
         await store.setDoc(store.doc(db, 'children', keep.id), { updated: now, ...(!keep.birth && drop.birth ? { birth: drop.birth } : {}), ...(!keep.gender && drop.gender ? { gender: drop.gender } : {}) }, { merge: true });
         await C.removeChild(drop.id);
     }
@@ -902,9 +899,10 @@
         const rp = t.closest('[data-report]'); if (rp && c) return openReport(c, rp.dataset.report);
         const ar = t.closest('[data-app-report]'); if (ar && c) return openAppReport(c, ar.dataset.appReport);
         const ao = t.closest('[data-app-on]');
-        if (ao && c) { const before = c.apps || []; c.apps = [...new Set([...before, ao.dataset.appOn])]; appCache.delete(c.id); route(); C.setApps(c.id, c.apps).catch(e => { c.apps = before; appCache.delete(c.id); route(); alert(C.explain?.(e) || W('تعذّر الحفظ.', 'Could not save.')); }); return; }
+        if (ao && c) { const before = c.apps || []; c.apps = [...new Set([...before, ao.dataset.appOn])]; c.locked = (c.locked || []).filter(x => x !== ao.dataset.appOn); appCache.delete(c.id); route(); C.setApps(c.id, c.apps, c.locked).catch(e => { c.apps = before; appCache.delete(c.id); route(); alert(C.explain?.(e) || W('تعذّر الحفظ.', 'Could not save.')); }); return; }
         if (drawer && t.closest('.fd-row')) { drawer = false; }
         if (t.closest('[data-new]') && c) return newAssessment(c);
+        if (c && t.closest('.pg') && prog().click(c, t)) return;
         if (c && t.closest('.fm-card') && t.closest('button')) { fam().click(c, t); return; }
         if (c && t.closest('.fd-acct')) { accountClick(c, t); return; }
         if (c && t.closest('.pl, [data-print-plan]')) {
@@ -1080,11 +1078,12 @@
             },
             async saveAssessment(d) { const a = { ...d, id: id(), saved: new Date().toISOString() }; delete a.child; (store[d.child.id] ||= []).push(a); return { assessmentId: a.id }; },
             async removeAssessment(cid, aid) { store[cid] = (store[cid] || []).filter(a => a.id !== aid); },
-            async setApps(cid, apps) { kids.find(k => k.id === cid).apps = [...apps]; },
+            async setApps(cid, apps, locked = []) { Object.assign(kids.find(k => k.id === cid), { apps: [...apps], locked: [...locked] }); },
+            async setAccess(child, on) { kids.find(k => k.id === child.id).paused = !on; },
             async setGender(cid, gender) { kids.find(k => k.id === cid).gender = gender; },
             async setProfile(cid, profile) { Object.assign(kids.find(k => k.id === cid), profile); },
             async setUntil(child, months) { const u = new Date(); u.setMonth(u.getMonth() + months); Object.assign(kids.find(k => k.id === child.id), { until: u.toISOString(), months }); return u.toISOString(); },
-            async ticket() {},
+            async ticket(child, renew) { const k = kids.find(x => x.id === child.id); if (!k.link || renew) k.link = 'DEMQ' + Math.random().toString(36).slice(2, 10).toUpperCase().replace(/[01ILO]/g, 'X').padEnd(8, 'Z'); return k.link; },
             async records(cid) { return (recStore[cid] || []).map(r => ({ ...r })); },
             async devices() { return devices.map(d => ({ ...d })); },
             async removeDevice(uid) { devices.splice(devices.findIndex(d => d.id === uid), 1); },
@@ -1100,7 +1099,7 @@
         get demo() { return DEMO; }, dmy, get dialog() { return dialog; }, C, A, CATS, FORMS, CHARTS, POINTS, COLORS, PLAN_ID, I, icon, esc, dt, W, age, code, catOf, catName, formName, dayOf, dayIso,
         refresh, formsOf, catsOf, appsOf, appGoals, bankOf, appName, skillName, sourceName, appGoalsHtml, appChart, appReportHtml,
         charts, chart, lineChart, seriesOf, sectionsHtml, newAssessment, openDialog, openReport, print, printApp, areasOf, monthsOld,
-        get family() { return fam(); },
+        get family() { return fam(); }, get progress() { return prog(); }, printReport, mergedPlan, redraw: () => route(),
         setLang(value) { lang = value === 'en' ? 'en' : 'ar'; put(LANG_KEY, lang); route(); },
         forget(id) { appCache.delete(id); }
     };

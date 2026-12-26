@@ -17,7 +17,7 @@
         print: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>',
         close: '<path d="M6 6l12 12M18 6 6 18"/>', search: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/>',
         home: '<path d="M4 11.5 12 5l8 6.5M6 10v9h12v-9"/><path d="M12 16.500s-2.700-1.500-2.700-3.200a1.350 1.350 0 0 1 2.700-.7 1.350 1.350 0 0 1 2.700.7c0 1.700-2.700 3.200-2.700 3.200z"/>',
-        form: '<path d="M9 4h6v3H9zM8 5H6v15h12V5h-2"/>', chart: '<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>'
+        form: '<path d="M9 4h6v3H9zM8 5H6v15h12V5h-2"/>', chart: '<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>', day: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>'
     };
     const STATES = [['active', 'نشطة', 'Active'], ['stopped', 'توقفت', 'Stopped'], ['finished', 'انتهت', 'Finished']];
     const statusOf = c => STATES.some(s => s[0] === c.status) ? c.status : 'active';
@@ -26,12 +26,12 @@
     let picked = get(HUB_KEY, null), sel = null, view = location.hash === '#summary' ? 'summary' : 'child';
     const child = () => B()?.cases.find(c => c.id === picked?.id) || null;
     function pick(c) {
-        picked = { id: c.id, name: c.name, apps: c.apps || [], at: Date.now() }; put(HUB_KEY, picked); sel = null;
+        picked = { id: c.id, name: c.name, apps: B().family.chosen(c), at: Date.now() }; put(HUB_KEY, picked); sel = null;
         if (view !== 'child') { view = 'child'; history.replaceState(null, '', location.pathname); }
         render(); scrollTo(0, 0);
     }
     // The app's address with the child, for when the app runs in its own home-screen container (no shared storage).
-    const appHref = (app, c) => `${app.url}#hub=${encodeURIComponent(c.name)}&at=${picked?.at || Date.now()}&apps=${encodeURIComponent((c.apps || []).join(','))}`;
+    const appHref = (app, c) => `${app.url}#hub=${encodeURIComponent(c.name)}&at=${picked?.at || Date.now()}&apps=${encodeURIComponent(B().family.chosen(c).join(','))}`;
 
     // ---- Small helpers ----
     const dmy = s => B().dmy(s);
@@ -126,17 +126,17 @@
         if (b.state === 'none') return say(W('قاعدة بيانات العيادة غير متاحة الآن.', 'The clinic database is not available now.'));
         if (b.state === 'signed-out') return say(W('سجّل الدخول بحساب العيادة لعرض الأطفال.', 'Sign in with the clinic account to see the children.'), `<button type="button" class="fd-primary" data-signin>${W('تسجيل الدخول', 'Sign in')}</button>`);
         if (b.state === 'error') return say(b.esc(b.error), `<button type="button" class="fd-soft" data-retry>${W('إعادة المحاولة', 'Try again')}</button>`);
-        if (b.state !== 'ready') return say(W('جارٍ التحميل…', 'Loading…'));
+        if (b.state !== 'ready') { main.innerHTML = `<div class="hub-shell" role="status" aria-label="${W('جارٍ التحميل', 'Loading')}"><aside class="hub-side">${window.SuiteMotion?.bones(6) || ''}</aside><section class="hub-view">${window.SuiteMotion?.bones(3, true) || ''}</section></div>`; return; }
         if (view === 'summary') return summary(main);
         const c = child();
         if (!c) return say(W('اختر الطفل مرة واحدة، فيُفتح حسابه في كل تطبيقاته.', 'Choose the child once; their account opens in all their apps.'), `<button type="button" class="fd-primary" data-switch>${W('اختيار الطفل', 'Choose the child')}</button>`);
         const forms = formGroups(c), apps = b.appsOf(c);
-        if (!sel || (sel.type === 'app' ? !apps.some(g => g.app.id === sel.id) : sel.type === 'form' && !forms.some(f => f.id === sel.id))) {
+        if (!sel || (sel.type === 'progress' || sel.type === 'home' ? false : sel.type === 'app' ? !apps.some(g => g.app.id === sel.id) : sel.type === 'form' && !forms.some(f => f.id === sel.id))) {
             const used = apps.filter(g => g.sessions.length).sort((x, y) => lastDayOf(y).localeCompare(lastDayOf(x)))[0];
             sel = used ? { type: 'app', id: used.app.id } : forms[0] ? { type: 'form', id: forms[0].id } : apps[0] ? { type: 'app', id: apps[0].app.id } : null;
         }
-        main.innerHTML = `<div class="hub-shell"><aside class="hub-side" aria-label="${W('الطفل', 'Child')}">${side(c, forms, apps)}</aside>
-            <section class="hub-view" aria-live="polite">${sel?.type === 'app' ? appView(c, apps.find(g => g.app.id === sel.id)) : sel?.type === 'home' ? homeView(c) : sel ? formView(c, sel.id) : `<p class="hub-empty">${W('لا تقييمات ولا تطبيقات لهذا الطفل بعد.', 'No assessments or apps for this child yet.')}</p>`}</section></div>`;
+        (window.SuiteMotion?.handoff || ((box, html) => { box.innerHTML = html; }))(main, `<div class="hub-shell"><aside class="hub-side" aria-label="${W('الطفل', 'Child')}">${side(c, forms, apps)}</aside>
+            <section class="hub-view" aria-live="polite">${sel?.type === 'app' ? appView(c, apps.find(g => g.app.id === sel.id)) : sel?.type === 'home' ? homeView(c) : sel?.type === 'progress' ? progressView(c) : sel ? formView(c, sel.id) : `<p class="hub-empty">${W('لا تقييمات ولا تطبيقات لهذا الطفل بعد.', 'No assessments or apps for this child yet.')}</p>`}</section></div>`);
     }
     // One entry per kind of form, newest visit first.
     function formGroups(c) {
@@ -150,14 +150,17 @@
         const item = (on, attr, pic, name, date) => `<button type="button" class="hub-item" ${attr} aria-current="${on}">${pic}<span><b>${name}</b>${date ? `<small>${b.dt(date)}</small>` : ''}</span></button>`;
         return `<div class="hub-kid"><span class="hub-av">${head(c.id)}</span><span class="hub-kid-name"><b>${b.esc(c.name)}</b><small>${meta}</small></span><button type="button" class="fd-soft" data-switch>${W('تبديل', 'Switch')}</button></div>
             <div class="hub-seg" role="group" aria-label="${W('حالة الملف', 'Case state')}">${STATES.map(([k, ar, en]) => `<button type="button" data-status="${k}" aria-pressed="${st === k}">${W(ar, en)}</button>`).join('')}</div>
+            <button type="button" class="fd-primary hub-today" data-today>${W('عمل اليوم', 'Today’s work')}</button>
+            ${item(sel?.type === 'progress', 'data-progress', `<span class="hub-ic" style="--cat:#2f7a52">${svg(IC.chart)}</span>`, W('التقدّم', 'Progress'), '')}
             ${item(sel?.type === 'home', 'data-home', `<span class="hub-ic" style="--cat:#007a9c">${svg(IC.home)}</span>`, W('الأهل', 'Parents') + (b.family.unread(c).length ? ` <mark>${b.family.unread(c).length}</mark>` : ''), '')}
             <div class="hub-grp"><h2>${W('التقييمات', 'Assessments')}</h2><button type="button" class="hub-add" data-new>${W('تقييم جديد', 'New assessment')}</button></div>
             ${forms.map(f => item(sel?.type === 'form' && sel.id === f.id, `data-form="${b.esc(f.id)}"`, `<span class="hub-ic" style="--cat:${b.CATS[b.catOf(f.id)].color}">${svg(f.id === 'case-history' ? IC.form : IC.chart)}</span>`, b.esc(b.formName(f.id, f.visits[0])), b.dayOf(f.visits[0]))).join('') || `<p class="hub-none">${W('لا تقييمات بعد.', 'No assessments yet.')}</p>`}
             <div class="hub-grp"><h2>${W('التطبيقات', 'Apps')}</h2></div>
-            ${apps.map(g => item(sel?.type === 'app' && sel.id === g.app.id, `data-app="${g.app.id}"`, `<img src="${g.app.logo}" alt="" decoding="async">`, b.esc(b.appName(g.app)), lastDayOf(g))).join('') || `<p class="hub-none">${W('لم يُفتح له أي تطبيق بعد. افتحه من لوحة العيادة.', 'No apps turned on yet. Turn them on in the clinic board.')}</p>`}`;
+            ${apps.map(g => item(sel?.type === 'app' && sel.id === g.app.id, `data-app="${g.app.id}"`, `<img src="${g.app.logo}" alt="" decoding="async">`, b.esc(b.appName(g.app)), lastDayOf(g))).join('') || `<p class="hub-none">${W('لم يُفتح له أي تطبيق بعد. أضفه من «الأهل».', 'No apps turned on yet. Add them in “Parents”.')}</p>`}`;
     }
     // «الأهل»: everything that comes from home, next to the therapist's own work (dashboard/assets/family.js draws it).
     const homeView = c => `<header class="hub-head"><span class="hub-ic big" style="--cat:#007a9c">${svg(IC.home)}</span><div><h2>${B().W('الأهل', 'Parents')} · ${B().esc(c.name)}</h2><small>${B().W('ما تدرّبوا عليه في البيت، ورسائلهم', 'What they practised at home, and their messages')}</small></div></header>${B().family.tab(c)}`;
+    const progressView = c => `<header class="hub-head"><span class="hub-ic big" style="--cat:#2f7a52">${svg(IC.chart)}</span><div><h2>${B().W('التقدّم', 'Progress')} · ${B().esc(c.name)}</h2><small>${B().W('كل التطبيقات والتقييمات وجلسات العيادة', 'All the apps, assessments and clinic sessions')}</small></div></header>${B().progress.view(c)}`;
     const LEVEL = { easy: ['سهل', 'easy'], moderate: ['متوسط', 'moderate'], advanced: ['متقدم', 'advanced'] };
     function appView(c, g) {
         const b = B(), W = b.W; if (!g) return '';
@@ -214,7 +217,7 @@
         const areas = new Map();
         for (const c of cases) {
             const set = new Set(b.catsOf(c.id).filter(k => k !== 'history' && k !== 'other'));
-            for (const id of c.apps || []) { const k = b.areasOf(id)[0]; if (k && k !== 'other') set.add(k); }
+            for (const id of b.family.chosen(c)) { const k = b.areasOf(id)[0]; if (k && k !== 'other') set.add(k); }
             for (const k of set) areas.set(k, (areas.get(k) || 0) + 1);
         }
         const keys = []; for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); keys.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); }
@@ -296,6 +299,82 @@
         return `<section class="hub-card"><h3>${W('الأهداف التي عُمل عليها', 'Goals worked on')} <small>${W('الخط المتقطع:', 'Dashed line:')} <bdi dir="ltr">80%</bdi></small></h3>${goals.length ? beforeNow(goals) : `<p class="hub-note">${W('لا قياس للأهداف في هذا اليوم.', 'No goal measured on this day.')}</p>`}</section>
             <section class="hub-card"><h3>${W('الألعاب', 'Games')}</h3><table class="hub-log"><thead><tr><th>${W('اللعبة', 'Game')}</th><th>${W('الكلمات', 'Words')}</th><th>${W('احتاج مساعدة', 'Needed help')}</th><th>${W('الصحيح', 'Correct')}</th></tr></thead><tbody>${rows}</tbody></table></section>`;
     }
+    // ---- «عمل اليوم»: one day's work in every app and in the clinic plan, as one message or one PDF ----
+    function workOf(c, d) {
+        const b = B(), all = b.appsOf(c).map(g => ({ ...g, sessions: g.sessions.filter(s => day(s.date) === d) })).filter(g => g.sessions.length);
+        // With the therapist; a day practised only at home still shows, as what was done at home.
+        const mine = all.map(g => ({ ...g, sessions: g.sessions.filter(s => !b.family.atHome(s)) })).filter(g => g.sessions.length);
+        return { apps: mine.length ? mine : all, home: !mine.length && !!all.length, clinic: b.mergedPlan(c).plan.sessions.filter(s => s.date === d) };
+    }
+    function workDays(c) { const b = B(); return [...new Set([...b.appsOf(c).flatMap(g => g.sessions.map(s => day(s.date))), ...b.mergedPlan(c).plan.sessions.map(s => s.date)])].filter(Boolean).sort().reverse(); }
+    const firstName = c => String(c.name || '').trim().split(/\s+/)[0];
+    // The same goal can be measured in several games on one day: once each, the least sure first.
+    function goalsOn(c, work, d) {
+        const F = B().family, seen = new Set(), out = [];
+        for (const g of work.apps) for (const r of dayGoals(B().appsOf(c).find(x => x.app.id === g.app.id) || g, d)) { const text = F.plain(r.text); if (!text || seen.has(text)) continue; seen.add(text); out.push({ ...r, text, app: g.app }); }
+        const plan = B().mergedPlan(c).plan; for (const s of work.clinic) for (const [id, v] of Object.entries(s.scores || {})) { const goal = plan.goals.find(x => x.id === id), text = goal && F.plain(goal.text); if (!text || seen.has(text)) continue; seen.add(text); const h = plan.sessions.filter(x => x.date < d && x.scores?.[id] != null).sort((a, b) => a.date.localeCompare(b.date)); out.push({ text, long: '', before: h.length ? Number(h.at(-1).scores[id]) : null, now: Number(v), app: null }); }
+        return out;
+    }
+    const helpWords = work => [...new Set(work.apps.flatMap(g => { const map = wordNames(g.app); return g.sessions.flatMap(s => recordsOf(s).filter(missed).map(r => nameOf(map, keyOf(r)))); }).filter(Boolean))].slice(0, 10);
+    const gamesOf = g => [...new Set(g.sessions.map(s => B().sourceName(g.app, s)))];
+    // A test inside an app is named for the parents by the skill alone.
+    const forHome = name => name.replace(/^(اختبار|فحص)\s+/, '').replace(/\s+(test|screening)$/i, '');
+    const homeTips = work => HOME_TIPS[work.apps.some(g => B().areasOf(g.app.id)[0] === 'language') ? 'language' : 'other'].slice(0, 2);
+    function dayMessage(c, d, ml) {
+        const T = (ar, en) => ml === 'en' ? en : ar, work = workOf(c, d), goals = goalsOn(c, work, d), words = helpWords(work), today = d === new Date().toISOString().slice(0, 10), name = firstName(c);
+        const app = g => ml === 'en' ? g.app.en || g.app.name : g.app.ar || g.app.name;
+        return [T('مرحباً،', 'Hello,'), '', work.home ? T(`تدريب ${name} في البيت (${dmy(d)}):`, `${name}’s practice at home (${dmy(d)}):`) : T(`ما تدرّبنا عليه مع ${name}${today ? ' اليوم' : ''} (${dmy(d)}):`, `What we practised with ${name}${today ? ' today' : ''} (${dmy(d)}):`),
+            ...work.apps.map(g => `- ${app(g)}: ${[...new Set(gamesOf(g).map(forHome))].join(ml === 'en' ? ', ' : '، ')}`), ...work.clinic.filter(s => s.activity).map(s => `- ${s.activity}`),
+            ...(goals.length ? ['', T('الهدف:', 'The goal:'), ...goals.slice(0, 4).map(g => `- ${g.text}`)] : []),
+            ...(words.length ? ['', `${T('كلمات نعيدها في البيت:', 'Words to repeat at home:')} ${words.join(ml === 'en' ? ', ' : '، ')}`] : []),
+            '', T('في البيت:', 'At home:'), ...homeTips(work).map(t => `- ${T(...t)}`), '', T('أحمد غانم', 'Ahmad Ghanem')].join('\n');
+    }
+    function todaySheet(c) {
+        const b = B(), W = b.W, days = workDays(c); let d = days.find(x => x === new Date().toISOString().slice(0, 10)) || days.find(x => !workOf(c, x).home) || days[0], who = 'parents', ml = b.lang, text = '';
+        if (!d) return openSheet(`<header class="hub-sheet-head"><h2 id="hub-sheet-title">${W('عمل اليوم', 'Today’s work')} · ${b.esc(c.name)}</h2>${closeBtn()}</header><p class="hub-note">${W('لا جلسات بعد. تظهر هنا بعد أول جلسة في أي تطبيق.', 'No sessions yet. They show here after the first session in any app.')}</p>`);
+        const today = new Date().toISOString().slice(0, 10), access = b.family.accessOf(c);
+        const draw = (fresh = true) => {
+            if (fresh) text = dayMessage(c, d, ml);
+            const work = workOf(c, d);
+            openSheet(`<header class="hub-sheet-head"><h2 id="hub-sheet-title">${d === today ? W('عمل اليوم', 'Today’s work') : W('آخر عمل', 'Latest work')} · ${b.esc(c.name)}</h2>${closeBtn()}</header>
+                <div class="hub-per"><div class="hub-seg" role="group" aria-label="${W('اليوم', 'Day')}">${[...new Set([d, ...days.slice(0, narrow() ? 4 : 6)])].sort().reverse().map(x => `<button type="button" data-d="${x}" aria-pressed="${x === d}">${x === today ? W('اليوم', 'Today') : `<bdi dir="ltr">${Number(x.slice(8))}/${Number(x.slice(5, 7))}</bdi>`}</button>`).join('')}</div>
+                    <div class="hub-seg" role="group" aria-label="${W('لمن', 'For')}">${[['parents', W('للأهل', 'For the parents')], ['center', W('للمركز', 'For the centre')]].map(([k, n]) => `<button type="button" data-w="${k}" aria-pressed="${who === k}">${n}</button>`).join('')}</div>
+                    ${who === 'parents' ? `<div class="hub-seg" role="group" aria-label="${W('لغة الرسالة', 'Message language')}"><button type="button" data-l="ar" aria-pressed="${ml === 'ar'}" lang="ar">العربية</button><button type="button" data-l="en" aria-pressed="${ml === 'en'}" lang="en">English</button></div>` : ''}</div>
+                ${work.home ? `<p class="hub-note">${W('هذا اليوم تدرّبوا في البيت فقط.', 'This day was practice at home only.')}</p>` : ''}
+                ${who === 'parents' ? `<textarea class="hub-text" rows="14" dir="${ml === 'en' ? 'ltr' : 'rtl'}" lang="${ml}" aria-label="${W('الرسالة، ويمكنك تعديلها', 'The message; you can edit it')}">${b.esc(text)}</textarea>
+                    <div class="hub-acts"><button type="button" class="fd-primary" data-a="home" ${access === 'none' ? 'disabled' : ''}>${W('إلى لوحة الأهل', 'To the parents’ board')}</button><button type="button" class="fd-soft" data-a="wa">${W('واتساب', 'WhatsApp')}</button>${navigator.share ? `<button type="button" class="fd-soft" data-a="share">${W('مشاركة', 'Share')}</button>` : ''}<button type="button" class="fd-soft" data-a="copy">${W('نسخ', 'Copy')}</button><button type="button" class="fd-soft" data-a="pdf">PDF</button></div>
+                    <p class="hub-note" role="status" data-say>${access === 'none' ? W('لوحة الأهل غير مفتوحة بعد. اخترها من «الأهل».', 'The parents’ board is not open yet. Set it up in “Parents”.') : access === 'ok' ? '' : W('لوحة الأهل مقفلة الآن: تظهر الرسالة حين تُفتح.', 'The parents’ board is locked now: the message shows when it opens.')}</p>`
+                    : `<div class="hub-center">${centerBody(c, work, d)}</div><div class="hub-acts"><button type="button" class="fd-primary" data-a="pdf">PDF</button></div>`}`, true);
+            const s = sheet(), box = s.querySelector('textarea'), say = v => { const p = s.querySelector('[data-say]'); if (p) p.textContent = v; }; if (box) { const fit = () => { box.style.height = 'auto'; box.style.height = box.scrollHeight + 4 + 'px'; }; fit(); box.oninput = () => { text = box.value; fit(); }; }
+            s.querySelectorAll('[data-d]').forEach(x => { x.onclick = () => { d = x.dataset.d; draw(); }; }); s.querySelectorAll('[data-w]').forEach(x => { x.onclick = () => { who = x.dataset.w; draw(false); }; }); s.querySelectorAll('[data-l]').forEach(x => { x.onclick = () => { ml = x.dataset.l; draw(); }; });
+            s.querySelectorAll('[data-a]').forEach(x => { x.onclick = async () => {
+                const a = x.dataset.a;
+                if (a === 'home') { try { await window.SuiteMotion.busy(x, () => b.family.sendHome(c, text, d), W('وصلت إلى لوحة الأهل', 'It is on the parents’ board')); say(W('وصلت إلى لوحة الأهل.', 'It is on the parents’ board.')); } catch (e) { say(b.C.explain?.(e) || W('تعذّر الإرسال.', 'Could not send.')); } }
+                if (a === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+                if (a === 'share') navigator.share({ text }).catch(() => {});
+                if (a === 'copy') { try { await navigator.clipboard.writeText(text); say(W('نُسخت.', 'Copied.')); } catch { box?.select(); } }
+                if (a === 'pdf') { s.close(); printToday(c, d, who, text); }
+            }; });
+        };
+        draw();
+    }
+    function centerBody(c, work, d) {
+        const b = B(), W = b.W, goals = goalsOn(c, work, d);
+        return `${goals.length ? `<section class="hub-card"><h3>${W('الأهداف التي عُمل عليها', 'Goals worked on')} <small>${W('الخط المتقطع:', 'Dashed line:')} <bdi dir="ltr">80%</bdi></small></h3>${beforeNow(goals)}</section>` : ''}
+            <section class="hub-card"><h3>${W('الأنشطة', 'Activities')}</h3><table class="hub-log"><thead><tr><th>${W('التطبيق', 'App')}</th><th>${W('اللعبة', 'Game')}</th><th>${W('احتاج مساعدة', 'Needed help')}</th><th>${W('الصحيح', 'Correct')}</th></tr></thead><tbody>
+            ${work.apps.flatMap(g => { const map = wordNames(g.app); return g.sessions.map(s => { const help = [...new Set(recordsOf(s).filter(missed).map(r => nameOf(map, keyOf(r))).filter(Boolean))]; return `<tr><td>${b.esc(b.appName(g.app))}</td><td>${b.esc(b.sourceName(g.app, s))}</td><td>${b.esc(help.slice(0, 8).join('، ')) || '—'}</td><td>${pct(b.A.scoreOf(s))}</td></tr>`; }); }).join('')}
+            ${work.clinic.map(s => `<tr><td>${W('العيادة', 'Clinic')}</td><td>${b.esc(s.activity || '—')}</td><td>${b.esc(s.note || '—')}</td><td>—</td></tr>`).join('')}</tbody></table></section>`;
+    }
+    function printToday(c, d, who, text) {
+        const b = B(), W = b.W, parents = who === 'parents', work = workOf(c, d), goals = goalsOn(c, work, d), F = b.family, STAGE = [W('بدأنا', 'Started'), W('نتقدّم', 'Moving on'), W('اقتربنا', 'Nearly there')];
+        // For the parents: the message as sent, and each goal's place in words, never a percentage.
+        const steps = goals.length ? `<h2>${W('أين وصلنا', 'Where we are')}</h2><ul class="hub-steps">${goals.slice(0, 6).map(g => { const n = F.stage(g.now); return `<li><span dir="auto">${b.esc(g.text)}</span><span class="hub-step" role="img" aria-label="${STAGE[n - 1]}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span><b>${STAGE[n - 1]}</b></li>`; }).join('')}</ul>` : '';
+        const title = W('عمل يوم', 'Work of') + ' ' + dmy(d);
+        paper(`${c.name} - ${title}`, `<header><img src="../dashboard/assets/logo-128.webp" alt=""><div><h1>${title}</h1><p>${parents ? W('للأهل', 'For the parents') : W('للمركز', 'For the centre')} · SLP. AhmadGhanem</p></div></header>
+            <table class="kv">${[[W('الاسم', 'Name'), b.esc(c.name)], [W('العمر', 'Age'), b.esc(b.age(c.birth))], [W('التاريخ', 'Date'), b.dt(d)]].filter(r => r[1]).map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>
+            ${parents ? `<div class="hub-letter" dir="auto">${b.esc(text)}</div>${steps}` : centerBody(c, work, d)}`);
+    }
+
     // Print: for the parents (plain) or for the centre (full), and the period.
     function printSheet(what) {
         const b = B(), W = b.W, c = child(), saved = get(PRINT_KEY, {}); let who = saved.who || 'parents', period = saved.period || 'month';
@@ -320,8 +399,8 @@
         draw();
     }
     const since = period => period === 'month' ? new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10) : '';
-    const HOME_TIPS = { language: [['سمّوا الأشياء حولكم في أثناء اللعب والطعام والحمّام.', 'Name the things around you during play, meals and bath time.'], ['اقرؤوا معه كتاباً مصوّراً كل يوم وسمّوا صوره.', 'Read a picture book together every day and name the pictures.'], ['حين يقول كلمة، كرّروها وزيدوا عليها كلمة واحدة.', 'When the child says a word, say it back and add one word.'], ['امدحوا كل محاولة، ولا تطلبوا إعادة الكلمة مرات كثيرة.', 'Praise every try, and do not ask for the word again and again.']],
-        other: [['تدرّبوا على ما في هذا التقرير دقائق قليلة كل يوم.', 'Practise what is in this report for a few minutes every day.'], ['امدحوا كل محاولة.', 'Praise every try.']] };
+    const HOME_TIPS = { language: [['سمّوا الأشياء حولكم في أثناء اللعب والطعام والحمّام.', 'Name the things around you during play, meals and bath time.'], ['اقرؤوا معاً كتاباً مصوّراً كل يوم وسمّوا صوره.', 'Read a picture book together every day and name the pictures.'], ['بعد كل كلمة تسمعونها، كرّروها وزيدوا عليها كلمة واحدة.', 'After each word you hear, say it back and add one word.'], ['امدحوا كل محاولة، ولا تطلبوا إعادة الكلمة مرات كثيرة.', 'Praise every try, and do not ask for the word again and again.']],
+        other: [['أعيدوا هذا التدريب دقائق قليلة كل يوم.', 'Repeat this practice for a few minutes every day.'], ['امدحوا كل محاولة.', 'Praise every try.']] };
     function printNow(c, what, who, period) {
         const b = B(), W = b.W, parents = who === 'parents', esc = b.esc, from = since(period);
         let title = '', body = '';
@@ -427,12 +506,14 @@
         if (!c) return;
         const st = t.closest('[data-status]'); if (st) return setStatus(c, st.dataset.status);
         if (t.closest('[data-new]')) return b.newAssessment(c);
+        if (t.closest('[data-today]')) return todaySheet(c);
+        if (t.closest('[data-progress]')) { sel = { type: 'progress' }; render(); return narrow() && $('.hub-view')?.scrollIntoView({ block: 'start' }); }
         if (t.closest('[data-home]')) { sel = { type: 'home' }; render(); return narrow() && $('.hub-view')?.scrollIntoView({ block: 'start' }); }
         const f = t.closest('[data-form]'); if (f) { sel = { type: 'form', id: f.dataset.form }; render(); return narrow() && $('.hub-view')?.scrollIntoView({ block: 'start' }); }
         const a = t.closest('[data-app]'); if (a) { sel = { type: 'app', id: a.dataset.app }; render(); return narrow() && $('.hub-view')?.scrollIntoView({ block: 'start' }); }
         const d = t.closest('tr[data-day]'); if (d && sel?.type === 'app') return daySheet(c, b.appsOf(c).find(g => g.app.id === sel.id), d.dataset.day);
         const pd = t.closest('[data-print-day]'); if (pd) return printSheet({ kind: 'day', app: sel.id, day: pd.dataset.printDay });
-        if (t.closest('[data-print-report]') && sel) return printSheet({ kind: sel.type, id: sel.id });
+        if (t.closest('[data-print-report]') && sel && (sel.type === 'app' || sel.type === 'form')) return printSheet({ kind: sel.type, id: sel.id });
     });
     document.addEventListener('keydown', event => { const row = event.target.closest?.('tr[data-day]'); if (row && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); row.click(); } });
     const narrow = () => matchMedia('(max-width: 899px)').matches;

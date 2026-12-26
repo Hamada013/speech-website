@@ -4,7 +4,10 @@
      document, so the database rules stay as they are. It holds plain goals (now / achieved / next), minutes at home and
      the last note for home. It never holds a percentage, a test result or an assessment.
    - Parents to clinic: records/family_{phone} (their notes), next to the progress their apps already send.
-   - The message to parents holds one address, the board's, with the child's name and number.
+   - The message to parents holds one private link. It opens the board signed in; the apps opened from the board are
+     signed in too. There is no name, number or password to type (decided 2026-12-26).
+   - The switches of the parents' access: all of it, or one app. Locked, their screens say «مقفل الآن» and the database
+     refuses their phones; switched on again, everything opens by itself with the same link.
    Used by the clinic board (dashboard.js) and «عيادتي» (hub.js). */
 window.FDFamily = api => {
     'use strict';
@@ -14,6 +17,8 @@ window.FDFamily = api => {
     const noon = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
     const hash = text => { let h = 5381; for (let i = 0; i < text.length; i++) h = (h * 33 ^ text.charCodeAt(i)) >>> 0; return h.toString(36) + ':' + text.length; };
     const records = c => api.records(c.id) || [];
+    // The apps chosen for the child: open for the parents (apps) or locked for now (locked). The therapist always has them all.
+    const chosen = c => [...new Set([...(c.apps || []), ...(c.locked || [])])];
 
     // ---- What the parents see ----
     // A stage in words, not a percentage: 1 started, 2 moving forward, 3 close.
@@ -49,13 +54,15 @@ window.FDFamily = api => {
     function build(c) {
         const old = c.family || {}, note = homeNote(c), out = { v: 1, time: minutes(c), visit: lastVisit(c) };
         if (old.off) out.off = true; else Object.assign(out, goalsFor(c));
-        if (note) out.note = note;
+        // The newest of the two: a note sent from inside an app, or the day's message sent from «عيادتي».
+        const mine = old.note?.hub ? old.note : null, latest = mine && String(mine.at).localeCompare(String(note?.at || '')) > 0 ? mine : note;
+        if (latest) out.note = latest;
         if (old.read) out.read = old.read;
         return out;
     }
 
     // ---- Sending it: after every load, for each child whose parents can open the board ----
-    const open = c => (c.apps || []).length && c.until && Date.parse(c.until) > Date.now(), sent = new Map();
+    const open = c => chosen(c).length && c.until && Date.parse(c.until) > Date.now(), sent = new Map();
     async function write(c, value) {
         c.family = value;
         if (api.demo) return;
@@ -85,6 +92,7 @@ window.FDFamily = api => {
     const MOOD = { good: ['ممتاز', 'Great'], ok: ['جيد', 'Good'], hard: ['صعب قليلاً', 'A bit hard'], ask: ['لدينا سؤال', 'A question'] };
     const notes = c => records(c).filter(r => r.app === 'family').flatMap(r => r.child?.notes || []).filter(n => n?.at).sort((a, b) => b.at.localeCompare(a.at));
     const unread = c => notes(c).filter(n => n.at > (c.family?.read || ''));
+    const hearts = c => Object.assign({}, ...records(c).filter(r => r.app === 'family').map(r => r.child?.hearts || {}));
     const opened = c => records(c).filter(r => r.app === 'family').map(r => String(r.child?.opened || '')).sort().pop() || '';
 
     // ---- «الأهل»: a tab of the case file, next to «التقييمات» and «التدخل», and a line in «عيادتي» ----
@@ -133,12 +141,29 @@ window.FDFamily = api => {
             ${rows.length ? `<h3 class="fd-h3">${T('الجلسات في البيت', 'Sessions at home')} <small>${rows.length}</small></h3>${sessionsTable(paper ? rows.slice(0, 60) : rows.slice(0, 8), paper)}${!paper && rows.length > 8 ? `<details class="fd-done"><summary>${W('الأقدم', 'Older')} <b>${rows.length - 8}</b></summary>${sessionsTable(rows.slice(8), false)}</details>` : ''}` : ''}`;
     }
     const noteRow = (c, n) => `<li class="${n.at > (c.family?.read || '') ? 'new' : ''}"><span><b>${esc(W(...(MOOD[n.mood] || ['ملاحظة', 'Note'])))}</b><small>${dt(n.at.slice(0, 10))}</small></span>${n.text ? `<p dir="auto">${esc(n.text)}</p>` : ''}</li>`;
+    // ---- The parents' access: one switch for everything, one for each app, the period, and the phones ----
+    const accessOf = c => !c.until || !chosen(c).length ? 'none' : Date.parse(c.until) < Date.now() ? 'ended' : c.paused ? 'paused' : 'ok';
+    const toggle = (on, attr, label, id, off = false) => `<button type="button" class="sm-switch" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-sm="${esc(id)}" ${attr} ${off ? 'disabled' : ''}><i></i></button>`;
+    function accessCard(c) {
+        const st = accessOf(c), until = c.until ? String(c.until).slice(0, 10) : '', ids = chosen(c), list = api.APP_LIST.filter(a => ids.includes(a.id)), rest = api.APP_LIST.filter(a => !ids.includes(a.id)), showsGoals = !c.family?.off;
+        const phones = (api.devs || []).filter(d => !d.all && (d.children || []).includes(c.id)), ROLE = { therapist: W('المعالج', 'Therapist'), parents: W('الأهل', 'Parents'), other: W('معالج آخر', 'Other therapist') };
+        const say = { none: !ids.length ? W('اختر التطبيقات أولاً، ثم مدة الحساب.', 'Choose the apps first, then the period.') : W('اختر مدة الحساب ليعمل الرابط.', 'Choose the period so the link works.'), ended: W(`انتهت المدة في ${dt(until)}. اختر مدة جديدة.`, `The period ended on ${dt(until)}. Choose a new one.`),
+            paused: W('مقفل: يرى الأهل «اللوحة مقفلة الآن». كل ما تدرّبوا عليه محفوظ.', 'Locked: the parents see “locked for now”. Everything they practised is kept.'), ok: W(`مفتوح بالرابط الخاص حتى ${dt(until)}`, `Open with the private link until ${dt(until)}`) }[st];
+        return `<section class="fd-card fm-card fm-access" aria-labelledby="fm-h"><header class="fd-card-head"><h3 id="fm-h">${W('لوحة الأهل', 'The parents’ board')}</h3><span class="fm-acts"><button type="button" class="fd-primary" data-fm-share>${W('مشاركة مع الأهل', 'Share with parents')}</button>${api.demo || st === 'none' ? '' : `<a class="fd-soft" href="${api.SITE}apps/#preview=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">${W('معاينة', 'Preview')}</a>`}<button type="button" class="fd-soft" data-fm-pdf>PDF</button></span></header>
+            <div class="fm-line fm-main" data-state="${st}"><span><b>${W('دخول الأهل', 'Parents’ access')}</b><small>${say}</small></span>${toggle(st === 'ok', 'data-fm-access', W('دخول الأهل', 'Parents’ access'), `access-${c.id}`, st === 'none' || st === 'ended')}</div>
+            <div class="fm-line"><span id="fm-months"><b>${W('مدة الحساب', 'Account period')}</b></span><div class="fd-seg2" role="group" aria-labelledby="fm-months">${[3, 6, 9, 12].map(m => `<button type="button" data-fm-months="${m}" aria-pressed="${!!c.until && c.months === m}">${api.monthsLabel(m)}</button>`).join('')}</div></div>
+            <div class="fm-line"><span><b>${W('الأهداف والخطة', 'Goals and plan')}</b><small>${showsGoals ? W('يراها الأهل بكلام بسيط، بلا نسب ولا نتائج.', 'The parents see them in plain words, with no percentages or results.') : W('مخفية عن الأهل.', 'Hidden from the parents.')}</small></span>${toggle(showsGoals, `data-fm-off="${showsGoals ? 1 : ''}"`, W('يرى الأهل الأهداف والخطة', 'Parents see the goals and the plan'), `goals-${c.id}`)}</div>
+            <h4 class="fd-h4">${W('التطبيقات', 'Apps')} <b>${list.length || ''}</b></h4>
+            ${list.length ? `<ul class="fm-apps">${list.map(a => { const on = (c.apps || []).includes(a.id); return `<li class="${on ? '' : 'off'}"><img src="${a.logo}" alt="" width="44" height="44" decoding="async"><span><b>${esc(appLabel(a))}</b><small>${on ? W('مفتوح', 'Open') : W('مقفل الآن', 'Locked for now')}</small></span>${toggle(on, `data-fm-app="${a.id}"`, W(`${appLabel(a)} عند الأهل`, `${appLabel(a)} for the parents`), `app-${c.id}-${a.id}`)}</li>`; }).join('')}</ul>` : ''}
+            ${rest.length ? `<details class="fd-done fm-rest" ${list.length ? '' : 'open'}><summary>${W('إضافة تطبيق', 'Add an app')} <b>${rest.length}</b></summary><div class="fd-apps">${rest.map(a => `<button type="button" class="fd-app" data-fm-add="${a.id}">${esc(appLabel(a))}</button>`).join('')}</div></details>` : ''}
+            ${phones.length ? `<details class="fd-done fm-phones"><summary>${W('الهواتف التي دخلت', 'Phones signed in')} <b>${phones.length}</b></summary><ul>${phones.map(d => `<li><span><b>${esc(ROLE[d.role] || d.label || W('هاتف', 'Phone'))}</b><small>${d.joined ? `${W('منذ', 'since')} ${dt(String(d.joined).slice(0, 10))}` : ''}</small></span><button type="button" class="fd-soft fd-danger" data-fm-phone="${esc(d.id)}" data-hold="${W('اضغط مطولاً', 'Press and hold')}">${W('فصل', 'Unlink')}</button></li>`).join('')}</ul></details>` : ''}</section>`;
+    }
+    const appLabel = a => W(a.ar, a.en);
     function tab(c) {
-        const list = notes(c), fresh = unread(c).length, off = !!c.family?.off, on = (c.apps || []).length && c.until && Date.parse(c.until) > Date.now();
-        return `<div class="fm"><section class="fd-card fm-card" aria-labelledby="fm-h"><header class="fd-card-head"><h3 id="fm-h">${W('لوحة الأهل', 'The parents’ board')}</h3><span class="fm-acts">${api.demo || !on ? '' : `<a class="fd-soft" href="${api.SITE}apps/#preview=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">${W('معاينة', 'Preview')}</a>`}<button type="button" class="fd-soft" data-fm-share>${W('مشاركة مع الأهل', 'Share with parents')}</button><button type="button" class="fd-soft" data-fm-pdf>PDF</button></span></header>
-                ${on ? '' : `<p class="fd-temp">${W('اللوحة مقفلة: اختر التطبيقات ومدة الحساب في تبويب «التدخل».', 'The board is locked: choose the apps and the account period in the Intervention tab.')}</p>`}
-                <div class="fm-see"><small id="fm-see">${W('يرى الأهل الأهداف والخطة (بلا نسب ولا نتائج)', 'Parents see the goals and the plan (no percentages, no results)')}</small><div class="fd-seg2" role="group" aria-labelledby="fm-see"><button type="button" data-fm-off="" aria-pressed="${!off}">${W('نعم', 'Yes')}</button><button type="button" data-fm-off="1" aria-pressed="${off}">${W('لا', 'No')}</button></div></div></section>
+        const list = notes(c), fresh = unread(c).length, home = c.family?.note, liked = home && hearts(c)[home.at || home.on];
+        return `<div class="fm">${accessCard(c)}
             <section class="fd-card fm-card" aria-labelledby="fm-n"><header class="fd-card-head"><h3 id="fm-n">${W('رسائل الأهل', 'Messages from the parents')} <small>${list.length || ''}</small></h3>${fresh ? `<button type="button" class="fd-soft" data-fm-read>${W('قرأتها', 'Mark as read')}</button>` : ''}</header>
+                ${liked ? `<p class="fm-liked">${window.SuiteMotion ? `<span aria-pressed="true">${window.SuiteMotion.heart()}</span>` : ''}${W(`قرأ الأهل ملاحظة البيت (${dt(String(home.on || home.at).slice(0, 10))}) وشكروك`, `The parents read the note for home (${dt(String(home.on || home.at).slice(0, 10))}) and thank you`)}</p>` : ''}
                 ${list.length ? `<ul class="fm-notes">${list.slice(0, 5).map(n => noteRow(c, n)).join('')}</ul>${list.length > 5 ? `<details class="fd-done"><summary>${W('الأقدم', 'Older')} <b>${list.length - 5}</b></summary><ul class="fm-notes">${list.slice(5).map(n => noteRow(c, n)).join('')}</ul></details>` : ''}` : `<p class="fd-note">${W('لا رسائل بعد. تصل هنا حين يكتب الأهل من لوحتهم.', 'No messages yet. They arrive here when the parents write from their board.')}</p>`}</section>
             ${homeReport(c)}</div>`;
     }
@@ -147,6 +172,17 @@ window.FDFamily = api => {
     const news = c => unread(c).length ? `<section class="fd-card fm-card" aria-label="${W('رسالة جديدة من الأهل', 'New message from the parents')}"><header class="fd-card-head"><h3>${W('رسالة جديدة من الأهل', 'New message from the parents')}</h3><button type="button" class="fd-soft" data-fm-read>${W('قرأتها', 'Mark as read')}</button></header><ul class="fm-notes">${unread(c).map(n => noteRow(c, n)).join('')}</ul></section>` : '';
     async function click(c, t) {
         if (t.closest('[data-fm-share]')) { share(c); return true; } if (t.closest('[data-fm-pdf]')) { api.printReport(c, 'العمل في البيت مع الأهل', report(c)); return true; }
+        const fail = e => alert(api.C.explain?.(e) || W('تعذّر الحفظ.', 'Could not save.'));
+        // Shown at once, saved after; when the save fails, everything goes back as it was.
+        const change = async (next, save) => { const old = Object.fromEntries(Object.keys(next).map(k => [k, c[k]])); Object.assign(c, next); api.forget(c.id); api.redraw(); try { await save(); publish(); } catch (e) { Object.assign(c, old); api.forget(c.id); fail(e); } api.redraw(); return true; };
+        const access = t.closest('[data-fm-access]'), one = t.closest('[data-fm-app]'), add = t.closest('[data-fm-add]'), months = t.closest('[data-fm-months]'), phone = t.closest('[data-fm-phone]');
+        if (access) { const on = !!c.paused; return change({ paused: !on }, () => api.C.setAccess(c, on)); }
+        if (one || add) {
+            const id = one?.dataset.fmApp || add.dataset.fmAdd, on = !!add || !(c.apps || []).includes(id), apps = on ? [...(c.apps || []), id] : (c.apps || []).filter(x => x !== id), locked = on ? (c.locked || []).filter(x => x !== id) : [...(c.locked || []), id];
+            return change({ apps, locked }, () => api.C.setApps(c.id, apps, locked));
+        }
+        if (months) { const m = Number(months.dataset.fmMonths); months.disabled = true; try { c.until = await api.C.setUntil(c, m); c.months = m; publish(); } catch (e) { fail(e); } api.redraw(); return true; }
+        if (phone) { phone.disabled = true; try { await api.C.removeDevice(phone.dataset.fmPhone); api.devs = api.devs.filter(d => d.id !== phone.dataset.fmPhone); } catch (e) { fail(e); } api.redraw(); return true; }
         const off = t.closest('[data-fm-off]'), mark = t.closest('[data-fm-read]'); if (!off && !mark) return false;
         const before = c.family, value = { ...(c.family || {}), hash: '', updated: new Date().toISOString() };
         if (mark) { value.read = notes(c)[0]?.at || value.read; mark.disabled = true; }
@@ -156,31 +192,38 @@ window.FDFamily = api => {
         api.redraw(); return true;
     }
 
-    // ---- «مشاركة مع الأهل»: one address, the board's, then the name and the number they type there ----
-    const LTR = '\u200E';
-    function message(c, ml) {
-        const number = String(c.code || '').replace(/\D/g, ''), until = c.until ? dmy(String(c.until).slice(0, 10)) : '';
+    // ---- «مشاركة مع الأهل»: one private link that opens everything, nothing to type ----
+    // The link stands alone on its line, with nothing before or after it: an invisible direction mark next to it became
+    // part of the address in WhatsApp, and the first message sent to parents opened «404» (26/12/2026).
+    const linkOf = link => `${BOARD}#k=${link}`;
+    function message(c, ml, link) {
+        const until = c.until ? dmy(String(c.until).slice(0, 10)) : '';
         return ml === 'en'
-            ? ['Hello,', '', `This is ${c.name}’s board: the apps, the goals and the practice time at home, all in one place.`, '', 'Open:', BOARD, '', 'Child’s name:', c.name, '', 'Child number:', number, '', 'Valid until:', until].join('\n')
-            : ['مرحباً،', '', `هذه لوحة ${c.name}: التطبيقات والأهداف ووقت التدريب في البيت، في مكان واحد.`, '', 'افتحوا الرابط:', LTR + BOARD + LTR, '', 'اسم الطفل:', c.name, '', 'رقم الطفل:', LTR + number + LTR, '', 'صالح حتى:', LTR + until + LTR].join('\n');
+            ? ['Hello,', '', `This is ${c.name}’s board: the apps, the goals and the practice time at home, all in one place.`, '', 'Just open the link. The board opens by itself, with nothing to type:', linkOf(link), '', 'A new app shows there by itself when I add it.', 'The link is for your family only. Please do not forward it.', ...(until ? ['', `Valid until ${until}`] : [])].join('\n')
+            : ['مرحباً،', '', `هذه لوحة ${c.name}: التطبيقات والأهداف ووقت التدريب في البيت، في مكان واحد.`, '', 'افتحوا الرابط فقط. تُفتح اللوحة وحدها، دون كتابة أي شيء:', linkOf(link), '', 'كل تطبيق جديد أضيفه يظهر فيها وحده.', 'الرابط لعائلتكم فقط، فلا ترسلوه لأحد.', ...(until ? ['', `صالح حتى ${until}`] : [])].join('\n');
     }
     async function share(c) {
         const title = W('مشاركة مع الأهل', 'Share with parents'), dialog = api.dialog, ok = `<footer><button type="button" class="fd-primary" data-close>${W('حسناً', 'OK')}</button></footer>`;
-        if (!(c.apps || []).length || !c.until) return api.openDialog(`<h2 id="fd-dialog-title">${title}</h2><p>${!(c.apps || []).length ? W('اختر أولاً التطبيقات التي يظهر فيها الطفل.', 'First choose the apps the child appears in.') : W('اختر أولاً مدة الحساب (3 أو 6 أو 9 أو 12 شهراً).', 'First choose the account period (3, 6, 9 or 12 months).')}</p>${ok}`);
+        if (!chosen(c).length || !c.until || Date.parse(c.until) < Date.now()) return api.openDialog(`<h2 id="fd-dialog-title">${title}</h2><p>${!chosen(c).length ? W('اختر أولاً التطبيقات التي يظهر فيها الطفل.', 'First choose the apps the child appears in.') : W('اختر أولاً مدة الحساب (3 أو 6 أو 9 أو 12 شهراً).', 'First choose the account period (3, 6, 9 or 12 months).')}</p>${ok}`);
         api.openDialog(`<h2 id="fd-dialog-title">${title}</h2><p>${W('جارٍ التجهيز…', 'Getting it ready…')}</p>`);
         try {
-            await api.C.ticket(c);
-            const link = `${api.SITE}apps/#c=${String(c.code || '').replace(/\D/g, '')}&n=${encodeURIComponent(c.name)}`, qr = await api.qrSvg(link).catch(() => '');
+            let link = await api.C.ticket(c), qr = await api.qrSvg(linkOf(link)).catch(() => '');
             let ml = api.lang;
             const draw = () => {
-                const text = message(c, ml);
+                const text = message(c, ml, link);
                 dialog.innerHTML = `<h2 id="fd-dialog-title">${title} · ${esc(c.name)}</h2>
                     <div class="fd-seg2 fd-share-lang" role="group" aria-label="${W('لغة الرسالة', 'Message language')}"><button type="button" data-ml="ar" aria-pressed="${ml === 'ar'}" lang="ar">العربية</button><button type="button" data-ml="en" aria-pressed="${ml === 'en'}" lang="en">English</button></div>
+                    ${c.paused ? `<p class="fd-temp">${W('الدخول مقفل الآن: يعمل الرابط حين تفتحه من «دخول الأهل».', 'Access is locked now: the link works once you switch it on in “Parents’ access”.')}</p>` : ''}
                     <div class="fd-share fm-share"><pre dir="${ml === 'en' ? 'ltr' : 'rtl'}" lang="${ml}">${esc(text)}</pre>${qr ? `<div class="fm-qr"><div class="fd-qr" role="img" aria-label="${W('رمز QR للوحة الأهل', 'QR code of the parents’ board')}">${qr}</div><small>${W('في العيادة: وجّهوا كاميرا الهاتف إلى الرمز، فتُفتح اللوحة دون كتابة.', 'In the clinic: point the phone camera at the code and the board opens with no typing.')}</small></div>` : ''}</div>
+                    <div class="fm-line fm-new"><span><b>${W('رابط جديد', 'A new link')}</b><small>${W('إن وصل الرابط إلى غير الأهل: يتوقف القديم فوراً على كل الهواتف.', 'If the link reached someone else: the old one stops at once on every phone.')}</small></span><button type="button" class="fd-soft fd-danger" data-fm-new data-hold="${W('اضغط مطولاً', 'Press and hold')}">${W('إنشاء', 'Create')}</button></div>
                     <footer><a class="fd-primary" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${W('واتساب', 'WhatsApp')}</a>${navigator.share ? `<button type="button" class="fd-soft" data-native-share>${W('مشاركة', 'Share')}</button>` : ''}<button type="button" class="fd-soft" data-copy>${W('نسخ', 'Copy')}</button><button type="button" class="fd-soft" data-close>${W('تم', 'Done')}</button></footer>`;
                 dialog.querySelectorAll('[data-ml]').forEach(b => { b.onclick = () => { ml = b.dataset.ml; draw(); }; });
                 dialog.querySelector('[data-native-share]')?.addEventListener('click', () => navigator.share({ text }).catch(() => {}));
                 dialog.querySelector('[data-copy]').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(text); b.textContent = W('نُسخت', 'Copied'); } catch { /* no clipboard */ } };
+                dialog.querySelector('[data-fm-new]').onclick = async e => {
+                    const b = e.currentTarget, work = async () => { link = await api.C.ticket(c, true); qr = await api.qrSvg(linkOf(link)).catch(() => ''); };
+                    try { await (window.SuiteMotion ? window.SuiteMotion.busy(b, work, W('رابط جديد جاهز', 'The new link is ready')) : work()); draw(); } catch (error) { alert(api.C.explain?.(error) || String(error)); }
+                };
                 dialog.querySelector('[data-close]').onclick = () => dialog.close();
             };
             draw();
@@ -189,5 +232,7 @@ window.FDFamily = api => {
             dialog.querySelector('[data-close]').onclick = () => dialog.close();
         }
     }
-    return { publish, tab, report, news, unread, notes, click, share, message, build };
+    // The day's message from «عيادتي» to the parents' board («للبيت، من أحمد غانم»).
+    async function sendHome(c, text, day) { const at = new Date().toISOString(); sent.delete(c.id); await write(c, { ...(c.family || {}), v: 1, note: { hub: true, on: day || at.slice(0, 10), at, app: '', text: String(text).slice(0, 2500) }, hash: '', updated: at }); publish(); }
+    return { publish, tab, report, news, unread, notes, click, share, message, build, chosen, sendHome, bars, homeTime, atHome, span, HUES, plain, stage, accessOf };
 };

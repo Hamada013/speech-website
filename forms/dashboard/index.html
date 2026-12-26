@@ -8,12 +8,21 @@
 <meta name="theme-color" content="#f4f5f7">
 <meta name="robots" content="noindex">
 <title>لوحة العيادة | Clinic board</title>
-<link rel="icon" type="image/webp" href="assets/logo-128.webp">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="لوحة العيادة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../suite-motion.css">
 <link rel="stylesheet" href="assets/dashboard.css">
 <script defer src="../speech-cloud.js"></script>
 <script defer src="assets/plan.js"></script>
 <script defer src="assets/apps.js"></script>
 <script defer src="assets/family.js"></script>
+<script defer src="assets/progress.js"></script>
+<script defer src="../suite-motion.js"></script>
+<script defer src="../update-note.js"></script>
 <script defer src="assets/dashboard.js"></script>
 </head>
 <body>
@@ -36,8 +45,10 @@
         <button type="button" class="fd-add" id="fd-add" data-label-ar="إضافة حالة" data-label-en="Add a case" aria-label="إضافة حالة" title="إضافة حالة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
       <p id="fd-cloud-line" class="fd-cloud-line" role="status" hidden></p>
-      <input type="search" id="fd-search" placeholder="ابحث بالاسم أو الرقم" aria-label="ابحث بالاسم أو الرقم" autocomplete="off">
-      <nav id="fd-filters" class="fd-filters" aria-label="تصفية الحالات"></nav>
+      <div class="fd-find">
+        <div class="sm-search"><button type="button" class="fd-icon" data-label-ar="بحث" data-label-en="Search" aria-label="بحث" title="بحث" aria-expanded="false" aria-controls="fd-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg></button><input type="search" id="fd-search" placeholder="ابحث بالاسم أو الرقم" aria-label="ابحث بالاسم أو الرقم" autocomplete="off"></div>
+        <nav id="fd-filters" class="fd-filters" aria-label="تصفية الحالات"></nav>
+      </div>
       <details id="fd-unlinked" class="fd-unlinked" hidden></details>
       <div id="fd-cases" class="fd-cases"></div>
       <p id="fd-empty" class="fd-empty" hidden></p>

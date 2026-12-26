@@ -121,7 +121,7 @@
     /** A new child in the database (from a board that has none yet), with a new code. */
     async function createChild({ name, birth, gender }) { return (await childFor({ name, birth, gender })).child; }
     /** Which apps the child has: the apps on linked devices then offer the child in «أطفال من العيادة». */
-    async function setApps(childId, apps) { const { store, db } = await load(); await store.setDoc(store.doc(db, 'children', childId), { apps: [...new Set(apps)], updated: new Date().toISOString() }, { merge: true }); }
+    async function setApps(childId, apps, locked) { const { store, db } = await load(); await store.setDoc(store.doc(db, 'children', childId), { apps: [...new Set(apps)], ...(locked ? { locked: [...new Set(locked)] } : {}), updated: new Date().toISOString() }, { merge: true }); }
     /** Boy or girl ('male' | 'female'): the apps speak to the child with the right words. */
     async function setGender(childId, gender) { const { store, db } = await load(); await store.setDoc(store.doc(db, 'children', childId), { gender, updated: new Date().toISOString() }, { merge: true }); }
     /** The child's account card: { gender, birth: 'YYYY-MM-DD' | '', group: 'child' | 'teen' | 'adult' | '' (from the age) }. Every app reads them. */
@@ -143,7 +143,7 @@
         // only to this child (a deleted child leaves nothing behind that could still open the apps).
         const child = await store.getDoc(store.doc(db, 'children', childId)).catch(() => null), data = child?.exists?.() ? child.data() : null;
         for (const part of ['records', 'assessments']) for (const entry of (await store.getDocs(store.collection(db, 'children', childId, part))).docs) await store.deleteDoc(entry.ref);
-        if (data?.name && data?.code) await store.deleteDoc(store.doc(db, 'joinCodes', await parentKey(data.name, data.code))).catch(() => {});
+        for (const entry of (await store.getDocs(store.collection(db, 'joinCodes'))).docs) { const t = entry.data(); if (!t.all && (t.children || []).length === 1 && t.children[0] === childId) await store.deleteDoc(entry.ref).catch(() => {}); }
         for (const entry of (await store.getDocs(store.collection(db, 'devices'))).docs) { const d = entry.data(); if (!d.all && (d.children || []).length === 1 && d.children[0] === childId) await store.deleteDoc(entry.ref).catch(() => {}); }
         await store.deleteDoc(store.doc(db, 'children', childId));
     }
@@ -158,16 +158,39 @@
     }
     async function devices() { const { store, db } = await load(); return (await store.getDocs(store.collection(db, 'devices'))).docs.map(entry => ({ id: entry.id, ...entry.data() })); }
     async function removeDevice(uid) { const { store, db } = await load(); await store.deleteDoc(store.doc(db, 'devices', uid)); }
-    // ---- Parents: the child's name and number open the apps until the account's end date ----
-    // The ticket's id is a hash of name and number (the apps compute the same in assets/speech-sync.js).
+    // ---- Parents: a private link opens the board and the apps until the account's end date (2026-12-26) ----
+    // The link carries a random key (12 characters, no name and no number in it), and the ticket's id is that key.
+    // Before, the key was a hash of the child's name and 6-digit number, which a program could guess by trying numbers:
+    // such a ticket is now kept only while a phone that joined with it still uses it.
+    // The database rules check the ticket on every read and write, so closing the ticket locks every phone at once.
     async function parentKey(name, code) {
         const bytes = new TextEncoder().encode(normalizeName(name) + '|' + String(code).replace(/\D/g, ''));
         return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
     }
-    async function ticket(child) {
-        if (!child.until) return;
-        const { store, db } = await load();
-        await store.setDoc(store.doc(db, 'joinCodes', await parentKey(child.name, child.code)), { all: false, children: [child.id], role: 'parents', created: new Date().toISOString(), expires: new Date(child.until) });
+    const newKey = () => { let key = ''; while (key.length < 12) for (const byte of crypto.getRandomValues(new Uint8Array(16))) if (byte < 248 && key.length < 12) key += ALPHABET[byte % ALPHABET.length]; return key; };
+    /** Makes or renews the parents' ticket and returns the link's key. renew: a new key; the old link stops everywhere. */
+    async function ticket(child, renew = false) {
+        const { store, db } = await load(), open = !child.paused && child.until && Date.parse(child.until) > Date.now();
+        const value = { all: false, children: [child.id], role: 'parents', created: new Date().toISOString(), expires: open ? new Date(child.until) : new Date(0) };
+        const [tickets, phones] = await Promise.all(['joinCodes', 'devices'].map(async part => (await store.getDocs(store.collection(db, part))).docs));
+        const used = new Set(phones.map(entry => entry.data().code)), mine = entry => { const t = entry.data(); return !t.all && t.role === 'parents' && (t.children || []).length === 1 && t.children[0] === child.id; };
+        // The key lives only in the ticket's id, which the owner alone can list. It is never written in the child's
+        // document: the phones read that one, so a phone locked out by a new link would have read the new key there.
+        const key = !renew && tickets.find(entry => /^[A-HJ-NP-Z2-9]{12}$/.test(entry.id) && mine(entry))?.id || newKey();
+        for (const entry of tickets) {
+            if (entry.id === key || !mine(entry)) continue;
+            if (renew || !used.has(entry.id)) await store.deleteDoc(entry.ref); else await store.setDoc(entry.ref, value);
+        }
+        await store.setDoc(store.doc(db, 'joinCodes', key), value);
+        return key;
+    }
+    /** The on/off switch of the parents' access. Off: their screens say it is locked for now, and the database refuses them. */
+    async function setAccess(child, on) {
+        const { store, db } = await load(), save = () => store.setDoc(store.doc(db, 'children', child.id), { paused: !on, updated: new Date().toISOString() }, { merge: true });
+        const close = () => ticket({ ...child, paused: !on });
+        // Off: the child's page first, so an open phone sees the message at once; on: the ticket first, so the phone may read again.
+        if (on) { await close(); await save(); } else { await save(); await close(); }
+        child.paused = !on;
     }
     /** Sets how long the child's account is valid (3, 6, 9 or 12 months from today) and renews the parents' ticket. */
     async function setUntil(child, months) {
@@ -176,6 +199,6 @@
         await ticket({ ...child, until: until.toISOString() });
         return until.toISOString();
     }
-    root.SpeechCloud = { parentKey, ticket, setUntil, load, onUser, signIn, signOut, user, explain, children, assessments, saveAssessment, childFor, normalizeName, formatCode, validCode, checkDigit,
+    root.SpeechCloud = { parentKey, ticket, setAccess, setUntil, load, onUser, signIn, signOut, user, explain, children, assessments, saveAssessment, childFor, normalizeName, formatCode, validCode, checkDigit,
         createChild, setApps, setGender, setProfile, rename, records, removeAssessment, removeChild, makeJoinCode, devices, removeDevice };
 })(globalThis);
