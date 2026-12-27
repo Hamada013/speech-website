@@ -434,7 +434,7 @@
     // An app can serve more than one area: قبل الكلمة (attention, joint attention, imitation, turn-taking, gestures) also
     // serves autism, and كلام وطلاقة's breathing and easy start also serve voice. Its goals sit in the first of its areas
     // the child was assessed in.
-    const AREAS_OF_APP = { voc: ['language'], senb: ['language'], follow: ['language'], songs: ['language'], bw: ['language', 'asd'], taffaha: ['speech'], articulation: ['speech'], 'english-artic': ['speech'], arabicsounds: ['hearing'], 'auditory-rehabilitation': ['hearing'], aural: ['hearing'], fluency: ['fluency', 'voice'] };
+    const AREAS_OF_APP = { voc: ['language'], senb: ['language'], follow: ['language'], songs: ['language'], naming: ['language'], bw: ['language', 'asd'], taffaha: ['speech'], articulation: ['speech'], 'english-artic': ['speech'], arabicsounds: ['hearing'], 'auditory-rehabilitation': ['hearing'], aural: ['hearing'], fluency: ['fluency', 'voice'] };
     const APP_FOR_AREA = { hearing: 'aural', language: 'voc', speech: 'articulation', fluency: 'fluency', asd: 'bw', voice: 'fluency' };
     // Why the offered app fits, where it is not the obvious one.
     const OFFER_WHY = { asd: ['المقترح «قبل الكلمة»: الانتباه المشترك والتقليد وتبادل الأدوار والإشارات.', 'Suggested: Before the Word, for joint attention, imitation, turn-taking and gestures.'],
@@ -543,6 +543,7 @@
         ['fluency', 'كلام وطلاقة', 'Speech and Fluency', 'fluency-flow/kids.html', 'assets/icons/icon-192.png', '#3d7a6a'],
         ['aural', 'التأهيل السمعي', 'Aural Rehabilitation', 'aural-rehabilitation-/', 'icons/icon-192.png', '#0369a1'],
         ['songs', 'يلا نغني', 'Yalla Sing', 'songs-builder/', 'assets/icons/icon-192.png', '#c026d3'],
+        ['naming', 'ما اسمي؟', "What's My Name?", 'whats-my-name/', 'assets/icons/icon-192.png', '#6745ab'],
         ['board', 'لوحتي', 'My Board', 'my-board/', 'assets/icons/icon-192.png', '#0f766e']
     ].map(([id, ar, en, url, logo, color]) => ({ id, ar, en, color, url: SITE + url, logo: SITE + url.replace(/[^/]*$/, '') + logo }));
     const monthsLabel = (m, ar = false) => { const text = m === 12 ? '12 شهراً' : `${m} أشهر`; return ar ? text : W(text, `${m} months`); };

@@ -133,6 +133,20 @@
                 for (const r of words) { const k = skills[r.how === 'said' ? 'said' : 'tap'] ||= { correct: 0, total: 0 }; k.total++; if (r.outcome === 'independent') k.correct++; }
                 return { date: s.date, kind: words.length ? 'assessment' : 'practice', source: words.length ? 'words' : 'sing', by: s.by, skills, raw: s };
             }) }) },
+        { id: 'naming', logo: SITE + 'whats-my-name/assets/icons/icon-192.png', name: 'ما اسمي؟', color: '#6745ab', key: 'naming-children-v1', url: SITE + 'whats-my-name/', goals: SITE + 'whats-my-name/assets/intervention-goals.js',
+            // The name of a picture through its clues. In practice the therapist marks how the name came; the clue answers are counted
+            // by the app (right at the first try). The test has no clues: named, or known without its name.
+            skills: { alone: 'يسمّي وحده', helped: 'الاسم مع التلميحات', clues: 'جواب التلميح', known: 'يعرف الصورة' },
+            sources: { road: 'الطريق', practice: 'تدريب', test: 'اختبار' },
+            read: child => ({ level: child.level, plan: child.intervention || null, sessions: (child.sessions || []).filter(s => s.records?.length).map(s => {
+                const skills = {}, add = (id, right) => { const k = skills[id] ||= { correct: 0, total: 0 }; k.total++; if (right) k.correct++; };
+                for (const r of s.records) {
+                    if (r.how || r.result) add('alone', r.how === 'alone' || r.result === 1);
+                    if (r.how) add('helped', r.how !== 'together'); if (r.result) add('known', r.result < 3);
+                    for (const [, missed] of r.clues || []) add('clues', !missed);
+                }
+                return { date: s.date, kind: 'assessment', source: s.mode, by: s.by, skills, raw: s };
+            }) }) },
     ];
 
     // «كلام وطلاقة» has two versions. Teens and adults practise in the second one (fluency-flow/index.html): its own goals,
@@ -163,7 +177,8 @@
         'english-artic': ['Speech Sounds', {}],
         bw: ['Before the Word', { A: 'Attention', B: 'Following a point', C: 'Sharing', D: 'Imitation', E: 'Turn-taking', F: 'Gestures', G: 'Sounds' }, { session: 'Session', assessment: 'Assessment' }],
         fluency: ['Speech and Fluency', { B: 'Breathing', T: 'Turtle talk', O: 'Easy start', P: 'Smooth speech with pictures' }, { session: 'Session', assessment: 'Assessment' }],
-        songs: ['Yalla Sing', { tap: 'Word with the card', said: 'Word aloud' }, { words: 'Finishing the word', sing: 'The song' }]
+        songs: ['Yalla Sing', { tap: 'Word with the card', said: 'Word aloud' }, { words: 'Finishing the word', sing: 'The song' }],
+        naming: ["What's My Name?", { alone: 'Names it alone', helped: 'Name with clues', clues: 'Clue answers', known: 'Knows the picture' }, { road: 'Road', practice: 'Practice', test: 'Test' }]
     };
     for (const app of APPS) { const [name, skills = {}, sources = {}] = EN[app.id] || []; app.en = name || app.name; app.skillsEn = skills; app.sourcesEn = sources; }
     Object.assign(OLDER, { en: FLUENCY.en, skillsEn: { ...FLUENCY.skillsEn, ease: 'How easy talking felt (own rating)' }, sourcesEn: { ...FLUENCY.sourcesEn, practice: 'Practice', self: 'Own rating' } });
@@ -185,7 +200,7 @@
     }
     // Practice at home and in the clinic count together (2026-12-26): one child made of every device's saved answers, so the
     // app's own rule (three sessions in a row at 80%, every station…) sees all of them. The rest stays as on the main device.
-    const LISTS = { voc: ['sessions'], senb: ['senb', 'sessions'], taffaha: ['taffaha', 'attempts'], follow: ['sessions'], songs: ['sessions'], aural: ['aural', 'log'],
+    const LISTS = { voc: ['sessions'], senb: ['senb', 'sessions'], taffaha: ['taffaha', 'attempts'], follow: ['sessions'], songs: ['sessions'], naming: ['sessions'], aural: ['aural', 'log'],
         arabicsounds: ['soundApps', 'arabicsounds', 'sessions'], 'auditory-rehabilitation': ['soundApps', 'auditory-rehabilitation', 'sessions'] };
     const at = (child, path) => path.reduce((o, k) => o?.[k], child), when = x => x.t || Date.parse(x.finished || x.date || x.started || x.startedAt || 0) || 0;
     // Articulation (Arabic and English) sends each goal's numbers with the child: the newest of every therapist device.
