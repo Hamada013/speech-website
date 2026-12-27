@@ -533,7 +533,7 @@
     const APP_LIST = [
         ['voc', 'كلمة', 'Vocabulary Builder', 'vocabulary-builder/', 'icons/icon-192.png', '#0284c7'],
         ['senb', 'جملة', 'Sentence Builder', 'sentences-builder/', 'assets/icons/icon-192.png', '#7c3aed'],
-        ['taffaha', 'مقطع', 'Syllable Builder', 'syllables-builder/', 'assets/icons/icon-192.png', '#059669'],
+        ['taffaha', 'مقطع', 'Sound Train', 'syllables-builder/', 'assets/icons/icon-192.png', '#059669'],
         ['follow', 'اتبع التعليمات', 'Follow Directions', 'follow-direction/', 'assets/icon-192.png', '#16a34a'],
         ['arabicsounds', 'أصواتي العربية', 'My Arabic Sounds', 'arabic-sounds/', 'icons/icon-192.png', '#d97706'],
         ['auditory-rehabilitation', 'أصوات من حولي', 'Sounds Around Me', 'non-speech-sounds-rehab/', 'icons/icon-192.png', '#0891b2'],

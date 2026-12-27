@@ -35,21 +35,23 @@
             read: child => ({ level: child.level || child.senb?.level, plan: child.senb?.intervention || null, roadmap: child.senb?.roadmap || null,
                 sessions: (child.senb?.sessions || []).filter(s => !s.partial).map(s => ({ date: s.date || s.startedAt, kind: s.kind, source: s.source || s.mode || s.activity, skills: skillsOf(s.records), raw: s })) }) },
         { id: 'taffaha', logo: SITE + 'syllables-builder/assets/icons/icon-192.png', name: 'مقطع', color: '#059669', key: 'syllables-builder-v1', url: SITE + 'syllables-builder/', goals: SITE + 'syllables-builder/assets/intervention-goals.js',
-            skills: { picture: 'المقاطع والصورة', count: 'الصورة وعدد المقاطع' },
-            sources: { picture: 'المقاطع والصورة', count: 'الصورة وعدد المقاطع' },
-            // Answers are saved one by one; a session is the set of answers with the same session id.
+            // The sound train: eight stations, shown here as four skills. Every measured session counts (kind assessment); what the
+            // child says at home is not marked (ok: null) and does not count. attempts are the answers from before 2026-12-27.
+            skills: { units: 'الكلمات والمقاطع', rhyme: 'القافية', edges: 'أول وآخر صوت', phonemes: 'جمع الأصوات وفصلها وتبديلها' },
+            sources: { road: 'القطار', practice: 'تدريب', test: 'اختبار' },
             read: child => {
-                const groups = new Map();
+                const groups = new Map(), SKILL = { sentence: 'units', syllable: 'units', rhyme: 'rhyme', first: 'edges', last: 'edges' };
+                const count = (session, station, ok) => { const skill = session.skills[SKILL[station] || 'phonemes'] ||= { correct: 0, total: 0 }; skill.total++; if (ok) skill.correct++; };
                 for (const attempt of child.taffaha?.attempts || []) {
                     if (!attempt.completed) continue;
-                    const id = attempt.sessionId || attempt.date?.slice(0, 10);
-                    const session = groups.get(id) || { date: attempt.date, kind: 'assessment', source: attempt.mode, skills: {}, raw: { records: [] } };
-                    const skill = session.skills[attempt.mode] ||= { correct: 0, total: 0 };
-                    skill.total++; if (attempt.correct && attempt.firstTry) skill.correct++;
-                    session.raw.records.push({ key: attempt.wordId, domain: attempt.mode, correct: attempt.correct && attempt.firstTry ? 1 : 0, total: 1, count: attempt.count });
+                    const id = attempt.sessionId || attempt.date?.slice(0, 10), right = attempt.correct && attempt.firstTry;
+                    const session = groups.get(id) || { date: attempt.date, kind: 'assessment', source: 'test', by: attempt.by, skills: {}, raw: { records: [] } };
+                    count(session, attempt.mode === 'count' ? 'syllable' : 'blend', right);
+                    session.raw.records.push({ key: attempt.wordId, domain: attempt.mode, correct: right ? 1 : 0, total: 1, count: attempt.count });
                     groups.set(id, session);
                 }
-                return { level: child.level || child.taffaha?.level, plan: child.taffaha?.intervention || null, sessions: [...groups.values()] };
+                const now = (child.taffaha?.sessions || []).filter(s => s.records?.length).map(s => { const session = { date: s.date, kind: s.records.some(r => r.ok != null) ? 'assessment' : 'practice', source: s.mode, by: s.by, skills: {}, raw: s }; for (const r of s.records) if (r.ok != null) count(session, r.s, r.ok === 1); return session; });
+                return { level: child.level || child.taffaha?.level, plan: child.taffaha?.intervention || null, sessions: [...groups.values(), ...now] };
             } },
         { id: 'arabicsounds', logo: SITE + 'arabic-sounds/icons/icon-192.png', name: 'أصواتي العربية', color: '#d97706', key: 'arabicsounds-children-v1', url: SITE + 'arabic-sounds/', goals: SITE + 'arabic-sounds/assets/intervention-goals.js',
             skills: { pair: 'تمييز أصوات الكلام', 'ling-detection': 'اكتشاف أصوات لينغ', 'ling-identification': 'التعرف على أصوات لينغ', matching: 'المطابقة', memory: 'الذاكرة' },
@@ -168,7 +170,7 @@
     const EN = {
         voc: ['Vocabulary Builder', { receptive: 'Understanding', expressive: 'Naming' }, { workplace: 'Workplace', test: 'Understanding test', rapid: 'Naming test', matching: 'Matching', memory: 'Memory', where: 'Where?' }],
         senb: ['Sentence Builder', { receptive: 'Understanding sentences', expressive: 'Saying sentences' }, { workplace: 'Sentence board', comprehension: 'Understanding test', expressive: 'Expression test', game: 'Missing card', repetition: 'Repetition' }],
-        taffaha: ['Syllable Builder', { picture: 'Syllables and picture', count: 'Picture and syllable count' }, { picture: 'Syllables and picture', count: 'Picture and syllable count' }],
+        taffaha: ['Sound Train', { units: 'Words and syllables', rhyme: 'Rhyme', edges: 'First and last sound', phonemes: 'Blending, segmenting, changing sounds' }, { road: 'Train', practice: 'Practice', test: 'Test' }],
         arabicsounds: ['My Arabic Sounds', { pair: 'Speech sound discrimination', 'ling-detection': 'Ling sounds: detection', 'ling-identification': 'Ling sounds: identification', matching: 'Matching', memory: 'Memory' }],
         'auditory-rehabilitation': ['Sounds Around Me', { detection: 'Detection', discrimination: 'Discrimination', identification: 'Identification', duration: 'Long and short', memory: 'Memory' }],
         follow: ['Follow Directions', { one: 'One action', objects: 'Familiar objects', attributes: 'Colour and size', quantity: 'One, two, three', function: 'Object use', space: 'Place', two: 'Two steps in order', order: 'Objects in order', play: 'Two steps in play', condition: 'If…', three: 'Three steps' }, { practice: 'Practice', screen: 'Screening' }],
@@ -200,7 +202,7 @@
     }
     // Practice at home and in the clinic count together (2026-12-26): one child made of every device's saved answers, so the
     // app's own rule (three sessions in a row at 80%, every station…) sees all of them. The rest stays as on the main device.
-    const LISTS = { voc: ['sessions'], senb: ['senb', 'sessions'], taffaha: ['taffaha', 'attempts'], follow: ['sessions'], songs: ['sessions'], naming: ['sessions'], aural: ['aural', 'log'],
+    const LISTS = { voc: ['sessions'], senb: ['senb', 'sessions'], taffaha: [['taffaha', 'attempts'], ['taffaha', 'sessions']], follow: ['sessions'], songs: ['sessions'], naming: ['sessions'], aural: ['aural', 'log'],
         arabicsounds: ['soundApps', 'arabicsounds', 'sessions'], 'auditory-rehabilitation': ['soundApps', 'auditory-rehabilitation', 'sessions'] };
     const at = (child, path) => path.reduce((o, k) => o?.[k], child), when = x => x.t || Date.parse(x.finished || x.date || x.started || x.startedAt || 0) || 0;
     // Articulation (Arabic and English) sends each goal's numbers with the child: the newest of every therapist device.
@@ -210,11 +212,14 @@
         return { ...main.child, summary: { ...main.child.summary, goals } };
     }
     function joined(main, accounts) {
-        const path = LISTS[main.app.id]; if (accounts.length < 2 || !path) return withGoals(main, accounts);
-        const child = structuredClone(main.child), seen = new Set(), all = [];
-        for (const a of accounts) for (const x of at(a.child, path) || []) { const k = x.id ? `${x.id}|${when(x)}|${x.wordId || ''}` : `${when(x)}|${x.l || ''}${x.v || ''}${x.s || x.wordId || ''}`; if (!seen.has(k)) { seen.add(k); all.push(x); } }
-        let box = child; for (const k of path.slice(0, -1)) box = box[k] ||= {};
-        box[path.at(-1)] = all.sort((a, b) => when(a) - when(b));
+        const lists = LISTS[main.app.id]; if (accounts.length < 2 || !lists) return withGoals(main, accounts);
+        const child = structuredClone(main.child); let box = child;
+        for (const path of Array.isArray(lists[0]) ? lists : [lists]) {
+            const seen = new Set(), all = []; box = child;
+            for (const a of accounts) for (const x of at(a.child, path) || []) { const k = x.id ? `${x.id}|${when(x)}|${x.wordId || ''}` : `${when(x)}|${x.l || ''}${x.v || ''}${x.s || x.wordId || ''}`; if (!seen.has(k)) { seen.add(k); all.push(x); } }
+            for (const k of path.slice(0, -1)) box = box[k] ||= {};
+            box[path.at(-1)] = all.sort((a, b) => when(a) - when(b));
+        }
         // The aural app also keeps the best score of each station: the best of every device.
         if (main.app.id === 'aural') for (const a of accounts) for (const [lesson, p] of Object.entries(a.child.aural?.progress || {})) {
             const mine = (box.progress ||= {})[lesson] ||= {};
