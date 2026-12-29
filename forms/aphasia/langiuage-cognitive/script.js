@@ -387,7 +387,7 @@ function buildReport() {
   const text = [title, author, ''], html = [`<header class="report-heading"><p>${author}</p><h1>${title}</h1></header>`];
   function paragraph(label, value) {if (!value) return; text.push(`${label}: ${value}`); html.push(`<p><strong>${escapeHTML(label)}:</strong> <bdi dir="auto">${escapeHTML(value)}</bdi></p>`);}
   html.push('<div class="report-identity">');
-  for (const key of ['name', 'age', 'currentDate', 'medicalDiagnosis', 'examinerName']) paragraph(fields[key], $(key).value.trim());
+  for (const key of ['name', 'age', 'currentDate', 'medicalDiagnosis', 'examinerName']) paragraph(fields[key], $(key).value.trim().replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => `${+d}/${+m}/${y}`));
   html.push('</div>');
   const overview = reportGroupedOverview(state, lang); html.push(overview.html); text.push(overview.text);
   paragraph(t('طريقة الحساب', 'Calculation'), t('النسبة = عدد الإجابات الصحيحة ÷ عدد البنود المُقيّمة × ١٠٠. تشمل البنود المُقيّمة الإجابة غير الصحيحة وعدم المعرفة / عدم الاستجابة؛ يُستبعد غير المطبق وغير المُقيّم. النسب وصفية وليست درجات معيارية.', 'Percentage = correct tasks ÷ evaluated tasks × 100. Incorrect and does not know / no response count as evaluated. Excluded and unassessed tasks do not enter the denominator. Results are descriptive, not standardized scores.'));

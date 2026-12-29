@@ -174,7 +174,7 @@ button.selected {
 .btn-note { background: #3b82f6; }
 .btn-correct { background: #10b981; }
 .btn-incorrect { background: #ef4444; }
-.btn-dontknow { background: #f59e0b; }
+.btn-dontknow { background: #7c5cbf; }
 .btn-show { background: #9293e4; }
 .btn-info { background: #cdd9ea; }
 .btn-download { background: #1e40af; }
@@ -329,7 +329,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visib
 .button-row button.result-button { width:auto; height:auto; min-height:42px; padding:9px 12px; font-size:14px; border:2px solid transparent; transform:none; opacity:1; }
 .result-correct,.result-absent { background:#dcfce7; color:#14532d; }
 .result-incorrect,.result-present { background:#fee2e2; color:#7f1d1d; }
-.result-dontknow { background:#fef3c7; color:#78350f; }
+.result-dontknow { background:#ede9fe; color:#4c1d95; }
 .result-skip { background:#e2e8f0; color:#334155; }
 .button-row button.selected { border-color:currentColor; box-shadow:0 0 0 2px #fff,0 0 0 4px #64748b; font-weight:700; }
 .item-notes,.section-notes { margin-top:18px; color:#475569; font-size:16px; }
