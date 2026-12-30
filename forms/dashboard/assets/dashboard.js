@@ -59,7 +59,9 @@
         // The Arabic language battery (repo ac-ec, same site; was AC/EC until 2026-12-21, same form id); it sends every visit here.
         'ac-ec': { cat: 'language', name: 'بطارية اللغة العربية', about: 'الفهم والتعبير في 8 اختبارات · من الولادة حتى 12:11', en: 'Arabic language battery', aboutEn: 'Understanding and expression in 8 tests, birth to 12:11', url: 'https://hamada013.github.io/ac-ec/', withCase: true },
         // First words (ac-ec words.html, 2026-12-22): our own picture word list for 8–30 months, parents' list or child test.
-        'first-words': { cat: 'language', name: 'الكلمات الأولى', about: 'قائمة كلمات بالصور للأهل أو اختبار للطفل · 8–30 شهراً', en: 'First words', aboutEn: 'Picture word list for parents or a child test, 8–30 months', url: 'https://hamada013.github.io/ac-ec/words.html', withCase: true }
+        'first-words': { cat: 'language', name: 'الكلمات الأولى', about: 'قائمة كلمات بالصور للأهل أو اختبار للطفل · 8–30 شهراً', en: 'First words', aboutEn: 'Picture word list for parents or a child test, 8–30 months', url: 'https://hamada013.github.io/ac-ec/words.html', withCase: true },
+        // The vocabulary test (ac-ec vocab.html, 2026-12-30): ten parts after the first words; every visit is sent here.
+        'vocabulary': { cat: 'language', name: 'اختبار المفردات', about: 'عشرة أجزاء: التسمية والفهم والمعاني وكلمات المدرسة · من 2½ إلى 12 سنة', en: 'Vocabulary test', aboutEn: 'Ten parts: naming, understanding, meanings, school Arabic, 2½ to 12 years', url: 'https://hamada013.github.io/ac-ec/vocab.html', withCase: true }
     };
     function catOf(form) {
         if (FORMS[form]) return FORMS[form].cat;
@@ -641,7 +643,7 @@
     // Each form with % results gets its own chart: speech-perception (per test), auditory-checklist and VB-MAPP (per level).
     // A tab shows the charts of its own kind of form; the summary and the PDF show them all.
     const CHARTS = [['speech-perception', 'إدراك الكلام عبر الزيارات', 'Speech perception over visits'], ['auditory-checklist', 'المهارات السمعية حسب المستوى', 'Auditory skills by level'], ['vb-mapp', 'VB-MAPP: المعالم حسب المستوى', 'VB-MAPP milestones by level'],
-        ['ac-ec', 'العمر اللغوي عبر الزيارات', 'Language age over visits'], ['first-words', 'الكلمات الأولى عبر الزيارات', 'First words over visits'], ['ssi-4', 'شدة التأتأة SSI-4 عبر الزيارات', 'Stuttering severity SSI-4 over visits'], ['oases', 'تأثير التأتأة OASES عبر الزيارات', 'Stuttering impact OASES over visits'], ['my-speech', 'أنا وكلامي: أثر التأتأة عبر الزيارات', 'Me and my speech over visits'],
+        ['ac-ec', 'العمر اللغوي عبر الزيارات', 'Language age over visits'], ['first-words', 'الكلمات الأولى عبر الزيارات', 'First words over visits'], ['vocabulary', 'اختبار المفردات عبر الزيارات', 'Vocabulary test over visits'], ['ssi-4', 'شدة التأتأة SSI-4 عبر الزيارات', 'Stuttering severity SSI-4 over visits'], ['oases', 'تأثير التأتأة OASES عبر الزيارات', 'Stuttering impact OASES over visits'], ['my-speech', 'أنا وكلامي: أثر التأتأة عبر الزيارات', 'Me and my speech over visits'],
         // One form can have more than one chart: the 4th item names its POINTS (VHI-10 and GRBAS have different scales, never one axis).
         ['voice-assessment', 'VHI-10 عبر الزيارات', 'VHI-10 over visits', 'vhi-10'], ['voice-assessment', 'GRBAS عبر الزيارات', 'GRBAS over visits', 'grbas'], ['svhi', 'SVHI عبر الزيارات', 'SVHI over visits'],
         ['m-chat', 'M-CHAT عبر الزيارات', 'M-CHAT over visits'], ['blaf', 'BLAF: مجموع المجالات عبر الزيارات', 'BLAF total over visits'],
@@ -735,7 +737,7 @@
     const WHY_EN = { 'اقترحه الفاحص في تاريخ الحالة': 'Suggested by the examiner in the case history', 'تأتأة في تاريخ الحالة': 'Stuttering in the case history', 'ضعف سمع في تاريخ الحالة': 'Hearing loss in the case history', 'سماعة أو زرعة': 'Hearing aid or implant', 'السمع لم يُفحص': 'Hearing not tested', 'بحة صوت في تاريخ الحالة': 'Hoarse voice in the case history', 'أول جملة بعد 24 شهراً': 'First sentence after 24 months', 'فقد كلاماً أو مهارات': 'Lost speech or skills' };
     const PLAN_CAT = { 'السمع': 'hearing', 'اللغة': 'language', 'الطلاقة': 'fluency', 'الصوت': 'voice', 'التواصل الاجتماعي': 'asd', 'النطق': 'speech', 'الإدراك': 'aphasia' };
     // SVHI was built and checked with adult singers (Cohen et al. 2007): suggested from 18 years.
-    const AGES = { 'm-chat': [16, 30], 'svhi': [216, Infinity], 'oases': [84, Infinity], 'my-speech': [84, Infinity], 'ac-ec': [0, 155], 'vb-mapp': [0, 155], 'first-words': [8, 30] };
+    const AGES = { 'm-chat': [16, 30], 'svhi': [216, Infinity], 'oases': [84, Infinity], 'my-speech': [84, Infinity], 'ac-ec': [0, 155], 'vb-mapp': [0, 155], 'first-words': [8, 30], 'vocabulary': [30, 155] };
     const monthsOld = birth => { if (!birth) return null; const b = new Date(birth), n = new Date(); return (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth() - (n.getDate() < b.getDate() ? 1 : 0); };
     // Areas the latest case history points to (examiner's suggestions and signs in the answers): { area: reason }.
     function caseSigns(history) {
@@ -1035,6 +1037,12 @@
                 { title: 'الأهداف المقترحة', items: [{ label: '1', value: 'يقول كلمة «طابة» بنفسه في اللعب والروتين اليومي.' }, { label: '2', value: 'يجمع كلمتين معاً (مثل «كمان مي») في اللعب.' }] },
                 { title: 'معلومات الاختبار', items: [{ label: 'المستوى', value: 'المستوى الثاني (16–30 شهراً)' }, { label: 'لغة القائمة', value: 'العربية' }] }] });
         store.d3.push(fw(day(150), 31, 30), fw(day(11), 48, 60));
+        // Two vocabulary-test visits for كريم, in the shape ac-ec/assets/vocab-report.js sends.
+        const vt = (d, n) => ({ form: 'vocabulary', title: 'اختبار المفردات', date: d, examiner: '', saved: d + 'T16:00:00Z',
+            sections: [{ title: 'النتائج', items: ['سمِّ الصورة', 'وين الصورة؟', 'مين الغريب؟', 'العكس'].map((label, i) => ({ label, value: `${n[i]}% · ${Math.round(n[i] / 5)} نقطة، المتوقع 20` })) },
+                { title: 'ماذا يعني؟', items: [{ label: '1', value: 'يفهم كلمات أكثر مما يسمّي: قد يصعب عليه إيجاد الكلمة أو قولها.' }] },
+                { title: 'الأهداف المقترحة', items: [{ label: '1', value: 'يسمّي بنفسه: شمعة، مخدّة، زرافة.' }] }] });
+        store.d3.push(vt(day(120), [35, 60, 30, 20]), vt(day(9), [55, 80, 45, 40]));
         // Two voice assessments for ليان (hoarse voice in her case history), in the shape voice/voice-cloud.js sends.
         const vo = (d, vhi, band, gr) => ({ form: 'voice-assessment', title: 'تقييم الصوت', date: d, examiner: 'SLP. Ahmad Ghanem', saved: d + 'T11:00:00Z',
             sections: [{ title: 'النتائج', items: [{ label: 'VHI-10: المجموع', value: `${vhi} من 40 · ${band}` }, ...['G: الدرجة العامة', 'R: الخشونة', 'B: النفَسية', 'A: الوهن', 'S: الإجهاد'].map((label, i) => ({ label, value: `${gr[i]} من 3` }))] },
