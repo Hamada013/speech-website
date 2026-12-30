@@ -34,7 +34,7 @@
   document.querySelectorAll('[data-placeholder-en]').forEach(node=>{node.placeholder=language==='ar'?node.dataset.placeholderAr:node.dataset.placeholderEn;});
   document.querySelectorAll('[data-label-en]').forEach(node=>{node.setAttribute('aria-label',language==='ar'?node.dataset.labelAr:node.dataset.labelEn);});
   const toggle=$('#language-toggle');toggle.querySelector('span').textContent=language==='ar'?'English':'العربية';toggle.querySelector('span').lang=language==='ar'?'en':'ar';toggle.setAttribute('aria-label',language==='ar'?'Switch to English':'التبديل إلى العربية');
-  const heading=$('h1');document.title=heading.textContent+(language==='ar'?' | أحمد غانم':' | Ahmad Ghanem SLP');
+  const heading=$('h1');document.title=heading.textContent+(language==='ar'?' | اختصاصي الكلام واللغة أحمد غانم':' | SLP. Ahmad Ghanem');
   document.querySelectorAll('[data-app-language]').forEach(link=>{const url=new URL(link.href);url.searchParams.set('lang',language);link.href=url.href;});
   filter();
  }

@@ -23,7 +23,7 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://loc
  // Stop the origin instead, so every successful page must come from the worker.
  if(engine==='webkit')await new Promise((resolve,reject)=>{server.close(error=>error?reject(error):resolve());server.closeAllConnections();});else await context.setOffline(true);
  for(const entry of pages){await page.goto(base+entry.path+'?lang=ar');await page.locator('h1').waitFor();assert.equal(await page.locator('h1').textContent(),entry.ar);assert(await page.locator('.hero-logo').evaluate(el=>el.complete&&el.naturalWidth>0));assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).overflow),'hidden');}
- await page.goto(base);assert.equal(await page.locator('h1').textContent(),'أحمد غانم');
+ await page.goto(base);assert.equal(await page.locator('h1').textContent(),'اختصاصي الكلام واللغة أحمد غانم');
  assert.equal(await page.evaluate(async()=>{try{await fetch(new URL('forms/speech/articulation/index.html',location.href));return false;}catch{return true;}}),true,'Root cache does not take over or cache subapp pages');
  await context.close();console.log(`PASS ${engine}: installable manifest, complete verified cache, successful update, failed-update recovery, all 12 directories offline with Arabic query strings, and independent app caches/routes.`);
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();if(server.listening)server.close();});
