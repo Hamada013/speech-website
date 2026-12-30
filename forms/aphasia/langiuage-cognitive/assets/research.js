@@ -46,12 +46,13 @@ const num=(v,lo,hi)=>{const n=Number(String(v??'').replace(/[٠-٩]/g,c=>c.charC
 function cleanResearch(input={}){const out={};for(const [k,list]of Object.entries(CHOICES))out[k]=list.includes(input[k])?input[k]:'';out.age=num(input.age,18,110);out.educationYears=num(input.educationYears,0,30);out.monthsPostOnset=num(input.monthsPostOnset,0,600);return out;}
 function missingResearch(r){const need=['group','sex','handedness','hearing','vision','dialect','otherLanguages','age','educationYears'];if(r.group&&r.group!=='control')need.push('etiology','monthsPostOnset');return need.filter(k=>r[k]===''||r[k]===null||r[k]===undefined);}
 // Healthy norms: neurologically healthy adults whose hearing and vision allow the tasks.
-const eligibleControl=r=>r.group==='control'&&['normal','corrected'].includes(r.hearing)&&['normal','corrected'].includes(r.vision)&&normGroup(r)!==null;
+// The norms are for the Arabic test; English visits are kept but never mixed in.
+const eligibleControl=r=>(r.testLanguage||'ar')==='ar'&&r.group==='control'&&['normal','corrected'].includes(r.hearing)&&['normal','corrected'].includes(r.vision)&&normGroup(r)!==null;
 // Never carries a name, doctor, examiner, dates of birth or incident, or any free text.
 function record({caseCode,assessmentId,visitDate,research,state,catalog}){
  const r=cleanResearch(research),scores=domainScores(catalog,state.responses||{});
  const fluency=num(state.fields?.fluencyAnimals,0,150);
- return {assessmentId:String(assessmentId),caseCode:String(caseCode),visitMonth:String(visitDate||'').slice(0,7),...r,fluencyAnimals:fluency,
+ return {assessmentId:String(assessmentId),caseCode:String(caseCode),visitMonth:String(visitDate||'').slice(0,7),testLanguage:state.fields?.testLanguage==='en'?'en':'ar',...r,fluencyAnimals:fluency,
   profile:{fluency:state.fields?.profileFluency||'',comprehension:state.fields?.profileComprehension||'',repetition:state.fields?.profileRepetition||'',naming:state.fields?.profileNaming||''},
   domains:scores.domains,total:scores.total,
   items:catalog.filter(i=>state.responses?.[i.id]).map(i=>({id:i.id,score:state.responses[i.id],support:state.supports?.[i.id]||''}))};

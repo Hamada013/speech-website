@@ -199,7 +199,7 @@
         const goals = goalsIn(a);
         return `<header class="hub-head"><span class="hub-ic big" style="--cat:${b.CATS[b.catOf(id)].color}">${svg(id === 'case-history' ? IC.form : IC.chart)}</span><div><h2>${b.esc(b.formName(id, a))}</h2><small>${b.dt(b.dayOf(a))}${visits[1] ? ` · ${W('السابق:', 'previous:')} ${b.dt(b.dayOf(visits[1]))}` : ''}${a.examiner ? ` · ${b.esc(a.examiner)}` : ''}</small></div>
                 <button type="button" class="fd-icon" data-print-report aria-label="${W('طباعة التقرير', 'Print the report')}" title="${W('طباعة التقرير', 'Print the report')}">${svg(IC.print)}</button>
-                ${f ? `<a class="fd-primary" href="${f.url}${f.withCase ? `?case=${encodeURIComponent(c.id)}` : ''}">${id === 'case-history' ? W('تحديث', 'Update') : W('تقييم جديد', 'New assessment')}</a>` : ''}</header>
+                ${f ? `<a class="fd-primary" href="${f.url}${f.withCase ? `?case=${encodeURIComponent(c.id)}${f.query || ''}` : ''}">${id === 'case-history' ? W('تحديث', 'Update') : W('تقييم جديد', 'New assessment')}</a>` : ''}</header>
             ${visitBars(asc)}
             ${visits.length > 2 ? b.charts(visits).replace(/<figure class="fd-chart">/g, '<figure class="fd-chart hub-line">') : ''}
             ${goals.length ? `<section class="hub-card"><h3>${W('الأهداف المقترحة من هذا التقييم', 'Goals suggested by this assessment')}</h3><ul class="hub-goals">${goals.map(x => `<li dir="auto">${b.esc(x.value)}</li>`).join('')}</ul></section>` : ''}

@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="assets/suite-motion.css"><script defer src="assets/suite-motion.js"></script>
 </head>
 <body>
-<a class="skip-link" href="#appHome">الانتقال إلى المحتوى</a><header class="app-bar"><a class="app-brand" href="./"><img src="assets/icons/logo.webp" width="44" height="44" alt=""><span>التقييم المعرفي واللغوي</span></a><nav aria-label="أدوات التطبيق"><button data-action="home" data-icon="home" aria-label="الرئيسية"></button><button data-action="accounts" data-icon="people" aria-label="الحالات المحلية"></button><button data-action="sections" data-icon="menu" aria-label="أقسام التقييم"></button><button data-action="history" data-icon="report" aria-label="التقارير والمتابعة"></button><button data-action="install" data-icon="download" aria-label="تنزيل وتثبيت التطبيق"></button><button data-action="info" data-icon="info" aria-label="دليل الأيقونات ومعلومات التطبيق" title="دليل الأيقونات"></button></nav></header><p id="saveStatus" class="save-status" role="status" aria-live="polite"></p><p id="appError" class="app-error" role="alert" hidden></p>
-<main id="appHome" class="app-home" tabindex="-1"><img class="home-logo" src="assets/icons/logo.webp" width="124" height="124" alt=""><p class="eyebrow">مرحباً</p><h1>التقييم المعرفي واللغوي</h1><p class="muted" id="caseIdentity">حالاتك وفحوصاتك على هذا الجهاز</p><div class="home-actions"><button data-action="accounts"><span data-icon="people"></span><span>الحالات</span></button><button data-action="continue" id="continueAssessment"><span data-icon="play"></span><span>متابعة التقييم</span></button><button data-action="new" id="newAssessment"><span data-icon="plus"></span><span>تقييم جديد</span></button><button data-action="history" id="homeReports"><span data-icon="chart"></span><span>التقارير والمتابعة</span></button></div><div class="home-progress"><progress id="homeProgress" max="100" value="0"></progress><p id="homeProgressText" class="muted"></p></div><footer><strong>اختصاصي الكلام واللغة أحمد غانم</strong><br>اللاذقية، سوريا<br><a class="home-link" href="mailto:slp.ahmadghanem@gmail.com">slp.ahmadghanem@gmail.com</a></footer></main>
+<a class="skip-link" href="#appHome">الانتقال إلى المحتوى</a><header class="app-bar"><a class="app-brand" href="./"><img src="assets/icons/logo.webp" width="44" height="44" alt=""><span>التقييم المعرفي واللغوي</span></a><nav aria-label="أدوات التطبيق"><button data-action="home" data-icon="home" aria-label="الرئيسية"></button><button data-action="accounts" data-icon="people" aria-label="الحالات المحلية"></button><button data-action="sections" data-icon="menu" aria-label="أقسام التقييم"></button><button data-action="history" data-icon="report" aria-label="التقارير والمتابعة"></button><button data-action="clinic" data-icon="cloud" aria-label="ربط بحالة" hidden></button><button data-action="install" data-icon="download" aria-label="تنزيل وتثبيت التطبيق"></button><button data-action="info" data-icon="info" aria-label="دليل الأيقونات ومعلومات التطبيق" title="دليل الأيقونات"></button></nav></header><p id="saveStatus" class="save-status" role="status" aria-live="polite"></p><p id="clinicStatus" class="clinic-status" role="status" aria-live="polite" hidden></p><p id="appError" class="app-error" role="alert" hidden></p>
+<main id="appHome" class="app-home" tabindex="-1"><img class="home-logo" src="assets/icons/logo.webp" width="124" height="124" alt=""><p class="eyebrow">مرحباً</p><h1>التقييم المعرفي واللغوي</h1><div class="language-choice" role="group" aria-label="لغة الاختبار" data-own-language><button type="button" data-language="ar" aria-pressed="true" lang="ar">العربية</button><button type="button" data-language="en" aria-pressed="false" lang="en">English</button></div><p class="muted" id="caseIdentity">حالاتك وفحوصاتك على هذا الجهاز</p><div class="home-actions"><button data-action="accounts"><span data-icon="people"></span><span>الحالات</span></button><button data-action="continue" id="continueAssessment"><span data-icon="play"></span><span>متابعة التقييم</span></button><button data-action="new" id="newAssessment"><span data-icon="plus"></span><span>تقييم جديد</span></button><button data-action="history" id="homeReports"><span data-icon="chart"></span><span>التقارير والمتابعة</span></button></div><div class="home-progress"><progress id="homeProgress" max="100" value="0"></progress><p id="homeProgressText" class="muted"></p></div><footer><strong>اختصاصي الكلام واللغة أحمد غانم</strong><br>اللاذقية، سوريا<br><a class="home-link" href="mailto:slp.ahmadghanem@gmail.com">slp.ahmadghanem@gmail.com</a></footer></main>
 <main id="workView" class="container workplace" hidden><div class="workspace-heading"><button data-action="sections" data-icon="menu" aria-label="اختيار القسم"></button><div><h1 id="stageTitle"></h1><p id="stageProgress" class="muted"></p></div><button data-action="stage-info" data-icon="info" aria-label="معلومات القسم"></button><button data-action="stage-note" data-icon="note" aria-label="ملاحظة القسم"></button></div><span id="stageAnnouncement" class="sr-only" role="status" aria-live="polite"></span><div id="assessmentStage" class="assessment-stage">
 
     <!-- Title and Subtitle -->
@@ -1354,7 +1354,7 @@
   </h2>
 
   <!-- Subsection 1 – استبعاد كلمة (4 بطاقات) -->
-  <h3> استبعاد كلمة <button class="btn-info" onclick="showInfo('التعليمات للمُقيّم: اطلب من الشخص قراءة الكلمات وستُعرض عليه، كل صف يحتوي على ٣ كلمات. اطلب منه أن يشطب الكلمة التي لا تنتمي إلى باقي الكلمات في كل صف.')">?</button></h3>
+  <h3> استبعاد كلمة <button class="btn-info" onclick="showInfo('التعليمات للمُقيّم: اطلب من الشخص قراءة الكلمات وستُعرض عليه، كل صف يحتوي على 3 كلمات. اطلب منه أن يشير إلى الكلمة التي لا تنتمي إلى باقي الكلمات في كل صف.')">?</button></h3>
   <div class="card-row">
     <div class="card">
       <label>بقرة، تفاحة، جزر</label>
@@ -1428,7 +1428,7 @@
   </div>
 
   <!-- Subsection 3 – فهم القرائي (4 بطاقات) -->
-  <h3> الفهم القرائي <button class="btn-info" onclick="showInfo('سمير وسامر أخوان. كلاهما شارك في بطولة كرة القدم على أمل الفوز بجائزة قدرها 1,000 دولار. فاز سمير بمباراته الأولى والثانية، لكنه خرج من البطولة بعد خسارته في المباراة الثالثة. سامر وصل حتى نصف النهائي. خسر هناك، لكن حصل على لباس رياضة كجائزة تعزية.')">?</button></h3>
+  <h3> الفهم القرائي <button class="btn-info" onclick="showInfo('سمير وسامر أخوان. كلاهما شارك في بطولة كرة القدم على أمل الفوز بجائزة قدرها 1,000 دولار. فاز سمير بمباراته الأولى والثانية، لكنه خرج من البطولة بعد خسارته في المباراة الثالثة. سامر وصل حتى نصف النهائي. خسر هناك، لكن حصل على لباس رياضة كجائزة مشاركة.')">?</button></h3>
   <div class="card-row">
     <div class="card">
       <label>هل سامر وسمير أولاد عم؟</label>
@@ -2083,7 +2083,7 @@
                 <tr>\
                     <td>Formal Paraphasia</td>\
                     <td>بارافازيا شكلية</td>\
-                    <td>المريض يقول: &quot;كتب&quot; بدل &quot;كتبّة&quot; (تشابه شكلي/صوتي مع الكلمة المستهدفة)</td>\
+                    <td>المريض يقول: &quot;كتب&quot; بدل &quot;كتاب&quot; (تشابه شكلي/صوتي مع الكلمة المستهدفة)</td>\
                     <td>Patient says &quot;bookz&quot; instead of &quot;book&quot;</td>\
                 </tr>\
             </tbody>\
@@ -2200,7 +2200,7 @@
     onclick="showInfo('<div style=&quot;max-width:100%; overflow-x:auto;&quot;>\
         <p><strong>تقييم اختيار الكلمات والبارافازيا:</strong></p>\
         <ul>\
-            <li>هل يستخدم المريض الكلمات الصحيحة مثل (كرسي، كعكة، سرقة)؟</li>\
+            <li>هل يستخدم المريض الكلمات الصحيحة مثل (حليب، قطة، طاولة)؟</li>\
             <li>هل يظهر بارافازيا لفظية أو صوتية؟</li>\
             <li>هل يوجد حذف كلمات، استبدال كلمات أو نحت كلمات جديدة (Neologisms)؟</li>\
         </ul>\
@@ -2247,7 +2247,7 @@
     onclick="showInfo('<div style=&quot;max-width:100%; overflow-x:auto;&quot;>\
         <p><strong>تقييم المنطق والاستدلال:</strong></p>\
         <ul>\
-            <li>هل يفهم السبب والنتيجة؟ (مثلاً: لماذا أخذ الشخص الكعكة)</li>\
+            <li>هل يفهم السبب والنتيجة؟ (مثلاً: لماذا الحليب على الأرض؟)</li>\
             <li>هل يلاحظ أي تناقضات أو اختلاط بالأحداث؟</li>\
         </ul>\
     </div>')">?</button>
@@ -2365,6 +2365,7 @@
 </div><div class="workspace-navigation"><button data-action="previous" data-icon="back" aria-label="البند السابق"></button><span id="itemPosition" aria-live="polite"></span><button data-action="next" data-icon="arrow" aria-label="البند التالي"></button></div></main>
 <main id="reportView" class="report-view" hidden><div class="report-toolbar"><button data-action="history" data-icon="back" aria-label="عودة إلى تقارير الحالة"></button><h1 id="reportHeading">التقرير</h1><button id="reportLanguage" data-action="report-language" data-icon="language" aria-label="تقرير باللغة الإنجليزية" aria-pressed="false"></button><button data-action="print" data-icon="print" aria-label="طباعة وحفظ PDF"></button><button data-action="copy" data-icon="copy" aria-label="نسخ التقرير"></button><button data-action="share" data-icon="sheet" aria-label="إرسال إلى ملف البحث" title="إرسال إلى ملف البحث"></button></div><p id="reportStatus" role="status"></p><div id="reportPreview" class="report-document"></div><details hidden><summary>النص</summary><textarea id="report" readonly></textarea></details></main>
 <dialog id="accountsDialog" aria-labelledby="accountsTitle"><div class="dialog-heading"><h2 id="accountsTitle">الحالات على الجهاز</h2><button data-close data-icon="close" aria-label="إغلاق"></button></div><form id="createCaseForm"><label for="caseName">اسم الحالة</label><div class="input-action"><input id="caseName" maxlength="200" required autocomplete="off"><button type="submit" data-icon="plus" aria-label="إنشاء حالة"></button></div></form><label for="caseSearch">بحث</label><input id="caseSearch" type="search"><div id="caseList" class="case-list"></div><div class="dialog-actions"><button data-action="backup" data-icon="download" aria-label="نسخة احتياطية لكل الحالات"></button><label class="icon-button" title="استعادة نسخة احتياطية"><span data-icon="upload"></span><span class="sr-only">استعادة نسخة احتياطية</span><input id="restoreBackup" type="file" accept="application/json" hidden></label></div></dialog>
+<dialog id="clinicDialog" aria-labelledby="clinicTitle"><div class="dialog-heading"><h2 id="clinicTitle">ربط بحالة</h2><button data-close data-icon="close" aria-label="إغلاق"></button></div><input id="clinicSearch" type="search" autocomplete="off" dir="auto" placeholder="الاسم أو الرقم" aria-label="الاسم أو الرقم"><p id="clinicNote" role="status"></p><div id="clinicCases" class="clinic-cases"></div></dialog>
 <dialog id="sectionsDialog" aria-labelledby="sectionsTitle"><div class="dialog-heading"><h2 id="sectionsTitle">أقسام التقييم</h2><button data-close data-icon="close" aria-label="إغلاق"></button></div><nav id="sectionButtons" class="section-list" aria-label="أقسام التقييم"></nav></dialog>
 <dialog id="historyDialog" aria-labelledby="historyTitle"><div class="dialog-heading"><h2 id="historyTitle">تقارير الحالة</h2><button data-close data-icon="close" aria-label="إغلاق"></button></div><div id="historyProgress"></div><p class="muted">اختر تقريرين للمقارنة؛ التقرير التاريخي لا يبدّل الفحص الجاري.</p><div id="historyList"></div><div class="dialog-actions"><button data-action="compare" data-icon="compare" aria-label="مقارنة التقريرين المحددين"></button><button data-action="new" data-icon="plus" aria-label="تقييم جديد"></button></div></dialog>
 <dialog id="confirmDialog" aria-labelledby="confirmTitle"><h2 id="confirmTitle"></h2><p id="confirmText"></p><div class="dialog-actions"><button id="confirmYes" class="text-button">تأكيد</button><button data-close class="text-button">إلغاء</button></div></dialog>
@@ -2372,6 +2373,6 @@
 <dialog class="floating-box" id="floatingBox" aria-label="معلومات التقييم"></dialog>
 <div id="printArea" class="report-document" lang="ar" dir="rtl"></div>
 
-<script src="assets/model.js"></script><script src="assets/icons.js"></script><script src="assets/research.js"></script><script src="assets/added-items.js"></script><script src="script.js"></script><script src="assets/workbook-reset.js"></script><script src="assets/app.js"></script><script src="assets/pwa.js"></script>
+<script src="assets/model.js"></script><script src="assets/icons.js"></script><script src="assets/research.js"></script><script src="assets/added-items.js"></script><script src="script.js"></script><script src="assets/english.js"></script><script src="../../speech-cloud.js"></script><script src="assets/workbook-reset.js"></script><script src="assets/app.js"></script><script src="assets/clinic.js"></script><script src="assets/pwa.js"></script>
 </body>
 </html>

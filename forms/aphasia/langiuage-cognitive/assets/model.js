@@ -24,7 +24,7 @@
   });
  }
  function compare(catalog,earlier,later){
-  const contexts=['languageContext','assessmentConditions'],contextComparable=contexts.every(k=>String(earlier.fields[k]||'').trim()&&earlier.fields[k]===later.fields[k]);
+  const contexts=['languageContext','assessmentConditions'],contextComparable=(earlier.fields.testLanguage||'ar')===(later.fields.testLanguage||'ar')&&contexts.every(k=>String(earlier.fields[k]||'').trim()&&earlier.fields[k]===later.fields[k]);
   const paired=catalog.filter(i=>!i.observation&&contextComparable&&['correct','incorrect','dontknow'].includes(earlier.responses[i.id])&&['correct','incorrect','dontknow'].includes(later.responses[i.id])&&earlier.supports[i.id]&&earlier.supports[i.id]===later.supports[i.id]&&earlier.supports[i.id]!=='modified');
   const before=paired.filter(i=>earlier.responses[i.id]==='correct').length,after=paired.filter(i=>later.responses[i.id]==='correct').length;
   return {earlier:summarize(catalog,earlier),later:summarize(catalog,later),paired:paired.length,before,after,change:paired.length?(after-before)/paired.length:null,contextComparable};

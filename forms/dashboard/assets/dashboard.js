@@ -40,6 +40,9 @@
         'speech-perception': { cat: 'hearing', name: 'إدراك الكلام', about: 'تمييز الكلام وفهمه بالسمع', en: 'Speech perception', aboutEn: 'Hearing and understanding speech', url: '../Hearing/speech-perception/index.html', withCase: true },
         'auditory-checklist': { cat: 'hearing', name: 'المهارات السمعية', about: 'قائمة المهارات السمعية حسب المستوى', en: 'Auditory skills', aboutEn: 'Auditory skills checklist by level', url: '../Hearing/auditory-checklist/index.html', withCase: true },
         'case-history': { cat: 'history', name: 'تاريخ الحالة', about: 'معلومات الحالة قبل أي تقييم', en: 'Case history', aboutEn: 'Information about the case before any test', url: '../case-history/index.html', withCase: true },
+        // The adult language test (aphasia/langiuage-cognitive/assets/clinic.js, 2026-12-30): each language is a form of its own, so their scores never share a line.
+        'aphasia-language': { cat: 'aphasia', name: 'التقييم المعرفي واللغوي', about: 'الفهم والتعبير والقراءة والحساب والذاكرة · للبالغين بعد الجلطة أو إصابة الدماغ', en: 'Language and cognitive assessment', aboutEn: 'Comprehension, expression, reading, arithmetic and memory, for adults after a stroke or brain injury', url: '../aphasia/langiuage-cognitive/index.html', withCase: true },
+        'aphasia-language-en': { cat: 'aphasia', name: 'التقييم المعرفي واللغوي بالإنجليزية', about: 'الاختبار نفسه بمهام إنجليزية · لمن يتكلم الإنجليزية', en: 'Language and cognitive assessment in English', aboutEn: 'The same test with English tasks, for English speakers', url: '../aphasia/langiuage-cognitive/index.html', withCase: true, query: '&lang=en' },
         'ssi-4': { cat: 'fluency', name: 'شدة التأتأة SSI-4', about: 'الشدة من عينة كلام مسجلة', en: 'Stuttering severity SSI-4', aboutEn: 'Severity from a recorded speech sample', url: '../stuttering/ssi-4/index.html', withCase: true },
         'oases': { cat: 'fluency', name: 'تأثير التأتأة OASES', about: 'أثر التأتأة من النموذج الورقي · من 7 سنوات', en: 'Stuttering impact OASES', aboutEn: 'Impact of stuttering, paper form, from 7 years', url: '../stuttering/oases/index.html', withCase: true },
         // Voice forms (voice/assessment, its Arabic copy, voice/SVHI) save through voice/voice-cloud.js (2026-12-21).
@@ -643,7 +646,7 @@
     // Each form with % results gets its own chart: speech-perception (per test), auditory-checklist and VB-MAPP (per level).
     // A tab shows the charts of its own kind of form; the summary and the PDF show them all.
     const CHARTS = [['speech-perception', 'إدراك الكلام عبر الزيارات', 'Speech perception over visits'], ['auditory-checklist', 'المهارات السمعية حسب المستوى', 'Auditory skills by level'], ['vb-mapp', 'VB-MAPP: المعالم حسب المستوى', 'VB-MAPP milestones by level'],
-        ['ac-ec', 'العمر اللغوي عبر الزيارات', 'Language age over visits'], ['first-words', 'الكلمات الأولى عبر الزيارات', 'First words over visits'], ['vocabulary', 'اختبار المفردات عبر الزيارات', 'Vocabulary test over visits'], ['ssi-4', 'شدة التأتأة SSI-4 عبر الزيارات', 'Stuttering severity SSI-4 over visits'], ['oases', 'تأثير التأتأة OASES عبر الزيارات', 'Stuttering impact OASES over visits'], ['my-speech', 'أنا وكلامي: أثر التأتأة عبر الزيارات', 'Me and my speech over visits'],
+        ['ac-ec', 'العمر اللغوي عبر الزيارات', 'Language age over visits'], ['first-words', 'الكلمات الأولى عبر الزيارات', 'First words over visits'], ['vocabulary', 'اختبار المفردات عبر الزيارات', 'Vocabulary test over visits'], ['aphasia-language', 'التقييم المعرفي واللغوي عبر الزيارات', 'Language and cognitive assessment over visits'], ['aphasia-language-en', 'التقييم المعرفي واللغوي بالإنجليزية عبر الزيارات', 'Language and cognitive assessment in English over visits'], ['ssi-4', 'شدة التأتأة SSI-4 عبر الزيارات', 'Stuttering severity SSI-4 over visits'], ['oases', 'تأثير التأتأة OASES عبر الزيارات', 'Stuttering impact OASES over visits'], ['my-speech', 'أنا وكلامي: أثر التأتأة عبر الزيارات', 'Me and my speech over visits'],
         // One form can have more than one chart: the 4th item names its POINTS (VHI-10 and GRBAS have different scales, never one axis).
         ['voice-assessment', 'VHI-10 عبر الزيارات', 'VHI-10 over visits', 'vhi-10'], ['voice-assessment', 'GRBAS عبر الزيارات', 'GRBAS over visits', 'grbas'], ['svhi', 'SVHI عبر الزيارات', 'SVHI over visits'],
         ['m-chat', 'M-CHAT عبر الزيارات', 'M-CHAT over visits'], ['blaf', 'BLAF: مجموع المجالات عبر الزيارات', 'BLAF total over visits'],
@@ -737,7 +740,7 @@
     const WHY_EN = { 'اقترحه الفاحص في تاريخ الحالة': 'Suggested by the examiner in the case history', 'تأتأة في تاريخ الحالة': 'Stuttering in the case history', 'ضعف سمع في تاريخ الحالة': 'Hearing loss in the case history', 'سماعة أو زرعة': 'Hearing aid or implant', 'السمع لم يُفحص': 'Hearing not tested', 'بحة صوت في تاريخ الحالة': 'Hoarse voice in the case history', 'أول جملة بعد 24 شهراً': 'First sentence after 24 months', 'فقد كلاماً أو مهارات': 'Lost speech or skills' };
     const PLAN_CAT = { 'السمع': 'hearing', 'اللغة': 'language', 'الطلاقة': 'fluency', 'الصوت': 'voice', 'التواصل الاجتماعي': 'asd', 'النطق': 'speech', 'الإدراك': 'aphasia' };
     // SVHI was built and checked with adult singers (Cohen et al. 2007): suggested from 18 years.
-    const AGES = { 'm-chat': [16, 30], 'svhi': [216, Infinity], 'oases': [84, Infinity], 'my-speech': [84, Infinity], 'ac-ec': [0, 155], 'vb-mapp': [0, 155], 'first-words': [8, 30], 'vocabulary': [30, 155] };
+    const AGES = { 'aphasia-language': [216, Infinity], 'aphasia-language-en': [216, Infinity], 'm-chat': [16, 30], 'svhi': [216, Infinity], 'oases': [84, Infinity], 'my-speech': [84, Infinity], 'ac-ec': [0, 155], 'vb-mapp': [0, 155], 'first-words': [8, 30], 'vocabulary': [30, 155] };
     const monthsOld = birth => { if (!birth) return null; const b = new Date(birth), n = new Date(); return (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth() - (n.getDate() < b.getDate() ? 1 : 0); };
     // Areas the latest case history points to (examiner's suggestions and signs in the answers): { area: reason }.
     function caseSigns(history) {
@@ -759,7 +762,7 @@
         return Object.entries(FORMS).filter(([id, f]) => why[f.cat] && f.cat !== 'history' && fits(id)).map(([id, f]) => [id, f, why[f.cat]]);
     }
     function newAssessment(c) {
-        const done = formsOf(c.id), last = id => done.find(a => a.form === id), href = (id, f) => `${f.url}${f.withCase ? `?case=${encodeURIComponent(c.id)}` : ''}`;
+        const done = formsOf(c.id), last = id => done.find(a => a.form === id), href = (id, f) => `${f.url}${f.withCase ? `?case=${encodeURIComponent(c.id)}${f.query || ''}` : ''}`;
         const groups = Object.keys(CATS).filter(k => k !== 'history' && Object.values(FORMS).some(f => f.cat === k));
         const here = decodeURIComponent(location.hash.split('/')[2] || ''), saved = localStorage.getItem(GROUP_KEY); let group = groups.includes(here) ? here : groups.includes(saved) ? saved : 'all', query = '';
         const when = id => { const a = last(id); return a ? `${W('آخر مرة:', 'Last time:')} <bdi dir="ltr">${esc(dayOf(a))}</bdi>` : W('لم يُجرَ بعد', 'Not done yet'); };
@@ -1043,6 +1046,11 @@
                 { title: 'ماذا يعني؟', items: [{ label: '1', value: 'يفهم كلمات أكثر مما يسمّي: قد يصعب عليه إيجاد الكلمة أو قولها.' }] },
                 { title: 'الأهداف المقترحة', items: [{ label: '1', value: 'يسمّي بنفسه: شمعة، مخدّة، زرافة.' }] }] });
         store.d3.push(vt(day(120), [35, 60, 30, 20]), vt(day(9), [55, 80, 45, 40]));
+        // Three adult language visits for عمر, in the shape aphasia/langiuage-cognitive/assets/clinic.js sends.
+        const al = (d, n) => ({ form: 'aphasia-language', title: 'التقييم المعرفي واللغوي', date: d, examiner: '', saved: d + 'T10:00:00Z',
+            sections: [{ title: 'النتائج', items: ['المجموع', 'الفهم', 'التعبير والتكرار', 'القراءة والكتابة والحساب', 'التوجه والتفكير والذاكرة'].map((label, i) => ({ label, value: `${n[i]}% · ${Math.round(n[i] / 2)} من 50` })) },
+                { title: 'الأهداف المقترحة', items: [{ label: '1', value: 'يسمّي أشياء وأفعالاً يومية في الصور.' }, { label: '2', value: 'يكرر كلمات ثم جملاً قصيرة.' }] }] });
+        (store.d2 ||= []).push(al(day(150), [45, 58, 30, 42, 50]), al(day(80), [57, 70, 41, 55, 62]), al(day(6), [70, 84, 56, 64, 76]));
         // Two voice assessments for ليان (hoarse voice in her case history), in the shape voice/voice-cloud.js sends.
         const vo = (d, vhi, band, gr) => ({ form: 'voice-assessment', title: 'تقييم الصوت', date: d, examiner: 'SLP. Ahmad Ghanem', saved: d + 'T11:00:00Z',
             sections: [{ title: 'النتائج', items: [{ label: 'VHI-10: المجموع', value: `${vhi} من 40 · ${band}` }, ...['G: الدرجة العامة', 'R: الخشونة', 'B: النفَسية', 'A: الوهن', 'S: الإجهاد'].map((label, i) => ({ label, value: `${gr[i]} من 3` }))] },

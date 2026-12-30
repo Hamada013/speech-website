@@ -73,3 +73,15 @@ body{font-size:16px}button{width:auto;height:auto;transition:background .15s}but
 .trend-chart{position:relative;overflow:hidden}
 @media(max-width:560px){.trend-chart>svg text{font-size:21px}.grouped-bar-chart:not(.compares):has(.series-earlier) .grouped-chart-bars,.grouped-bar-chart:not(.compares):has(.series-earlier) .grouped-chart-axis>div{margin-right:36px}}
 @media print{.report-document p{margin:3px 0;line-height:1.5}.report-signature{margin-top:8px;padding-top:6px}.trend-chart>svg text{font-size:12px}}
+
+.language-choice{display:inline-flex;gap:4px;padding:4px;margin:4px 0 8px;border-radius:16px;background:#e9f1f5}
+.language-choice button{min-width:96px;min-height:44px;border-radius:12px}.language-choice button[aria-pressed=true]{background:#fff;color:#1b5f4e;font-weight:700;box-shadow:0 1px 4px #22445a22}
+[data-action=clinic].linked{color:var(--green);background:#e4f2ec}
+.clinic-status{margin:8px auto;max-width:900px;padding:10px 16px;border-radius:14px;background:#e4f2ec;color:#1b5f4e;text-align:center}
+.clinic-cases{display:grid;gap:8px;max-height:50vh;overflow:auto}.clinic-case{display:flex;justify-content:space-between;width:100%;min-height:52px;padding:8px 16px;border:1px solid var(--line);background:#fff}.clinic-case[aria-pressed=true]{background:#e4f2ec;border-color:var(--green)}
+#clinicSearch{width:100%;min-height:48px;margin:8px 0;padding:8px 14px;border:1px solid var(--line);border-radius:14px}
+html[dir=ltr] body,html[dir=ltr] #appHome,html[dir=ltr] #workView,html[dir=ltr] #reportView,html[dir=ltr] dialog,html[dir=ltr] .card,html[dir=ltr] input:not([dir]),html[dir=ltr] textarea{direction:ltr}
+html[dir=ltr] .floating-box,html[dir=ltr] .assessment-stage h3,html[dir=ltr] .assessment-help,html[dir=ltr] dialog p,html[dir=ltr] dialog li{text-align:start}
+html[dir=ltr] body{text-align:left}
+html[dir=rtl] .report-toolbar [data-icon=back] svg{transform:scaleX(-1)}
+html[dir=ltr] .workspace-navigation button svg,html[dir=ltr] .icon-guide [data-guide-icon] svg{transform:none}

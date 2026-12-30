@@ -369,7 +369,8 @@ function reportObservations(state, lang) {
   return {html:`<div class="domain-observations"><h2>${title}</h2><p class="muted">${t('تُسجل كوجود أو غياب، ولا تدخل في دقة الإجابات.','Recorded as present or not observed; excluded from accuracy.')}</p><table><thead><tr>${labels.map(l=>`<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${escapeHTML((en?reportEnglishSections:sectionTitles)[r.section])}</th>${['present','absent','skip','unanswered'].map(k=>`<td>${r[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,text};
 }
 // Set while a saved visit's report is built: the visit before it and every visit up to it.
-let reportVisits = null;
+let reportVisits = null, reportVisitLanguage = null;
+const reportTestLanguage = () => reportVisitLanguage || globalThis.AphasiaLanguage?.get() || 'ar';
 const reportAreas = [
   {key:'comprehension', ar:'الفهم', en:'Comprehension', sections:[2,3], color:'#1d8a6b'},
   {key:'expression', ar:'التعبير والتكرار', en:'Expression and repetition', sections:[5,6,8,13], color:'#3f6fc4'},
@@ -416,6 +417,7 @@ function buildReport() {
   function paragraph(label, value) {if (!value) return; text.push(`${label}: ${value}`); html.push(`<p><strong>${escapeHTML(label)}:</strong> <bdi dir="auto">${escapeHTML(value)}</bdi></p>`);}
   html.push('<div class="report-identity">');
   for (const key of ['name', 'age', 'currentDate', 'medicalDiagnosis', 'examinerName']) paragraph(fields[key], $(key).value.trim().replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => `${+d}/${+m}/${y}`));
+  paragraph(t('لغة الاختبار', 'Test language'), reportTestLanguage() === 'en' ? t('الإنجليزية', 'English') : t('العربية', 'Arabic'));
   html.push('</div>');
   const overview = reportGroupedOverview(state, lang); html.push(overview.html); text.push(overview.text);
   const observations = reportObservations(state, lang); html.push(observations.html); text.push(observations.text);
@@ -542,12 +544,14 @@ const readingCards = {
  "20": "1 + 12 ="
 };
 function showText(value) {
+  const task = typeof value === 'string' && items.find(i => i.group === '9subG' && i.label === value);
+  if (task) value = AphasiaLanguage.taskText(task);
   const list = [].concat(value), first = list[0], story = list.length === 2;
   const kind = story ? 'story' : list.length === 3 ? 'words' : /^[\d\s+×−÷=]+$/.test(first) ? 'sum' : first.length > 60 ? 'story' : 'line';
   openBox(`<div class="reading-card reading-${kind}"${kind === 'sum' ? ' dir="ltr"' : ''}>${list.map(v => `<p>${escapeHTML(v)}</p>`).join('')}</div>`);
 }
 function showImage(src) {
-  const card = readingCards[src.match(/images\/(\d+)\.png$/)?.[1]?.replace(/^0.*/, '')];
+  const key = src.match(/images\/(\d+)\.png$/)?.[1]?.replace(/^0.*/, ''), card = AphasiaLanguage.card(key) || readingCards[key];
   if (card) return showText(card);
   openBox(`<img src="${escapeHTML(src)}" alt="مثير التقييم"><p class="image-error" hidden>تعذر عرض الصورة. تحقق من وجود ملف المثير قبل تطبيق البند.</p>`);
   $('floatingBox').querySelector('img').addEventListener('error', event => {

@@ -56,6 +56,12 @@ These are my working choices, not taken from a source. You can change the numeri
 - Counting a domain only when 80% of its tasks were given.
 - The item-check thresholds: healthy adults pass at least 80%, and the groups differ by at least 10 points.
 
+## The English version
+
+- Each language is its own visit. A report, a graph line or a comparison only uses visits in the same language.
+- Tasks that depend on the language (letters, made-up words, sayings, sentences and stories) were written for English. The rest are translated from the Arabic tasks.
+- The English version has no norms. English visits never enter the Arabic norm group, and their percentages are descriptive only.
+
 ## References
 
 1. ASHA Practice Portal: [Aphasia](https://www.asha.org/practice-portal/clinical-topics/aphasia/) and [Acquired Apraxia of Speech](https://www.asha.org/practice-portal/clinical-topics/acquired-apraxia-of-speech/).
