@@ -195,7 +195,7 @@ window.FDFamily = api => {
     // ---- «مشاركة مع الأهل»: one private link that opens everything, nothing to type ----
     // The link stands alone on its line, with nothing before or after it: an invisible direction mark next to it became
     // part of the address in WhatsApp, and the first message sent to parents opened «404» (26/12/2026).
-    const linkOf = link => `${BOARD}#k=${link}`;
+    const linkOf = link => `${BOARD}?k=${link}`;
     function message(c, ml, link) {
         const until = c.until ? dmy(String(c.until).slice(0, 10)) : '';
         return ml === 'en'
