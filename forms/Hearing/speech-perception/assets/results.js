@@ -207,7 +207,7 @@
             return `<section><h3>${esc(testName(test, lang))}</h3>${body}</section>`;
         }).join('');
         return `<div class="rp" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" lang="${lang}">
-            <header><img src="assets/logo.webp" alt=""><div><h1>${T('إدراك الكلام', 'Speech perception')}</h1><p>${T('تقييم غير رسمي', 'Informal check')} · SLP. AhmadGhanem</p></div></header>
+            <header><img src="assets/logo.webp" alt=""><div><h1>${T('إدراك الكلام', 'Speech perception')}</h1><p>${T('تقييم غير رسمي', 'Informal check')} · ${T('اختصاصي الكلام واللغة أحمد غانم', 'SLP. Ahmad Ghanem')}</p></div></header>
             <table class="kv">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
             ${run.errors?.length ? `<p>${T('أخطاء نطق معروفة حُسبت صحيحة', 'Known speech errors counted right')}: ${run.errors.map(e => `${esc(e.from)} ← ${esc(e.to)}`).join(' · ')}</p>` : ''}
             <h2>${T('النتائج', 'Results')}</h2>

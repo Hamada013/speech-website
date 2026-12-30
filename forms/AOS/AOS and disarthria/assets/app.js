@@ -6,7 +6,7 @@
   const T = window.AOSTasks;
   const $ = id => document.getElementById(id);
   const KEY = 'aghanem-acquired-aos-v1';
-  const initialAnswers = () => ({ assessmentDate: M.today(), examiner: 'Ahmad Ghanem', trials: [] });
+  const initialAnswers = () => ({ assessmentDate: M.today(), examiner: 'SLP. Ahmad Ghanem', trials: [] });
   let answers = initialAnswers(), lang = 0, step = 0, storageEnabled = false, storedDraft = false, dirty = false;
   let saveState = '', messageState = '', clearFailed = false;
   let removedTrial = null;
@@ -14,7 +14,7 @@
   const t = labels => labels[lang];
   const translations = {
     skipLink: pair('Skip to form', 'الانتقال إلى النموذج'),
-    branding: pair('Ahmad Ghanem · Speech and Language Pathology', 'أحمد غانم · اختصاص النطق واللغة'),
+    branding: pair('SLP. Ahmad Ghanem', 'اختصاصي الكلام واللغة أحمد غانم'),
     appTitle: pair('Acquired AOS assessment', 'تقييم تعذر الأداء النطقي المكتسب'),
     subtitle: pair('Adult motor speech assessment · Clinical observations', 'تقييم الكلام الحركي للبالغين · الملاحظات السريرية'),
     previous: pair('← Previous', 'السابق →'), next: pair('Next →', '← التالي'), review: pair('Review & export report', 'مراجعة وتصدير التقرير'),
@@ -28,7 +28,7 @@
     relatedTitle: pair('Related assessments', 'التقييمات المرتبطة'), adultLink: pair('Adult case history', 'تاريخ حالة البالغين'), oralLink: pair('Oral motor examination', 'فحص الوظائف الحركية الفموية'), ddkLink: pair('DDK recording / analysis', 'تسجيل / تحليل DDK'),
     clearTitle: pair('Start a new assessment?', 'بدء تقييم جديد؟'), clearHelp: pair('This clears all current answers and samples, and this form’s saved draft on this device. Export the report first if needed.', 'يمسح هذا جميع الإجابات والعينات الحالية والمسودة المحفوظة لهذا النموذج على الجهاز. صدّر التقرير أولاً إذا كنت تحتاجه.'),
     cancelClear: pair('Cancel', 'إلغاء'), confirmClear: pair('Clear form', 'مسح النموذج'),
-    footerProfession: pair('SPEECH AND LANGUAGE PATHOLOGY', 'اختصاص النطق واللغة'), footerName: pair('Ahmad Ghanem', 'أحمد غانم'), footerLocation: pair('Latakia - Syria', 'اللاذقية - سوريا')
+    footerProfession: pair('SPEECH AND LANGUAGE PATHOLOGY', 'اختصاصي الكلام واللغة'), footerName: pair('SLP. Ahmad Ghanem', 'أحمد غانم'), footerLocation: pair('Latakia - Syria', 'اللاذقية - سوريا')
   };
   const messages = {
     restored: pair('Saved draft restored on this device.', 'استُعيدت المسودة المحفوظة على هذا الجهاز.'),
@@ -185,7 +185,7 @@
   }
   function render() {
     document.documentElement.lang = lang ? 'ar' : 'en'; document.documentElement.dir = lang ? 'rtl' : 'ltr';
-    document.title = t(pair('Acquired AOS Assessment · Ahmad Ghanem', 'تقييم تعذر الأداء النطقي المكتسب · أحمد غانم'));
+    document.title = t(pair('Acquired AOS Assessment · SLP. Ahmad Ghanem', 'تقييم تعذر الأداء النطقي المكتسب · اختصاصي الكلام واللغة أحمد غانم'));
     Object.entries(translations).forEach(([id, labels]) => { $(id).textContent = t(labels); });
     $('language').textContent = lang ? 'English' : 'العربية';
     $('language').setAttribute('aria-label', t(pair('Switch to Arabic', 'التبديل إلى الإنجليزية')));

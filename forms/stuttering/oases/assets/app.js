@@ -179,7 +179,7 @@
     // ---- PDF: the scoring summary in the order of the paper form, then the graphs and the answers ----
     function print() {
         const r = total(), g = parts(r), area = $('#print-area'), warn = warnText(r), pages = 2;
-        const head = (n, sub) => `<header class="fh"><img src="assets/logo.svg" alt=""><div><h1>${T('تأثير التأتأة', 'Impact of stuttering')} · OASES-${run.form}</h1><p>${sub}</p></div><aside>SLP. AhmadGhanem<small>${esc(run.case.name)} · ${ltr(run.date)} · ${n}/${pages}</small></aside></header>`;
+        const head = (n, sub) => `<header class="fh"><img src="assets/logo.svg" alt=""><div><h1>${T('تأثير التأتأة', 'Impact of stuttering')} · OASES-${run.form}</h1><p>${sub}</p></div><aside>${T('اختصاصي الكلام واللغة أحمد غانم', 'SLP. Ahmad Ghanem')}<small>${esc(run.case.name)} · ${ltr(run.date)} · ${n}/${pages}</small></aside></header>`;
         const line = (a, b) => `<div class="ln"><span>${a}</span><b><bdi>${esc(b || '')}</bdi></b></div>`;
         const box = (a, on) => `<span class="cb${on ? ' on' : ''}"><i>${on ? '<svg viewBox="0 0 12 12"><path d="M2 6.5l3 3 5-7"/></svg>' : ''}</i>${a}</span>`;
         const row = (name, x, cls = '') => `<tr class="${cls}"><th>${name}</th><td>${x.points ?? ''}</td><td>${x.items ?? ''}</td><td class="im">${x.score == null ? '' : f2(x.score)}</td>${charts.RATING.map((q, i) => `<td class="rt${x.band === i ? ' on' : ''}"><span>${T(...q)}</span></td>`).join('')}</tr>`;

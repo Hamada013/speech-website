@@ -232,7 +232,7 @@ window.FDFamily = api => {
             dialog.querySelector('[data-close]').onclick = () => dialog.close();
         }
     }
-    // The day's message from «عيادتي» to the parents' board («للبيت، من أحمد غانم»).
+    // The day's message from «عيادتي» to the parents' board («للبيت، من اختصاصي الكلام واللغة أحمد غانم»).
     async function sendHome(c, text, day) { const at = new Date().toISOString(); sent.delete(c.id); await write(c, { ...(c.family || {}), v: 1, note: { hub: true, on: day || at.slice(0, 10), at, app: '', text: String(text).slice(0, 2500) }, hash: '', updated: at }); publish(); }
     return { publish, tab, report, news, unread, notes, click, share, message, build, chosen, sendHome, bars, homeTime, atHome, span, HUES, plain, stage, accessOf };
 };

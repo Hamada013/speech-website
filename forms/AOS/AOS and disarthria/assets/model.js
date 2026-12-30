@@ -89,7 +89,7 @@
   const reportTitle = pair('Acquired apraxia of speech assessment', 'تقييم تعذر الأداء النطقي المكتسب');
   const reportNote = pair('Descriptive adult acquired-AOS assessment. The clinician enters all findings and the working impression. Blank, untested, and uninterpretable items do not establish absence of a feature. No diagnostic total, severity classification, ASRS score, or Arabic norms are generated.', 'تقييم وصفي لتعذر الأداء النطقي المكتسب لدى البالغين. يدخل الفاحص جميع النتائج والانطباع الأولي. لا تثبت البنود الفارغة أو غير المقيمة أو غير القابلة للتفسير غياب العلامة. لا تُنتج درجة تشخيصية إجمالية أو تصنيف شدة أو درجة ASRS أو معايير عربية.');
   const notRecorded = pair('Not recorded', 'غير مسجل');
-  const footer = [pair('SPEECH AND LANGUAGE PATHOLOGY', 'اختصاص النطق واللغة'), pair('Ahmad Ghanem', 'أحمد غانم'), pair('Latakia - Syria', 'اللاذقية - سوريا')];
+  const footer = [pair('SPEECH AND LANGUAGE PATHOLOGY', 'اختصاصي الكلام واللغة'), pair('SLP. Ahmad Ghanem', 'أحمد غانم'), pair('Latakia - Syria', 'اللاذقية - سوريا')];
   function reportHTML(answers, settings = {}) {
     const lang = settings.lang === 1 ? 1 : 0, both = !!settings.bilingual;
     const translated = labels => `<span class="translation" lang="${lang ? 'ar' : 'en'}" dir="${lang ? 'rtl' : 'ltr'}">${esc(labels[lang])}</span>${both ? `<span class="translation secondary" lang="${lang ? 'en' : 'ar'}" dir="${lang ? 'ltr' : 'rtl'}">${esc(labels[1 - lang])}</span>` : ''}`;

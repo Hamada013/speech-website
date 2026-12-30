@@ -187,7 +187,7 @@
         const parts = v.sections.map(s => { const qs = [...s.q.filter(q => answered(q)).map(q => [t(q, l), valueText(q, l)]), ...extraRows(s, l)]; if (!qs.length) return '';
             return `<section><h2>${esc(t(s, l))}</h2><table>${qs.map(([k, val]) => `<tr><th>${esc(k)}</th><td>${esc(val)}</td></tr>`).join('')}</table></section>`; }).join('');
         return `<div class="rp" dir="${l === 'ar' ? 'rtl' : 'ltr'}" lang="${l}">
-            <header><img src="../Hearing/speech-perception/assets/logo.webp" alt=""><div><h1>${L('تاريخ الحالة', 'Case history')} · ${esc(t(v, l))}</h1><p>SLP. AhmadGhanem</p></div></header>
+            <header><img src="../Hearing/speech-perception/assets/logo.webp" alt=""><div><h1>${L('تاريخ الحالة', 'Case history')} · ${esc(t(v, l))}</h1><p>${L('اختصاصي الكلام واللغة أحمد غانم', 'SLP. Ahmad Ghanem')}</p></div></header>
             <table class="kv">${rows.map(([k, val]) => `<tr><th>${esc(k)}</th><td>${esc(val)}</td></tr>`).join('')}</table>${parts}</div>`;
     }
     function print() {

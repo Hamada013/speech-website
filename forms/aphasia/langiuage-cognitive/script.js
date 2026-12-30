@@ -383,7 +383,7 @@ function buildReport() {
   const fields = en ? reportEnglishPatientFields : patientFields;
   const state = {responses: Object.fromEntries(responses)};
   const title = t('تقرير التقييم المعرفي واللغوي', 'Language and Cognitive Assessment Report');
-  const author = t('أحمد غانم · اختصاص النطق واللغة', 'Ahmad Ghanem · Speech and Language Pathology');
+  const author = t('اختصاصي الكلام واللغة أحمد غانم', 'SLP. Ahmad Ghanem');
   const text = [title, author, ''], html = [`<header class="report-heading"><p>${author}</p><h1>${title}</h1></header>`];
   function paragraph(label, value) {if (!value) return; text.push(`${label}: ${value}`); html.push(`<p><strong>${escapeHTML(label)}:</strong> <bdi dir="auto">${escapeHTML(value)}</bdi></p>`);}
   html.push('<div class="report-identity">');
@@ -405,7 +405,7 @@ function buildReport() {
     contextKeys.forEach(key => paragraph(fields[key], $(key).value.trim()));
   }
   if (window.AphasiaApp) {const extra = window.AphasiaApp.reportSupplement(lang); html.push(extra.html); text.push(extra.text);}
-  html.push('<footer class="report-signature">SLP. AHMAD GHANEM</footer>'); text.push('', 'SLP. AHMAD GHANEM');
+  html.push('<footer class="report-signature">' + t('اختصاصي الكلام واللغة أحمد غانم', 'SLP. Ahmad Ghanem') + '</footer>'); text.push('', t('اختصاصي الكلام واللغة أحمد غانم', 'SLP. Ahmad Ghanem'));
   return {html: html.join(''), text: text.join('\n')};
 }
 

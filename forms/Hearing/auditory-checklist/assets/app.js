@@ -252,7 +252,7 @@
         const detail = D.levels.map((lv, i) => `<section><h3>${i + 1}. ${esc(n(lv))}</h3><table><tr><th>${L('البند', 'Item')}</th><th>${L('الآن', 'Now')}</th>${prev ? `<th>${L('السابقة', 'Last')}</th>` : ''}</tr>
             ${lv.items.map(it => `<tr><td>${esc(n(it))}</td><td class="n">${esc(rateName(r[it.id], l))}</td>${prev ? `<td class="n">${esc(rateName(prev.ratings[it.id], l))}</td>` : ''}</tr>`).join('')}</table></section>`).join('');
         return `<div class="rp" dir="${l === 'ar' ? 'rtl' : 'ltr'}" lang="${l}">
-            <header><img src="../speech-perception/assets/logo.webp" alt=""><div><h1>${L('المهارات السمعية', 'Auditory skills')}</h1><p>${L('قائمة ملاحظة', 'Observation checklist')} · SLP. AhmadGhanem</p></div></header>
+            <header><img src="../speech-perception/assets/logo.webp" alt=""><div><h1>${L('المهارات السمعية', 'Auditory skills')}</h1><p>${L('قائمة ملاحظة', 'Observation checklist')} · ${L('اختصاصي الكلام واللغة أحمد غانم', 'SLP. Ahmad Ghanem')}</p></div></header>
             <table class="kv">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
             <h2>${L('النتائج حسب المستوى', 'Results by level')}</h2>
             ${bars ? `<figure class="rp-chart">${bars}<figcaption>${L('الخط المتقطع: 80% (متقن)', 'Dashed line: 80% (mastered)')}${prev ? ` · ${L('الشريط الرمادي: التقييم السابق', 'Grey bar: last check')}` : ''}</figcaption></figure>` : ''}

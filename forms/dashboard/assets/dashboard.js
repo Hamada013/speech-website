@@ -420,7 +420,7 @@
         if (appGoals(g) === undefined) A.bank(g.app).then(() => setTimeout(() => { if (panel.open) draw(); }, 0));
     }
     function printApp(c, g) {
-        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>تقرير ${esc(g.app.name)} · SLP. AhmadGhanem</p></div></header>
+        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>تقرير ${esc(g.app.name)} · اختصاصي الكلام واللغة أحمد غانم</p></div></header>
             <table class="kv">${[['الاسم', c.name], ['الرقم', code(c)], ['العمر', age(c.birth)], ['التاريخ', new Date().toISOString().slice(0, 10)]].filter(r => r[1]).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
             ${appReportHtml(c, g, true)}</div>`;
         const title = document.title; document.title = `${c.name} - ${g.app.name}`;
@@ -706,7 +706,7 @@
     }
     const printPlan = c => printReport(c, 'خطة التدخل', planReport(c));
     function printReport(c, name, html) {
-        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>${esc(name)} · SLP. AhmadGhanem</p></div></header>
+        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>${esc(name)} · اختصاصي الكلام واللغة أحمد غانم</p></div></header>
             <table class="kv">${[['الاسم', c.name], ['الرقم', code(c)], ['العمر', age(c.birth)], ['التاريخ', dmy(new Date().toISOString().slice(0, 10))]].filter(r => r[1]).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
             ${html}</div>`;
         const title = document.title; document.title = `${c.name} - ${name}`;
@@ -715,7 +715,7 @@
     }
     function print(c, list) {
         const meta = [['الاسم', c.name], ['الرقم', code(c)], ['العمر', age(c.birth)], ['الجنس', genderName(c.gender)]].filter(r => r[1]);
-        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>ملف الحالة · SLP. AhmadGhanem</p></div></header>
+        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>ملف الحالة · اختصاصي الكلام واللغة أحمد غانم</p></div></header>
             <table class="kv">${meta.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
             ${printChart(c, list)}
             ${list.map(a => `<article><h2>${esc(a.title || a.form)} <small>${dt(dayOf(a))}${a.examiner ? ` · ${esc(a.examiner)}` : ''}</small></h2>${sectionsHtml(a)}</article>`).join('')}</div>`;
@@ -982,11 +982,11 @@
     // ---- Sample cases for the preview (file or ?demo): kept in memory only ----
     function demoCloud() {
         const today = new Date(), day = n => { const d = new Date(today); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
-        const sp = (d, rows) => ({ form: 'speech-perception', title: 'إدراك الكلام (تقييم غير رسمي)', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T10:00:00Z',
+        const sp = (d, rows) => ({ form: 'speech-perception', title: 'إدراك الكلام (تقييم غير رسمي)', date: d, examiner: 'SLP. Ahmad Ghanem', saved: d + 'T10:00:00Z',
             sections: [{ title: 'معلومات الجلسة', items: [{ label: 'الجلسة', value: 'شهر 3' }, { label: 'الأذن', value: 'اليمنى' }, { label: 'الجهاز', value: 'زرعة' }] },
                 { title: 'النتائج', items: rows.map(([l, p]) => ({ label: l, value: `${p}% · تفاصيل` })) },
                 { title: 'الخطوة التالية', items: rows.map(([l, p]) => ({ label: l, value: p >= 80 ? '80% أو أكثر: إذا تكرر في الزيارة القادمة انتقل لاختبار أصعب.' : 'أعد الاختبار نفسه في الزيارة القادمة.' })) }] });
-        const hist = d => ({ form: 'case-history', title: 'تاريخ الحالة', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T09:00:00Z',
+        const hist = d => ({ form: 'case-history', title: 'تاريخ الحالة', date: d, examiner: 'SLP. Ahmad Ghanem', saved: d + 'T09:00:00Z',
             sections: [{ title: 'معلومات عامة', items: [{ label: 'سبب المراجعة', value: 'تأخر كلام بعد زراعة القوقعة' }, { label: 'اللغة في البيت', value: 'العربية' }] },
                 { title: 'الصحة', items: [{ label: 'السمع', value: 'ضعف سمع' }, { label: 'سماعة أو زرعة', value: 'نعم' }, { label: 'بحة صوت', value: 'نعم' }] },
                 { title: 'خلاصة الفاحص', items: [{ label: 'التقييمات المقترحة', value: 'السمع، اللغة' }] }] });
@@ -1001,12 +1001,12 @@
         ];
         const store = { d1: [hist(day(120)), sp(day(90), [['أصوات لنج', 75], ['كلمات بمقطع واحد (يكرر)', 40], ['جمل بالهدوء', 52]]), sp(day(45), [['أصوات لنج', 92], ['كلمات بمقطع واحد (يكرر)', 64], ['جمل بالهدوء', 78]]), sp(day(3), [['أصوات لنج', 100], ['كلمات بمقطع واحد (يكرر)', 84], ['جمل بالهدوء', 90]])],
             d2: [sp(day(10), [['أصوات لنج', 92], ['كلمات بمقطع واحد (يكرر)', 80], ['جمل بالهدوء', 93], ['أسئلة عن السمع اليومي', 72]])], d3: [hist(day(30))], d4: [], d5: [sp(day(200), [['أصوات لنج', 58], ['نمط المقاطع بالصور', 63]])] };
-        const ac = (d, pcts) => ({ form: 'auditory-checklist', title: 'المهارات السمعية', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T11:00:00Z',
+        const ac = (d, pcts) => ({ form: 'auditory-checklist', title: 'المهارات السمعية', date: d, examiner: 'SLP. Ahmad Ghanem', saved: d + 'T11:00:00Z',
             sections: [{ title: 'النتائج', items: [['الانتباه للصوت والكشف عنه', pcts[0]], ['مكان الصوت ومسافته', pcts[1]], ['التمييز: نفس الصوت أو مختلف', pcts[2]], ['التعرّف: يختار ما سمعه من بين خيارات', pcts[3]], ['الفهم بالسمع', pcts[4]]].map(([l, p]) => ({ label: l, value: `${p}% · تفاصيل` })) },
                 { title: 'الأهداف المقترحة', items: [{ label: 'هدف 1', value: 'يتعرف على كلمات بنفس الطول تختلف في الحروف. (التعرّف: يختار ما سمعه من بين خيارات)' }] }] });
         store.d1.push(ac(day(100), [80, 63, 40, 20, 7]), ac(day(5), [100, 88, 80, 58, 36]));
         // Two VB-MAPP visits for جود, in the same shape the VB-MAPP app sends (assets/cloud-link.js there).
-        const vb = (d, n, lv, tot, goals) => ({ form: 'vb-mapp', title: 'VB-MAPP', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T12:00:00Z',
+        const vb = (d, n, lv, tot, goals) => ({ form: 'vb-mapp', title: 'VB-MAPP', date: d, examiner: 'SLP. Ahmad Ghanem', saved: d + 'T12:00:00Z',
             sections: [{ title: 'معلومات التقييم', items: [{ label: 'رقم التقييم', value: String(n) }] },
                 { title: 'النتائج', items: [['المستوى 1 (0–18 شهراً)', lv[0], 45], ['المستوى 2 (18–30 شهراً)', lv[1], 55], ['المستوى 3 (30–48 شهراً)', lv[2], 65]].map(([label, sc, max]) => ({ label, value: `${Math.round(sc / max * 100)}% · ${sc}/${max}` })) },
                 { title: 'الدرجات الكلية', items: [{ label: 'المعالم', value: `${tot[0]}/170` }, { label: 'العوائق (الأقل أفضل)', value: `${tot[1]}/96` }] },
@@ -1014,13 +1014,13 @@
         store.d4.push(vb(day(150), 1, [24, 6, 0], [30, 31], ['يطلب 5 أشياء مختلفة دون مساعدة.', 'يسمّي 10 أشياء مألوفة.']),
             vb(day(20), 2, [36, 19, 4], [59, 22], ['يطلب 10 أشياء مختلفة دون مساعدة.', 'يقلد 8 حركات في أثناء اللعب.']));
         // Three SSI-4 visits for عمر, in the shape the SSI-4 form sends.
-        const ssi = (d, f, du, ph, sev, pc) => ({ form: 'ssi-4', title: 'شدة التأتأة SSI-4', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T13:00:00Z',
+        const ssi = (d, f, du, ph, sev, pc) => ({ form: 'ssi-4', title: 'شدة التأتأة SSI-4', date: d, examiner: 'SLP. Ahmad Ghanem', saved: d + 'T13:00:00Z',
             sections: [{ title: 'النتائج', items: [['المجموع', `${f + du + ph} من 56`], ['التكرار', `${f} من 18`], ['المدة', `${du} من 18`], ['المظاهر المصاحبة', `${ph} من 20`], ['الشدة', sev], ['المئين', pc]].map(([label, value]) => ({ label, value })) }] });
         store.d2.push(ssi(day(120), 15, 10, 9, 'شديدة', '78–88'), ssi(day(60), 13, 10, 7, 'متوسطة', '61–77'), ssi(day(4), 11, 8, 5, 'خفيفة', '24–40'));
-        const oa = (d, all, rows) => ({ form: 'oases', title: 'تأثير التأتأة OASES-A', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T13:30:00Z',
+        const oa = (d, all, rows) => ({ form: 'oases', title: 'تأثير التأتأة OASES-A', date: d, examiner: 'SLP. Ahmad Ghanem', saved: d + 'T13:30:00Z',
             sections: [{ title: 'النتائج', items: [['التأثير العام', all], ['معلومات عامة', rows[0]], ['ردود الفعل', rows[1]], ['التواصل اليومي', rows[2]], ['جودة الحياة', rows[3]]].map(([label, v]) => ({ label, value: `${v.toFixed(2)} من 5` })) }] });
         store.d2.push(oa(day(118), 3.22, [3.2, 3.55, 3.07, 2.8]), oa(day(58), 2.7, [2.8, 2.9, 2.6, 2.3]));
-        const me = (d, v) => ({ form: 'my-speech', title: 'أنا وكلامي', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T14:00:00Z', sections: [{ title: 'النتائج', items: ['المؤشر العام', 'مشاعري', 'ما أفعله', 'المواقف', 'حياتي وثقتي'].map((label, i) => ({ label, value: `${v[i]} من 100` })) }] });
+        const me = (d, v) => ({ form: 'my-speech', title: 'أنا وكلامي', date: d, examiner: 'SLP. Ahmad Ghanem', saved: d + 'T14:00:00Z', sections: [{ title: 'النتائج', items: ['المؤشر العام', 'مشاعري', 'ما أفعله', 'المواقف', 'حياتي وثقتي'].map((label, i) => ({ label, value: `${v[i]} من 100` })) }] });
         store.d2.push(me(day(117), [68, 75, 70, 65, 60]), me(day(57), [56, 60, 60, 55, 50]));
         // Two language battery visits for كريم, in the shape the battery sends (assets/battery-cloud.js in ac-ec).
         const ym = m => `${Math.floor(m / 12)}:${m % 12} · بالأشهر: ${m}`;
@@ -1036,7 +1036,7 @@
                 { title: 'معلومات الاختبار', items: [{ label: 'المستوى', value: 'المستوى الثاني (16–30 شهراً)' }, { label: 'لغة القائمة', value: 'العربية' }] }] });
         store.d3.push(fw(day(150), 31, 30), fw(day(11), 48, 60));
         // Two voice assessments for ليان (hoarse voice in her case history), in the shape voice/voice-cloud.js sends.
-        const vo = (d, vhi, band, gr) => ({ form: 'voice-assessment', title: 'تقييم الصوت', date: d, examiner: 'SLP. AhmadGhanem', saved: d + 'T11:00:00Z',
+        const vo = (d, vhi, band, gr) => ({ form: 'voice-assessment', title: 'تقييم الصوت', date: d, examiner: 'SLP. Ahmad Ghanem', saved: d + 'T11:00:00Z',
             sections: [{ title: 'النتائج', items: [{ label: 'VHI-10: المجموع', value: `${vhi} من 40 · ${band}` }, ...['G: الدرجة العامة', 'R: الخشونة', 'B: النفَسية', 'A: الوهن', 'S: الإجهاد'].map((label, i) => ({ label, value: `${gr[i]} من 3` }))] },
                 { title: 'Breathing & Phonation Assessment', items: [{ label: 'Breathing Pattern', value: 'Clavicular' }, { label: 'Pitch', value: 'Low' }] }] });
         store.d1.push(vo(day(90), 24, 'إعاقة متوسطة', [2, 2, 1, 0, 2]), vo(day(10), 13, 'إعاقة خفيفة', [1, 1, 1, 0, 1]));

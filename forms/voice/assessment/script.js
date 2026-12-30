@@ -753,7 +753,7 @@ if (section8Therapy) {
 report += `
 -----------------------------------------
 Note: This report will automatically update as additional sections are completed.
-Prepared by: SLP Ahmad Ghanem
+Prepared by: SLP. Ahmad Ghanem
 `;
 
 document.getElementById("report").value = report.trim();

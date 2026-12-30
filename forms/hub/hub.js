@@ -327,7 +327,7 @@
             ...work.apps.map(g => `- ${app(g)}: ${[...new Set(gamesOf(g).map(forHome))].join(ml === 'en' ? ', ' : '، ')}`), ...work.clinic.filter(s => s.activity).map(s => `- ${s.activity}`),
             ...(goals.length ? ['', T('الهدف:', 'The goal:'), ...goals.slice(0, 4).map(g => `- ${g.text}`)] : []),
             ...(words.length ? ['', `${T('كلمات نعيدها في البيت:', 'Words to repeat at home:')} ${words.join(ml === 'en' ? ', ' : '، ')}`] : []),
-            '', T('في البيت:', 'At home:'), ...homeTips(work).map(t => `- ${T(...t)}`), '', T('أحمد غانم', 'Ahmad Ghanem')].join('\n');
+            '', T('في البيت:', 'At home:'), ...homeTips(work).map(t => `- ${T(...t)}`), '', T('اختصاصي الكلام واللغة أحمد غانم', 'SLP. Ahmad Ghanem')].join('\n');
     }
     function todaySheet(c) {
         const b = B(), W = b.W, days = workDays(c); let d = days.find(x => x === new Date().toISOString().slice(0, 10)) || days.find(x => !workOf(c, x).home) || days[0], who = 'parents', ml = b.lang, text = '';
@@ -370,7 +370,7 @@
         // For the parents: the message as sent, and each goal's place in words, never a percentage.
         const steps = goals.length ? `<h2>${W('أين وصلنا', 'Where we are')}</h2><ul class="hub-steps">${goals.slice(0, 6).map(g => { const n = F.stage(g.now); return `<li><span dir="auto">${b.esc(g.text)}</span><span class="hub-step" role="img" aria-label="${STAGE[n - 1]}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span><b>${STAGE[n - 1]}</b></li>`; }).join('')}</ul>` : '';
         const title = W('عمل يوم', 'Work of') + ' ' + dmy(d);
-        paper(`${c.name} - ${title}`, `<header><img src="../dashboard/assets/logo-128.webp" alt=""><div><h1>${title}</h1><p>${parents ? W('للأهل', 'For the parents') : W('للمركز', 'For the centre')} · SLP. AhmadGhanem</p></div></header>
+        paper(`${c.name} - ${title}`, `<header><img src="../dashboard/assets/logo-128.webp" alt=""><div><h1>${title}</h1><p>${parents ? W('للأهل', 'For the parents') : W('للمركز', 'For the centre')} · ${W('اختصاصي الكلام واللغة أحمد غانم', 'SLP. Ahmad Ghanem')}</p></div></header>
             <table class="kv">${[[W('الاسم', 'Name'), b.esc(c.name)], [W('العمر', 'Age'), b.esc(b.age(c.birth))], [W('التاريخ', 'Date'), b.dt(d)]].filter(r => r[1]).map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>
             ${parents ? `<div class="hub-letter" dir="auto">${b.esc(text)}</div>${steps}` : centerBody(c, work, d)}`);
     }
@@ -443,12 +443,12 @@
                 : dayBody(g, info, dayGoals(g, what.day), rows);
         }
         const meta = [[W('الاسم', 'Name'), esc(c.name)], ...(parents ? [] : [[W('الرقم', 'Number'), `<bdi dir="ltr">${esc(b.code(c))}</bdi>`]]), [W('العمر', 'Age'), esc(b.age(c.birth))], [W('التاريخ', 'Date'), b.dt(new Date().toISOString().slice(0, 10))]].filter(r => r[1]);
-        paper(`${c.name} - ${title}`, `<header><img src="../dashboard/assets/logo-128.webp" alt=""><div><h1>${esc(title)}</h1><p>${parents ? W('تقرير للأهل', 'Report for the parents') : W('تقرير للمركز', 'Report for the centre')} · SLP. AhmadGhanem</p></div></header>
+        paper(`${c.name} - ${title}`, `<header><img src="../dashboard/assets/logo-128.webp" alt=""><div><h1>${esc(title)}</h1><p>${parents ? W('تقرير للأهل', 'Report for the parents') : W('تقرير للمركز', 'Report for the centre')} · ${W('اختصاصي الكلام واللغة أحمد غانم', 'SLP. Ahmad Ghanem')}</p></div></header>
             <table class="kv">${meta.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>${body}`);
     }
     function printSummary() {
         const W = B().W, n = counts(), table = (h, list) => `<h2>${h}</h2><table>${list.map(([, label, v]) => `<tr><th>${label}</th><td>${v}</td></tr>`).join('')}</table>`;
-        paper(W('ملخص العيادة', 'Clinic summary'), `<header><img src="../dashboard/assets/logo-128.webp" alt=""><div><h1>${W('ملخص العيادة', 'Clinic summary')}</h1><p>${B().dt(new Date().toISOString().slice(0, 10))} · SLP. AhmadGhanem</p></div></header>
+        paper(W('ملخص العيادة', 'Clinic summary'), `<header><img src="../dashboard/assets/logo-128.webp" alt=""><div><h1>${W('ملخص العيادة', 'Clinic summary')}</h1><p>${B().dt(new Date().toISOString().slice(0, 10))} · ${W('اختصاصي الكلام واللغة أحمد غانم', 'SLP. Ahmad Ghanem')}</p></div></header>
             ${table(W('الحالات', 'Cases'), n.totals)}${table(W('حسب العمر', 'By age'), n.ages)}${n.areas.length ? table(W('حسب المجال', 'By area'), n.areas) : ''}${monthChart(n.perMonth, true)}`);
     }
     function paper(docTitle, html) {

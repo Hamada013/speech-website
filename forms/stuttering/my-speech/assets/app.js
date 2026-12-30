@@ -181,7 +181,7 @@
     // ---- PDF: result and graphs, then every answer ----
     function print() {
         const r = total(), g = parts(r), sheet = $('#print-area'), warn = warnText(r), pages = 2;
-        const head = (n, sub) => `<header class="fh"><img src="assets/logo.svg" alt=""><div><h1>${T('أنا وكلامي', 'Me and my speech')}</h1><p>${sub}</p></div><aside>SLP. AhmadGhanem<small>${esc(run.case.name)} · ${ltr(run.date)} · ${n}/${pages}</small></aside></header>`;
+        const head = (n, sub) => `<header class="fh"><img src="assets/logo.svg" alt=""><div><h1>${T('أنا وكلامي', 'Me and my speech')}</h1><p>${sub}</p></div><aside>${T('اختصاصي الكلام واللغة أحمد غانم', 'SLP. Ahmad Ghanem')}<small>${esc(run.case.name)} · ${ltr(run.date)} · ${n}/${pages}</small></aside></header>`;
         const line = (a, b) => `<div class="ln"><span>${a}</span><b><bdi>${esc(b || '')}</bdi></b></div>`;
         const box = (a, on) => `<span class="cb${on ? ' on' : ''}"><i>${on ? '<svg viewBox="0 0 12 12"><path d="M2 6.5l3 3 5-7"/></svg>' : ''}</i>${a}</span>`;
         const answers = form().items.map((list, a) => `<tr class="ar"><th colspan="2">${area(a)}</th></tr>${list.map((q, i) => `<tr class="${r.points[a][i] >= 3 ? 'p3' : r.points[a][i] != null && r.points[a][i] <= 1 ? 'p0' : ''}"><td>${esc(T(q[0], q[1]))}</td><td>${said(run.answers[a][i])}</td></tr>`).join('')}`).join('');
