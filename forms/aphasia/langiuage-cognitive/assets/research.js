@@ -4,7 +4,7 @@
 // Observation checklists describe behaviour; they are not right/wrong tasks, so they never enter a score.
 const OBSERVATION_GROUPS=new Set(['11','13sub1','13sub3','13sub5']);
 // Healthy adults cannot answer these (accident, treating doctor, treatments), so no score uses them.
-const HEALTHY_NA=new Set(['item-1-10','item-1-11','item-1-13','item-12sub3-6','item-12sub3-7','item-12sub3-8']);
+const HEALTHY_NA=new Set(['item-1-10','item-1-11','item-1-13','item-12sub3-6','item-12sub3-8']);
 const DOMAINS=[
  ['orientation','التوجه','Orientation',g=>/^1$/.test(g)],
  ['auditory','الفهم السمعي','Auditory comprehension',g=>/^2sub/.test(g)],

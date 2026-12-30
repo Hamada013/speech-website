@@ -16,12 +16,16 @@ No single published test was matched. **Please confirm the source.** If it adapt
 | 10-5 | The text said the toothbrush costs 5000 and you have 1000, but its picture shows 1000 × 5 | Costs 1000, you have 5000 |
 | 12sub2-1 | The story stopped mid-word ("والآيس") | "والآيس كريم" |
 | 12sub1-8 | Baseball is unfamiliar in Syria. Khwaileh et al. (2025) report imported items being culturally biased | Football |
+| 12sub3-7 | Asked for the treating doctor a second time (same as 1-13) | "How did you get here today?", recent memory that can be checked |
+| 12sub2-1 | "Helen" is an unfamiliar name | Salma |
+| 10-1, 10-5 | The number cards showed a different sum from the question | Cards match the questions |
+| About 25 tasks | Spelling and grammar | Corrected; the tasks are the same |
 
-Kept, but left out of all scores because healthy adults cannot answer them: 1-10 (accident date), 1-11 (problems since the accident), 1-13 and 12sub3-7 (treating doctor, the same question twice), 12sub3-6 (other treatments) and 12sub3-8 (how long here).
+Kept, but left out of all scores because healthy adults cannot answer them: 1-10 (accident date), 1-11 (problems since the accident), 1-13 (treating doctor), 12sub3-6 (other treatments) and 12sub3-8 (how long here).
 
 ## Added tasks
 
-They are marked "جديد" in the app, with their source in the info button. All wording and scoring are drafts for clinical review.
+Their source is in the info button. All wording and scoring are drafts for clinical review.
 
 | Group | Task | Reason |
 |---|---|---|

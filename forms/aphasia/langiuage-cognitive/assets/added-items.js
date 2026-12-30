@@ -15,7 +15,7 @@ const ADDED={
   how:'قل للشخص: سأقول كلمات ليس لها معنى، كررها كما تسمعها.<br>التقييم: صحيح إذا كررها كاملة.',
   items:['كَمْبيل','فَرْتوس']},
  '9subG':{section:9,title:'القراءة الجهرية',source:`${ASHA} Reading aloud is separate from reading for meaning, which the original list already tests.`,
-  how:'اكتب الكلمة أو الجملة بخط كبير واعرضها، واطلب من الشخص قراءتها بصوت عالٍ.<br>التقييم: صحيح إذا قرأها كاملة دون أخطاء.',
+  how:'اعرض الكلمة أو الجملة من زر الصورة، واطلب من الشخص قراءتها بصوت عالٍ.<br>التقييم: صحيح إذا قرأها كاملة دون أخطاء.',
   items:['شمس','كتاب','مستشفى','الولد يشرب الحليب']},
  '9subH':{section:9,title:'الكتابة بالإملاء',source:`${ASHA} The original list asks only for the person's name and the date, which are well practised.`,
   how:'أعطِ الشخص ورقة وقلماً. قل الكلمة أو الجملة واطلب منه كتابتها.<br>التقييم: صحيح إذا كتبها مقروءة ودون أخطاء إملائية تغير الكلمة.',
@@ -30,18 +30,18 @@ const ADDED={
 const FLUENCY={source:'Verbal fluency is part of many aphasia assessments, and animal fluency was reported as especially sensitive to mild aphasia (search summaries; confirm against the full papers). Egyptian Arabic ACE-III norms stratified by age and education found age differences in verbal fluency.',
  how:'قل: اذكر أكبر عدد ممكن من أسماء الحيوانات خلال دقيقة واحدة. ابدأ التوقيت عند أول كلمة.<br>احسب الحيوانات المختلفة. لا تُحسب الكلمات المكررة.'};
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function heading(title,how,source){const h=document.createElement('h3');h.innerHTML=`${esc(title)} <span class="added-tag">جديد</span> `;const info=document.createElement('button');info.className='btn-info';info.type='button';info.textContent='?';const html=`<p>${how}</p><p class="item-source" dir="ltr">${esc(source)}</p>`;info.addEventListener('click',()=>showInfo(html));h.append(info);return h;}
+function heading(title,how,source){const h=document.createElement('h3');h.innerHTML=`${esc(title)} `;const info=document.createElement('button');info.className='btn-info';info.type='button';info.textContent='?';const html=`<p>${how}</p><p class="item-source" dir="ltr">${esc(source)}</p>`;info.addEventListener('click',()=>showInfo(html));h.append(info);return h;}
 // Runs before the page reads its cards, so the added tasks are numbered after the originals in each group.
 function insert(){
  if(typeof document==='undefined')return;
  for(const [group,a] of Object.entries(ADDED)){
   const section=document.getElementById('section'+a.section);if(!section||section.querySelector(`[data-added-group="${group}"]`))continue;
   const row=document.createElement('div');row.className='card-row';row.dataset.addedGroup=group;
-  for(const label of a.items){const card=document.createElement('div');card.className='card';card.innerHTML=`<label>${esc(label)}</label><div class="button-row"><button class="btn-correct" onclick="score('${group}','correct',this)">+</button></div>`;row.append(card);}
+  for(const label of a.items){const card=document.createElement('div');card.className='card';card.innerHTML=`<label>${esc(label)}</label><div class="button-row"><button class="btn-correct" onclick="score('${group}','correct',this)">+</button>${group==='9subG'?`<button class="btn-show" onclick="showText('${esc(label)}')">S</button>`:''}</div>`;row.append(card);}
   section.append(heading(a.title,a.how,a.source),row);
  }
  const naming=document.getElementById('section5');
- if(naming&&!document.getElementById('verbalFluency')){const s=document.createElement('section');s.id='verbalFluency';s.innerHTML=`<h2>الطلاقة اللفظية <span class="added-tag">جديد</span></h2><p class="assessment-help">${FLUENCY.how}</p><div class="card-row"><div class="card"><label for="fluencyAnimals">عدد الحيوانات خلال دقيقة</label><input type="text" id="fluencyAnimals" inputmode="numeric" dir="ltr" autocomplete="off"></div></div><p class="item-source" dir="ltr">${esc(FLUENCY.source)}</p>`;naming.after(s);}
+ if(naming&&!document.getElementById('verbalFluency')){const s=document.createElement('section');s.id='verbalFluency';s.innerHTML=`<h2>الطلاقة اللفظية</h2><p class="assessment-help">${FLUENCY.how}</p><div class="card-row"><div class="card"><label for="fluencyAnimals">عدد الحيوانات خلال دقيقة</label><input type="text" id="fluencyAnimals" inputmode="numeric" dir="ltr" autocomplete="off"></div></div><p class="item-source" dir="ltr">${esc(FLUENCY.source)}</p>`;naming.after(s);}
 }
 insert();
 return {ADDED,FLUENCY,insert};

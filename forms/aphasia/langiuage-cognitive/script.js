@@ -14,7 +14,7 @@ const sectionTitles = {
 };
 const subsectionTitles = {
   '2subA': 'الأوامر البسيطة', '2subB': 'الأسئلة الشخصية البسيطة', '2subC': 'أسئلة نعم/لا', '2subD': 'الأوامر المتتابعة',
-  '3subA': 'التفكير', '3subB': 'قصة ١', '3subC': 'قصة ٢',
+  '3subA': 'التفكير', '3subB': 'قصة 1', '3subC': 'قصة 2',
   '6subA': 'الحروف', '6subB': 'الأرقام', '6subC': 'جمل قصيرة', '6subD': 'جمل متوسطة', '6subE': 'جمل طويلة',
   '7subA': 'تصحيح الجمل', '7subB': 'تفسير المعنى', '7subC': 'اللغة الدلالية',
   '9subA': 'استبعاد كلمة', '9subB': 'اتباع أوامر مكتوبة', '9subC': 'الفهم القرائي', '9subD': 'رسم الساعة', '9subE': 'الانتباه البصري', '9subF': 'الكتابة',
@@ -100,13 +100,13 @@ const reportEnglishItems = {
   "ما نوع المشاكل التي تعاني منها بسبب الحادث؟": "What difficulties have you experienced because of the incident?",
   "ما اسمي؟": "What is my name?",
   "من هو طبيبك؟": "Who is your doctor?",
-  "كم من الوقت تقريبًا مضى منذ بدأنا الحديث": "Approximately how long have we been talking?",
+  "كم من الوقت تقريبًا مضى منذ بدأنا الحديث؟": "Approximately how long have we been talking?",
   "ماذا تفعل إذا أغلقت مفاتيحك داخل المنزل؟": "What would you do if you locked your keys inside the house?",
-  "ماذا تفعل إذا لايوجد شحن بالموبايل؟": "What would you do if your mobile phone had no charge?",
-  "ماذا تفعل إذا لم تجد رقم تلفون أحدهم؟": "What would you do if you could not find someone's phone number?",
+  "ماذا تفعل إذا لم يبقَ شحن في هاتفك؟": "What would you do if your mobile phone had no charge?",
+  "ماذا تفعل إذا لم تجد رقم هاتف أحدهم؟": "What would you do if you could not find someone's phone number?",
   "ماذا تفعل إذا توقف التلفاز عن العمل؟": "What would you do if the television stopped working?",
   "ماذا تفعل إذا استيقظت صباحاً ولم تجد هاتفك؟": "What would you do if you woke up and could not find your phone?",
-  "ماذا تفعل إذا لم تجد بون بون في سوبرماركت ؟": "What would you do if you could not find candy at the supermarket?",
+  "ماذا تفعل إذا لم تجد بون بون في السوبرماركت؟": "What would you do if you could not find candy at the supermarket?",
   "كوب": "Cup",
   "ملعقة": "Spoon",
   "ساعة": "Clock / watch",
@@ -130,11 +130,11 @@ const reportEnglishItems = {
   "ما الخطوات التي تتبعها لغسل شعرك؟": "What steps do you follow to wash your hair?",
   "ما الخطوات التي تتبعها لترتيب سريرك؟": "What steps do you follow to make your bed?",
   "ما الخطوات التي تتبعها لشرب عصير برتقال؟": "What steps do you follow to drink orange juice?",
-  "كيف تخطط لوجبة عشاء لضيوفين؟": "How would you plan dinner for two guests?",
+  "كيف تخطط لوجبة عشاء لضيفين؟": "How would you plan dinner for two guests?",
   "إذا ذهبت إلى السوق وأنفقت 1500 في متجر و 1200 في متجر آخر، كم أنفقت بالمجموع؟": "You spend 1500 in one shop and 1200 in another. How much did you spend in total?",
-  "إذا كان سعر الطماطم 150 للكيلو واشتريت 2 كيلو، كم أنفقت على الطماطم؟": "Tomatoes cost 150 per kilogram. You buy 2 kilograms. How much did you spend?",
+  "إذا كان سعر الطماطم 150 للكيلو واشتريت كيلوين، كم أنفقت على الطماطم؟": "Tomatoes cost 150 per kilogram. You buy 2 kilograms. How much did you spend?",
   "إذا ذهبت إلى المتجر ومعك 3000 وعدت ومعك 1000، كم أنفقت؟": "You go to the shop with 3000 and return with 1000. How much did you spend?",
-  "إذا معك تفاحة واعطيتك 12 تفاحة كم تفاحة معك الآن؟": "You have one apple and I give you 12 apples. How many apples do you have now?",
+  "إذا كانت معك تفاحة وأعطيتك 12 تفاحة، كم تفاحة معك الآن؟": "You have one apple and I give you 12 apples. How many apples do you have now?",
   "إذا كان سعر فرشاة الأسنان 1000 ولديك 5000، كم فرشاة أسنان يمكنك شراؤها؟": "A toothbrush costs 1000 and you have 5000. How many toothbrushes can you buy?",
   "إذا كان لديك موعد مع الطبيب الساعة 10:30 ويستغرق الوصول 30 دقيقة، متى يجب أن تغادر؟": "Your doctor's appointment is at 10:30 and the journey takes 30 minutes. When should you leave?",
   "قرب جسدي غير مناسب": "Inappropriate physical proximity",
@@ -157,7 +157,7 @@ const reportEnglishItems = {
   "عدم إكمال المهام": "Failure to complete tasks",
   "ما اسمك؟": "What is your name?",
   "كم عمرك؟": "How old are you?",
-  "هل انت جالس على كرسي؟": "Are you sitting on a chair?",
+  "هل أنت جالس على كرسي؟": "Are you sitting on a chair?",
   "هل أنا أرتدي قبعة؟": "Am I wearing a hat?",
   "هل السيارة نوع من الحيوانات؟": "Is a car a kind of animal?",
   "هل السماء زرقاء؟": "Is the sky blue?",
@@ -166,9 +166,9 @@ const reportEnglishItems = {
   "المس أنفك": "Touch your nose",
   "انظر إلى الباب": "Look at the door",
   "المس القلم": "Touch the pen",
-  "المس انفك ، ثم المس فمك": "Touch your nose, then touch your mouth",
-  "المس القلم ، ثم المس شعرك": "Touch the pen, then touch your hair",
-  "المس شعرك ، ثم انفك ، ثم انظر إلى الباب": "Touch your hair, then your nose, then look at the door",
+  "المس أنفك، ثم المس فمك": "Touch your nose, then touch your mouth",
+  "المس القلم، ثم المس شعرك": "Touch the pen, then touch your hair",
+  "المس شعرك، ثم أنفك، ثم انظر إلى الباب": "Touch your hair, then your nose, then look at the door",
   "اذكر اسمك ثم عدد أطفالك": "Say your name, then the number of children you have",
   "قل اسم فاكهتين ثم اسم حيوانين": "Name two fruits, then two animals",
   "صف لونين ثم صف طعامك المفضل": "Describe two colors, then describe your favorite food",
@@ -179,9 +179,9 @@ const reportEnglishItems = {
   "هل يغرق الحديد في الماء؟": "Does iron sink in water?",
   "هل تستخدم المقص لصنع الشاي؟": "Do you use scissors to make tea?",
   "لماذا نضع الثلج في الثلاجة؟": "Why do we put ice in the refrigerator?",
-  "لماذا لاتسبح معظم البشر في الشتاء؟": "Why do most people not swim in winter?",
-  "ماذا سوف تفعل إذا سيارتك لم يعد بها من البنزين؟": "What would you do if your car ran out of petrol?",
-  "كيف سوف تتنقل وتذهب إلى المدينة في حال ليس لديك سيارة؟": "How would you travel to the city if you did not have a car?",
+  "لماذا لا يسبح معظم الناس في الشتاء؟": "Why do most people not swim in winter?",
+  "ماذا تفعل إذا نفد البنزين من سيارتك؟": "What would you do if your car ran out of petrol?",
+  "كيف تذهب إلى المدينة إذا لم تكن لديك سيارة؟": "How would you travel to the city if you did not have a car?",
   "هل ذهب سامر إلى السوق؟": "Did Samer go to the market?",
   "هل اشترى سامر الحلوى؟": "Did Samer buy sweets?",
   "هل اشترى سامر خضروات؟": "Did Samer buy vegetables?",
@@ -205,17 +205,17 @@ const reportEnglishItems = {
   "ارتديت جواربي فوق حذائي": "I put my socks on over my shoes",
   "أغلق الهاتف عندما رن": "He hung up the phone when it rang",
   "الكلب يصدر صوت مواء": "The dog makes a meowing sound",
-  "في الصيف ارتدي جاكيت": "I wear a jacket in summer",
+  "في الصيف أرتدي جاكيت": "I wear a jacket in summer",
   "التفاحة في اليوم تبعد الطبيب": "An apple a day keeps the doctor away",
-  "راح عل البحر ورجع عطشان": "He went to the sea and came back thirsty (Arabic saying)",
+  "راح عالبحر ورجع عطشان": "He went to the sea and came back thirsty (Arabic saying)",
   "هو نسخة طبق الأصل عن والده": "He is an exact copy of his father",
-  "القرد بعين امه غزال": "In its mother's eyes, a monkey is a gazelle (Arabic saying)",
-  "الحياة صعبة اول 100 سنة": "Life is hard for the first 100 years",
+  "القرد بعين أمه غزال": "In its mother's eyes, a monkey is a gazelle (Arabic saying)",
+  "الحياة صعبة أول 100 سنة": "Life is hard for the first 100 years",
   "الجمال جمال الروح": "Beauty is the beauty of the soul",
   "ما الذي يُلبس على القدمين، يُحاك ويُستخدم للتدفئة؟": "What is worn on the feet, knitted, and used for warmth?",
   "ما الذي له ذيل كثيف، يتسلق الأشجار، ويخزن المكسرات؟": "What has a bushy tail, climbs trees, and stores nuts?",
   "ما الشيء الرقيق والخفيف، يُستخدم لمسح الدموع، ويُستخدم عند الإصابة بالزكام؟": "What is thin and light, used to wipe tears, and used when you have a cold?",
-  "ما الشيء الذي لديه اربع ارجل ، ويستخدم للجلوس ؟": "What has four legs and is used for sitting?",
+  "ما الشيء الذي له أربع أرجل ويُستخدم للجلوس؟": "What has four legs and is used for sitting?",
   "ما أوجه التشابه بين السترة، البنطال، والبلوزة؟": "What do a jacket, trousers, and a blouse have in common?",
   "ما أوجه التشابه بين عصير البرتقال، الصودا، والحليب؟": "What do orange juice, soda, and milk have in common?",
   "بقرة، تفاحة، جزر": "Cow, apple, carrot",
@@ -223,37 +223,38 @@ const reportEnglishItems = {
   "جبن، سرير، موز": "Cheese, bed, banana",
   "بسكوتة، أريكة، طاولة": "Biscuit, sofa, table",
   "انظر إلى السقف": "Look at the ceiling",
-  "أشر إلى الباب، ثم اغمض بعينيك": "Point to the door, then close your eyes",
-  "ضع القلم على الورقة ،ثم انقر على الطاولة مرتين": "Put the pen on the paper, then tap the table twice",
-  "غنِ أغنية \"عيد ميلاد سعيد\"": "Sing 'Happy Birthday'",
+  "أشر إلى الباب، ثم أغمض عينيك": "Point to the door, then close your eyes",
+  "ضع القلم على الورقة، ثم انقر على الطاولة مرتين": "Put the pen on the paper, then tap the table twice",
+  "غنِّ أغنية \"عيد ميلاد سعيد\"": "Sing 'Happy Birthday'",
   "هل سامر وسمير أولاد عم؟": "Are Samer and Samir cousins?",
   "ما الرياضة التي لعباها؟": "What sport did they play?",
   "كم كانت قيمة الجائزة الكبرى؟": "How much was the grand prize?",
   "هل فاز أحدهما بالجائزة الكبرى؟": "Did either of them win the grand prize?",
-  "انتاج الوقت": "Represent the requested time",
+  "كم الساعة؟": "What time is it?",
   "رسم الساعة": "Draw the clock",
   "مدى انتباهه للنصف الأيسر من الصفحة.": "Attention to the left half of the page",
   "اكتب اسمك": "Write your name",
   "اكتب تاريخ اليوم": "Write today's date",
   "7، 4، 2": "7, 4, 2",
-  "6، 1، 8, 3": "6, 1, 8, 3",
+  "6، 1، 8، 3": "6, 1, 8, 3",
   "9، 1، 4، 6، 5": "9, 1, 4, 6, 5",
   "سيارة، بطة، خاتم، حذاء": "Car, duck, ring, shoe",
   "مطر، مكتب، سلم، حصان، كعكة": "Rain, desk, ladder, horse, cake",
   "وُجدت المفاتيح تحت الطاولة": "The keys were found under the table",
   "هو دائمًا يقرأ الجريدة قبل الإفطار": "He always reads the newspaper before breakfast",
   "بعد انتصارهم، تناول فريق كرة القدم البيتزا وشاهدوا فيلمًا": "After their victory, the football team ate pizza and watched a film",
-  "احتفلت هيلين بعيد ميلادها في حديقة الحيوانات الأليفة. حضر عشرة من أصدقائها.ضحك جميع الأطفال عندما وجدوا ماعزًا يأكل الكعكة والآيس كريم": "Helen celebrated her birthday at a petting zoo. Ten of her friends attended. All the children laughed when they found a goat eating the cake and the ice… [source prompt is incomplete] ice cream.",
+  "احتفلت سلمى بعيد ميلادها في حديقة الحيوانات الأليفة. حضر عشرة من أصدقائها. ضحك جميع الأطفال عندما وجدوا ماعزًا يأكل الكعكة والآيس كريم": "Salma celebrated her birthday at a petting zoo. Ten of her friends attended. All the children laughed when they found a goat eating the cake and the ice cream.",
   "احتفلت ليلى بعيد ميلادها في حديقة الطيور الملونة. حضر اثنا عشر صديقًا. تعجب الأطفال عندما رأوا ببغاءً يسرق قطعة البيتزا من الطاولة!": "Layla celebrated her birthday in a colorful bird park. Twelve friends attended. The children were surprised when they saw a parrot stealing a piece of pizza from the table!",
   "ماذا تناولت على الإفطار؟": "What did you have for breakfast?",
   "ماذا فعلت بعد العشاء الليلة الماضية؟": "What did you do after dinner last night?",
   "ماذا فعلت بعد الإفطار هذا الصباح؟": "What did you do after breakfast this morning?",
   "ماذا فعلت أيضًا اليوم؟": "What else did you do today?",
   "هل زارك أحد اليوم أو أمس؟": "Did anyone visit you today or yesterday?",
+  "كيف وصلت إلى هنا اليوم؟": "How did you get here today?",
   "ما العلاجات الأخرى التي تتلقاها؟": "What other treatments are you receiving?",
   "منذ متى وأنت هنا؟": "How long have you been here?",
   "أين وُلدت؟": "Where were you born?",
-  "متى تاريخ ميلادك؟": "What is your date of birth?",
+  "ما تاريخ ميلادك؟": "What is your date of birth?",
   "اسم زوجك/زوجتك؟": "What is your spouse's name?",
   "كم عدد أطفالك؟": "How many children do you have?",
   "كم عدد أحفادك؟": "How many grandchildren do you have?",
@@ -341,7 +342,7 @@ function summaryText(s, observation = false, lang = 'ar') {
 function reportDomainChart(domains, series, maximum, lang, title, note) {
   const ticks = Array.from({length:5}, (_,i) => maximum*i/4);
   const legend = `<div class="grouped-chart-legend">${series.map(s=>`<span class="series-${s.key}"><i aria-hidden="true"></i>${escapeHTML(s.label)}</span>`).join('')}</div>`;
-  let html = `<figure class="grouped-bar-chart" aria-label="${escapeHTML(title)}"><figcaption><h2>${escapeHTML(title)}</h2>${legend}</figcaption><div class="grouped-chart-grid">`;
+  let html = `<figure class="grouped-bar-chart${series.length===2&&series[0].key==='earlier'?' compares':''}" aria-label="${escapeHTML(title)}"><figcaption><h2>${escapeHTML(title)}</h2>${legend}</figcaption><div class="grouped-chart-grid">`;
   for (const d of domains) {
     const label = (lang==='en'?reportEnglishSections:sectionTitles)[d.section];
     const description = d.values.map((v,i)=>`${series[i].label}: ${v.text}`).join(' · ');
@@ -367,16 +368,43 @@ function reportObservations(state, lang) {
   const text=rows.map(r=>`${(en?reportEnglishSections:sectionTitles)[r.section]}: ${labels.slice(1).map((l,i)=>l+': '+r[['present','absent','skip','unanswered'][i]]).join(' · ')}`).join('\n');
   return {html:`<div class="domain-observations"><h2>${title}</h2><p class="muted">${t('تُسجل كوجود أو غياب، ولا تدخل في دقة الإجابات.','Recorded as present or not observed; excluded from accuracy.')}</p><table><thead><tr>${labels.map(l=>`<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${escapeHTML((en?reportEnglishSections:sectionTitles)[r.section])}</th>${['present','absent','skip','unanswered'].map(k=>`<td>${r[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,text};
 }
+// Set while a saved visit's report is built: the visit before it and every visit up to it.
+let reportVisits = null;
+const reportAreas = [
+  {key:'comprehension', ar:'الفهم', en:'Comprehension', sections:[2,3], color:'#1d8a6b'},
+  {key:'expression', ar:'التعبير والتكرار', en:'Expression and repetition', sections:[5,6,8,13], color:'#3f6fc4'},
+  {key:'literacy', ar:'القراءة والكتابة والحساب', en:'Reading, writing and arithmetic', sections:[9,10], color:'#a04a9c'},
+  {key:'thinking', ar:'التوجه والتفكير والذاكرة', en:'Orientation, reasoning and memory', sections:[1,4,7,12], color:'#c2553f'}
+];
+function reportTrend(visits, lang) {
+  const en=lang==='en',R=!en,percent=(state,area)=>{const s=AphasiaModel.summarize(items.filter(i=>area.sections.includes(i.section)),state);return s.percent===null?null:Math.round(s.percent*100);};
+  const areas=reportAreas.map(a=>({...a,name:en?a.en:a.ar,values:visits.map(v=>percent(v.state,a))})).filter(a=>a.values.some(v=>v!==null));
+  if(visits.length<2||!areas.length)return '';
+  const W=680,H=250,l=R?20:60,r=R?60:20,top=16,bottom=34,y=p=>top+(H-top-bottom)*(1-p/100),x=i=>{const k=(i+.5)/visits.length;return R?W-r-(W-l-r)*k:l+(W-l-r)*k;};
+  const mark=(k,cx,cy,c)=>{const a=`fill="${c}" stroke="#fff" stroke-width="2"`;return k===0?`<circle cx="${cx}" cy="${cy}" r="6" ${a}/>`:k===1?`<rect x="${cx-5.5}" y="${cy-5.5}" width="11" height="11" ${a}/>`:k===2?`<path d="M${cx} ${cy-7.5}l7.5 7.5-7.5 7.5-7.5-7.5z" ${a}/>`:`<path d="M${cx} ${cy-7.5}l7.5 13h-15z" ${a}/>`;};
+  let svg=`<svg viewBox="0 0 ${W} ${H}" direction="ltr" aria-hidden="true">`;
+  for(const p of [0,20,40,60,80,100])svg+=`<line x1="${l}" x2="${W-r}" y1="${y(p)}" y2="${y(p)}" stroke="${p===80?'#6d7f8d':'#e3ebf0'}"${p===80?' stroke-dasharray="6 5"':''}/><text x="${R?W-r+8:l-8}" y="${y(p)+4}" font-size="12" fill="#5c7285" text-anchor="${R?'start':'end'}">${p}%</text>`;
+  const step=Math.ceil(visits.length/5);
+  visits.forEach((v,i)=>{if((visits.length-1-i)%step)return;svg+=`<text x="${x(i)}" y="${H-10}" font-size="12" fill="#5c7285" text-anchor="middle">${escapeHTML(v.date)}</text>`;});
+  areas.forEach(a=>{const k=reportAreas.findIndex(b=>b.key===a.key),points=a.values.map((v,i)=>v===null?null:[x(i),y(v)]).filter(Boolean);svg+=`<polyline fill="none" stroke="${a.color}" stroke-width="2.5" points="${points.map(p=>p.join(',')).join(' ')}"/>`+points.map(p=>mark(k,p[0],p[1],a.color)).join('');});
+  svg+='</svg>';
+  const legend=areas.map(a=>`<li><svg viewBox="-9 -9 18 18" width="16" height="16" aria-hidden="true">${mark(reportAreas.findIndex(b=>b.key===a.key),0,0,a.color)}</svg><span>${escapeHTML(a.name)}</span> <b dir="ltr">${a.values.findLast(v=>v!==null)}%</b></li>`).join('');
+  const table=`<table class="sr-only"><thead><tr><th>${en?'Date':'التاريخ'}</th>${areas.map(a=>`<th>${escapeHTML(a.name)}</th>`).join('')}</tr></thead><tbody>${visits.map((v,i)=>`<tr><th>${escapeHTML(v.date)}</th>${areas.map(a=>`<td>${a.values[i]===null?'—':a.values[i]+'%'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<figure class="trend-chart"><figcaption><h2>${en?'Progress across visits':'التقدم عبر الزيارات'}</h2></figcaption>${svg}<ul class="trend-legend">${legend}</ul>${table}</figure>`;
+}
 function reportGroupedOverview(state, lang) {
-  const en=lang==='en',t=(ar,english)=>en?english:ar;
-  const series=[{key:'correct',label:t('صحيح','Correct')},{key:'incorrect',label:t('غير صحيح','Incorrect')},{key:'dontknow',label:t('لا يعرف / لم يستجب','No response / does not know')},{key:'skipped',label:t('مستبعد','Excluded')},{key:'unanswered',label:t('لم يُقيّم','Unassessed')}];
+  const en=lang==='en',t=(ar,english)=>en?english:ar,before=reportVisits?.at(-2);
+  const series=[{key:'later',label:t('هذه الزيارة','This visit')}];if(before)series.push({key:'earlier',label:t('الزيارة السابقة','Previous visit')+' · '+before.date});
+  const measure=s=>s.percent===null?{count:null,text:'—'}:{count:Math.round(s.percent*100),text:Math.round(s.percent*100)+'%'};
   const domains=Array.from({length:13},(_,i)=>i+1).map(section=>({section,...AphasiaModel.summarize(items,state,section)})).filter(d=>d.total);
-  const maximum=Math.max(4,Math.ceil(Math.max(...domains.flatMap(d=>series.map(s=>d[s.key])))/4)*4);
-  for(const d of domains){d.values=series.map(s=>({count:d[s.key],text:String(d[s.key])}));d.caption=d.assessed?`${Math.round(d.percent*100)}% (${d.correct}/${d.assessed})`:t('لم يُقيّم','Not assessed');}
-  const title=t('ملخص الأداء حسب المجال','Performance by domain');
-  const note=t('عدد البنود على مقياس مشترك. الدقة = الصحيح ÷ المُقيّم؛ المستبعد وغير المُقيّم خارج المقام.','Task counts on a shared scale. Accuracy = correct / evaluated; excluded and unassessed tasks are outside the denominator.');
-  const text=[title,...domains.map(d=>`${(en?reportEnglishSections:sectionTitles)[d.section]}: ${d.caption} · ${series.map(s=>`${s.label}: ${d[s.key]}`).join(' · ')}`)].join('\n');
-  return {html:reportDomainChart(domains,series,maximum,lang,title,note),text};
+  for(const d of domains){d.values=[measure(d)];if(before)d.values.push(measure(AphasiaModel.summarize(items,before.state,d.section)));
+    d.caption=d.assessed?[`${d.correct}/${d.assessed}`,d.dontknow&&`${t('لم يستجب','No response')} ${d.dontknow}`,d.skipped&&`${t('مستبعد','Excluded')} ${d.skipped}`,d.unanswered&&`${t('لم يُقيّم','Unassessed')} ${d.unanswered}`].filter(Boolean).join(' · '):t('لم يُقيّم','Not assessed');}
+  const title=t('النتيجة حسب المجال','Results by domain'),all=AphasiaModel.summarize(items,state);
+  const note=t('النسبة = الصحيح ÷ المُقيّم. الخط المتقطع = 80%. نسب وصفية وليست درجات معيارية.','Percentage = correct ÷ assessed. Dashed line = 80%. Descriptive results, not standardized scores.');
+  const facts=[[t('الإجابات الصحيحة','Correct'),all.percent===null?'—':Math.round(all.percent*100)+'%'],[t('المهام المُقيّمة','Tasks assessed'),`${all.assessed}/${all.total}`]];
+  if(before){const past=AphasiaModel.summarize(items,before.state);if(past.percent!==null&&all.percent!==null){const change=Math.round(all.percent*100)-Math.round(past.percent*100);facts.push([t('الفرق عن السابقة','Since last visit'),(change>0?'+':change<0?'−':'')+Math.abs(change)]);}}
+  const text=[title,...domains.map(d=>`${(en?reportEnglishSections:sectionTitles)[d.section]}: ${d.values[0].text} · ${d.caption}`)].join('\n');
+  return {html:`<dl class="report-facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd dir="ltr">${v}</dd></div>`).join('')}</dl>`+(reportVisits?reportTrend(reportVisits,lang):'')+reportDomainChart(domains,series,100,lang,title,note),text};
 }
 function buildReport() {
   const lang = reportLanguage, en = lang === 'en', t = (ar, eng) => en ? eng : ar;
@@ -384,13 +412,12 @@ function buildReport() {
   const state = {responses: Object.fromEntries(responses)};
   const title = t('تقرير التقييم المعرفي واللغوي', 'Language and Cognitive Assessment Report');
   const author = t('اختصاصي الكلام واللغة أحمد غانم', 'SLP. Ahmad Ghanem');
-  const text = [title, author, ''], html = [`<header class="report-heading"><p>${author}</p><h1>${title}</h1></header>`];
+  const text = [title, author, ''], html = [`<header class="report-heading"><img src="assets/icons/logo.webp" width="64" height="64" alt=""><p>${author}</p><h1>${title}</h1></header>`];
   function paragraph(label, value) {if (!value) return; text.push(`${label}: ${value}`); html.push(`<p><strong>${escapeHTML(label)}:</strong> <bdi dir="auto">${escapeHTML(value)}</bdi></p>`);}
   html.push('<div class="report-identity">');
   for (const key of ['name', 'age', 'currentDate', 'medicalDiagnosis', 'examinerName']) paragraph(fields[key], $(key).value.trim().replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => `${+d}/${+m}/${y}`));
   html.push('</div>');
   const overview = reportGroupedOverview(state, lang); html.push(overview.html); text.push(overview.text);
-  paragraph(t('طريقة الحساب', 'Calculation'), t('النسبة = عدد الإجابات الصحيحة ÷ عدد البنود المُقيّمة × ١٠٠. تشمل البنود المُقيّمة الإجابة غير الصحيحة وعدم المعرفة / عدم الاستجابة؛ يُستبعد غير المطبق وغير المُقيّم. النسب وصفية وليست درجات معيارية.', 'Percentage = correct tasks ÷ evaluated tasks × 100. Incorrect and does not know / no response count as evaluated. Excluded and unassessed tasks do not enter the denominator. Results are descriptive, not standardized scores.'));
   const observations = reportObservations(state, lang); html.push(observations.html); text.push(observations.text);
   if ($('clinicalImpression').value.trim() || $('recommendations').value.trim() || Object.values(notes).some(Boolean)) html.push(`<h2>${t('الخلاصة السريرية والمتابعة', 'Clinical summary and follow-up')}</h2>`);
   paragraph(t('انطباع الفاحص', 'Examiner impression'), $('clinicalImpression').value.trim());
@@ -462,7 +489,66 @@ function openBox(content) {
   box.querySelector('button').focus();
 }
 function showInfo(text) { openBox(text); }
+// What the patient reads, as large text. The number is the old picture's name.
+const readingCards = {
+ "1": [
+  "بقرة",
+  "تفاحة",
+  "جزر"
+ ],
+ "2": [
+  "مكتب",
+  "كرسي",
+  "أزرق"
+ ],
+ "3": [
+  "جبن",
+  "سرير",
+  "موز"
+ ],
+ "4": [
+  "بسكوتة",
+  "أريكة",
+  "طاولة"
+ ],
+ "5": "انظر إلى السقف",
+ "6": "أشر إلى الباب، ثم أغمض عينيك",
+ "22": "ضع القلم على الورقة، ثم انقر على الطاولة مرتين",
+ "7": "غنِّ أغنية \"عيد ميلاد سعيد\"",
+ "8": [
+  "سمير وسامر أخوان. كلاهما شارك في بطولة كرة القدم على أمل الفوز بجائزة قدرها 1,000 دولار. فاز سمير بمباراته الأولى والثانية، لكنه خرج من البطولة بعد خسارته في المباراة الثالثة. سامر وصل حتى نصف النهائي. خسر هناك، لكن حصل على لباس رياضة كجائزة مشاركة.",
+  "هل سامر وسمير أولاد عم؟"
+ ],
+ "9": [
+  "سمير وسامر أخوان. كلاهما شارك في بطولة كرة القدم على أمل الفوز بجائزة قدرها 1,000 دولار. فاز سمير بمباراته الأولى والثانية، لكنه خرج من البطولة بعد خسارته في المباراة الثالثة. سامر وصل حتى نصف النهائي. خسر هناك، لكن حصل على لباس رياضة كجائزة مشاركة.",
+  "ما الرياضة التي لعباها؟"
+ ],
+ "11": [
+  "سمير وسامر أخوان. كلاهما شارك في بطولة كرة القدم على أمل الفوز بجائزة قدرها 1,000 دولار. فاز سمير بمباراته الأولى والثانية، لكنه خرج من البطولة بعد خسارته في المباراة الثالثة. سامر وصل حتى نصف النهائي. خسر هناك، لكن حصل على لباس رياضة كجائزة مشاركة.",
+  "كم كانت قيمة الجائزة الكبرى؟"
+ ],
+ "12": [
+  "سمير وسامر أخوان. كلاهما شارك في بطولة كرة القدم على أمل الفوز بجائزة قدرها 1,000 دولار. فاز سمير بمباراته الأولى والثانية، لكنه خرج من البطولة بعد خسارته في المباراة الثالثة. سامر وصل حتى نصف النهائي. خسر هناك، لكن حصل على لباس رياضة كجائزة مشاركة.",
+  "هل فاز أحدهما بالجائزة الكبرى؟"
+ ],
+ "13": "اكتب اسمك",
+ "14": "اكتب تاريخ اليوم",
+ "23": "ذهب سامر إلى السوق لشراء الخضروات. اشترى طماطم وخيارًا وجزرًا. ثم عاد إلى المنزل ليطهو الغداء.",
+ "24": "دخلت ليلى المكتبة وقرأت كتابًا عن الطيور. كانت مهتمة بتعلم المزيد عن الأنواع المختلفة من الطيور.",
+ "15": "1500 + 1200 =",
+ "16": "150 × 2 =",
+ "17": "3000 − 1000 =",
+ "18": "5000 ÷ 1000 =",
+ "20": "1 + 12 ="
+};
+function showText(value) {
+  const list = [].concat(value), first = list[0], story = list.length === 2;
+  const kind = story ? 'story' : list.length === 3 ? 'words' : /^[\d\s+×−÷=]+$/.test(first) ? 'sum' : first.length > 60 ? 'story' : 'line';
+  openBox(`<div class="reading-card reading-${kind}"${kind === 'sum' ? ' dir="ltr"' : ''}>${list.map(v => `<p>${escapeHTML(v)}</p>`).join('')}</div>`);
+}
 function showImage(src) {
+  const card = readingCards[src.match(/images\/(\d+)\.png$/)?.[1]?.replace(/^0.*/, '')];
+  if (card) return showText(card);
   openBox(`<img src="${escapeHTML(src)}" alt="مثير التقييم"><p class="image-error" hidden>تعذر عرض الصورة. تحقق من وجود ملف المثير قبل تطبيق البند.</p>`);
   $('floatingBox').querySelector('img').addEventListener('error', event => {
     event.target.hidden = true;

@@ -9,7 +9,7 @@
 </head>
 <body>
 <a class="skip-link" href="#appHome">الانتقال إلى المحتوى</a><header class="app-bar"><a class="app-brand" href="./"><img src="assets/icons/logo.webp" width="44" height="44" alt=""><span>التقييم المعرفي واللغوي</span></a><nav aria-label="أدوات التطبيق"><button data-action="home" data-icon="home" aria-label="الرئيسية"></button><button data-action="accounts" data-icon="people" aria-label="الحالات المحلية"></button><button data-action="sections" data-icon="menu" aria-label="أقسام التقييم"></button><button data-action="history" data-icon="report" aria-label="التقارير والمتابعة"></button><button data-action="install" data-icon="download" aria-label="تنزيل وتثبيت التطبيق"></button><button data-action="info" data-icon="info" aria-label="دليل الأيقونات ومعلومات التطبيق" title="دليل الأيقونات"></button></nav></header><p id="saveStatus" class="save-status" role="status" aria-live="polite"></p><p id="appError" class="app-error" role="alert" hidden></p>
-<main id="appHome" class="app-home" tabindex="-1"><img class="home-logo" src="assets/icons/logo.webp" width="124" height="124" alt=""><p class="eyebrow">مرحباً</p><h1>التقييم المعرفي واللغوي</h1><p class="muted" id="caseIdentity">حالاتك وفحوصاتك على هذا الجهاز</p><div class="home-actions"><button data-action="accounts"><span data-icon="people"></span><span>الحالات</span></button><button data-action="continue" id="continueAssessment"><span data-icon="play"></span><span>متابعة التقييم</span></button><button data-action="new" id="newAssessment"><span data-icon="plus"></span><span>تقييم جديد</span></button><button data-action="history" id="homeReports"><span data-icon="chart"></span><span>التقارير والمتابعة</span></button></div><div class="home-progress"><progress id="homeProgress" max="100" value="0"></progress><p id="homeProgressText" class="muted"></p></div><footer>SPEECH AND LANGUAGE PATHOLOGY<br><strong>SLP. Ahmad Ghanem</strong><br>Latakia - Syria<br><a href="mailto:slp.ahmadghanem@gmail.com">slp.ahmadghanem@gmail.com</a></footer></main>
+<main id="appHome" class="app-home" tabindex="-1"><img class="home-logo" src="assets/icons/logo.webp" width="124" height="124" alt=""><p class="eyebrow">مرحباً</p><h1>التقييم المعرفي واللغوي</h1><p class="muted" id="caseIdentity">حالاتك وفحوصاتك على هذا الجهاز</p><div class="home-actions"><button data-action="accounts"><span data-icon="people"></span><span>الحالات</span></button><button data-action="continue" id="continueAssessment"><span data-icon="play"></span><span>متابعة التقييم</span></button><button data-action="new" id="newAssessment"><span data-icon="plus"></span><span>تقييم جديد</span></button><button data-action="history" id="homeReports"><span data-icon="chart"></span><span>التقارير والمتابعة</span></button></div><div class="home-progress"><progress id="homeProgress" max="100" value="0"></progress><p id="homeProgressText" class="muted"></p></div><footer><strong>اختصاصي الكلام واللغة أحمد غانم</strong><br>اللاذقية، سوريا<br><a class="home-link" href="mailto:slp.ahmadghanem@gmail.com">slp.ahmadghanem@gmail.com</a></footer></main>
 <main id="workView" class="container workplace" hidden><div class="workspace-heading"><button data-action="sections" data-icon="menu" aria-label="اختيار القسم"></button><div><h1 id="stageTitle"></h1><p id="stageProgress" class="muted"></p></div><button data-action="stage-info" data-icon="info" aria-label="معلومات القسم"></button><button data-action="stage-note" data-icon="note" aria-label="ملاحظة القسم"></button></div><span id="stageAnnouncement" class="sr-only" role="status" aria-live="polite"></span><div id="assessmentStage" class="assessment-stage">
 
     <!-- Title and Subtitle -->
@@ -199,7 +199,7 @@
     </div>
 
     <div class="card">
-      <label>كم من الوقت تقريبًا مضى منذ بدأنا الحديث</label>
+      <label>كم من الوقت تقريبًا مضى منذ بدأنا الحديث؟</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score(1,'correct',this)">+</button>
         <button class="btn-dontknow" onclick="score(1,'dontknow',this)">/</button>
@@ -211,7 +211,7 @@
 
 <!-- القسم 2 -->
 <section id="section2">
-  <h2> القسم: الفهم السمعي <span id="percent2">0%</span>
+  <h2> الفهم السمعي <span id="percent2">0%</span>
     <button class="btn-note" onclick="addNote(2)">!</button>
 <!-- Info button with full table -->
 <button class="btn-info" 
@@ -278,7 +278,7 @@
   <h3>أسئلة نعم/لا</h3>
   <div class="card-row">
     <div class="card">
-      <label>هل انت جالس على كرسي؟</label>
+      <label>هل أنت جالس على كرسي؟</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('2subC','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('2subC','dontknow',this)">/</button>
@@ -315,8 +315,8 @@
     </div>
   </div>
 
-    <!-- Subsection 1: تقديم الاوامر البسيطة -->
-  <h3>تقديم الاوامر البسيطة</h3>
+    <!-- Subsection 1: الأوامر البسيطة -->
+  <h3>الأوامر البسيطة</h3>
   <div class="card-row">
     <div class="card">
       <label>ارفع يدك</label>
@@ -348,25 +348,25 @@
     </div>
   </div>
 
-  <!-- Subsection 4: تقديم أوامر متتابعة -->
-  <h3>تقديم أوامر متتابعة</h3>
+  <!-- Subsection 4: الأوامر المتتابعة -->
+  <h3>الأوامر المتتابعة</h3>
   <div class="card-row">
     <div class="card">
-      <label>المس انفك ، ثم المس فمك</label>
+      <label>المس أنفك، ثم المس فمك</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('2subD','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('2subD','dontknow',this)">/</button>
       </div>
     </div>
     <div class="card">
-      <label>المس القلم ، ثم المس شعرك</label>
+      <label>المس القلم، ثم المس شعرك</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('2subD','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('2subD','dontknow',this)">/</button>
       </div>
     </div>
     <div class="card">
-      <label>المس شعرك ، ثم انفك ، ثم انظر إلى الباب</label>
+      <label>المس شعرك، ثم أنفك، ثم انظر إلى الباب</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('2subD','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('2subD','dontknow',this)">/</button>
@@ -435,12 +435,12 @@
                     <td>يقيس القدرة على الاستدلال، التنظيم العقلي، واستخدام اللغة المعقدة</td>\
                 </tr>\
                 <tr style=&quot;border-bottom:1px solid #ccc;&quot;>\
-                    <td>قصة ١: إجابة عن أسئلة قصة</td>\
+                    <td>قصة 1: إجابة عن أسئلة قصة</td>\
                     <td>حذف تفاصيل، أخطاء تسلسل، صعوبة استرجاع أحداث عند Conduction وAnomic</td>\
                     <td>يقيس فهم القصة، استدعاء المعلومات، والربط بين الأفكار</td>\
                 </tr>\
                 <tr>\
-                    <td>قصة ٢: إجابة عن أسئلة قصة</td>\
+                    <td>قصة 2 إجابة عن أسئلة قصة</td>\
                     <td>نفس الأخطاء السابقة مع احتمال زيادة الأخطاء عند مرضى Global</td>\
                     <td>يكرر التقييم لتأكيد أن صعوبات الفهم أو الاسترجاع ثابتة وليس مؤقتة</td>\
                 </tr>\
@@ -490,21 +490,21 @@
       </div>
     </div>
     <div class="card">
-      <label>لماذا لاتسبح معظم البشر في الشتاء؟</label>
+      <label>لماذا لا يسبح معظم الناس في الشتاء؟</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('3subA','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('3subA','dontknow',this)">/</button>
       </div>
     </div>
     <div class="card">
-      <label>ماذا سوف تفعل إذا سيارتك لم يعد بها من البنزين؟</label>
+      <label>ماذا تفعل إذا نفد البنزين من سيارتك؟</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('3subA','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('3subA','dontknow',this)">/</button>
       </div>
     </div>
     <div class="card">
-      <label>كيف سوف تتنقل وتذهب إلى المدينة في حال ليس لديك سيارة؟</label>
+      <label>كيف تذهب إلى المدينة إذا لم تكن لديك سيارة؟</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('3subA','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('3subA','dontknow',this)">/</button>
@@ -513,8 +513,8 @@
 
   </div>
 
-  <!-- Subsection 2: قصة ١ -->
-  <h3>قصة ١   : <button class="btn-show" onclick="showImage('images/23.png')">S</button> </h3>
+  <!-- Subsection 2: قصة 1 -->
+  <h3>قصة 1 <button class="btn-show" onclick="showImage('images/23.png')">S</button> </h3>
   <p data-task-group="3subB" hidden><em>Note: ذهب سامر إلى السوق لشراء الخضروات. اشترى طماطم وخياراً وجزرًا. ثم عاد إلى المنزل ليطهو الغداء.</em></p>
   <div class="card-row">
     <div class="card">
@@ -547,8 +547,8 @@
     </div>
   </div>
 
-  <!-- Subsection 3: قصة ٢ -->
-  <h3>قصة ٢: <button class="btn-show" onclick="showImage('images/24.png')">S</button> </h3>
+  <!-- Subsection 3: قصة 2 -->
+  <h3>قصة 2 <button class="btn-show" onclick="showImage('images/24.png')">S</button> </h3>
   <p data-task-group="3subC" hidden><em>Note: دخلت ليلى المكتبة وقرأت كتابًا عن الطيور. كانت مهتمة بتعلم المزيد عن الأنواع المختلفة من الطيور.</em></p>
   <div class="card-row">
     <div class="card">
@@ -628,7 +628,7 @@
     </div>
 
     <div class="card">
-      <label>ماذا تفعل إذا لايوجد شحن بالموبايل؟</label>
+      <label>ماذا تفعل إذا لم يبقَ شحن في هاتفك؟</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score(4,'correct',this)">+</button>
         <button class="btn-dontknow" onclick="score(4,'dontknow',this)">/</button>
@@ -636,7 +636,7 @@
     </div>
 
     <div class="card">
-      <label>ماذا تفعل إذا لم تجد رقم تلفون أحدهم؟</label>
+      <label>ماذا تفعل إذا لم تجد رقم هاتف أحدهم؟</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score(4,'correct',this)">+</button>
         <button class="btn-dontknow" onclick="score(4,'dontknow',this)">/</button>
@@ -660,7 +660,7 @@
     </div>
 
     <div class="card">
-      <label>ماذا تفعل إذا لم تجد بون بون في سوبرماركت ؟</label>
+      <label>ماذا تفعل إذا لم تجد بون بون في السوبرماركت؟</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score(4,'correct',this)">+</button>
         <button class="btn-dontknow" onclick="score(4,'dontknow',this)">/</button>
@@ -1113,7 +1113,7 @@
       </div>
     </div>
     <div class="card">
-      <label>في الصيف ارتدي جاكيت</label>
+      <label>في الصيف أرتدي جاكيت</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('7subA','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('7subA','dontknow',this)">/</button>
@@ -1131,7 +1131,7 @@
       </div>
     </div>
     <div class="card">
-      <label>راح عل البحر ورجع عطشان</label>
+      <label>راح عالبحر ورجع عطشان</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('7subB','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('7subB','dontknow',this)">/</button>
@@ -1145,14 +1145,14 @@
       </div>
     </div>
     <div class="card">
-      <label>القرد بعين امه غزال</label>
+      <label>القرد بعين أمه غزال</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('7subB','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('7subB','dontknow',this)">/</button>
       </div>
     </div>
     <div class="card">
-      <label>الحياة صعبة اول 100 سنة</label>
+      <label>الحياة صعبة أول 100 سنة</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('7subB','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('7subB','dontknow',this)">/</button>
@@ -1191,7 +1191,7 @@
       </div>
     </div>
     <div class="card">
-      <label>ما الشيء الذي لديه اربع ارجل ، ويستخدم للجلوس ؟</label>
+      <label>ما الشيء الذي له أربع أرجل ويُستخدم للجلوس؟</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('7subC','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('7subC','dontknow',this)">/</button>
@@ -1288,7 +1288,7 @@
       </div>
     </div>
     <div class="card">
-      <label>كيف تخطط لوجبة عشاء لضيوفين؟</label>
+      <label>كيف تخطط لوجبة عشاء لضيفين؟</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score(8,'correct',this)">+</button>
         <button class="btn-dontknow" onclick="score(8,'dontknow',this)">/</button>
@@ -1327,7 +1327,7 @@
                     <td>يقيم القدرة على معالجة التعليمات البصرية وتنفيذها</td>\
                 </tr>\
                 <tr style=&quot;border-bottom:1px solid #ccc;&quot;>\
-                    <td>فهم القرائي</td>\
+                    <td>الفهم القرائي</td>\
                     <td>صعوبة استخراج المعلومات الصحيحة، تخمين الكلمات، استجابات غير دقيقة عند Wernicke وAnomic</td>\
                     <td>يختبر الفهم القرائي والفهم الدلالي</td>\
                 </tr>\
@@ -1402,7 +1402,7 @@
       </div>
     </div>
     <div class="card">
-      <label>أشر إلى الباب، ثم اغمض بعينيك</label>
+      <label>أشر إلى الباب، ثم أغمض عينيك</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('9subB','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('9subB','dontknow',this)">/</button>
@@ -1410,7 +1410,7 @@
       </div>
     </div>
     <div class="card">
-      <label>ضع القلم على الورقة ،ثم انقر على الطاولة مرتين</label>
+      <label>ضع القلم على الورقة، ثم انقر على الطاولة مرتين</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('9subB','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('9subB','dontknow',this)">/</button>
@@ -1418,7 +1418,7 @@
       </div>
     </div>
     <div class="card">
-      <label>غنِ أغنية "عيد ميلاد سعيد"</label>
+      <label>غنِّ أغنية "عيد ميلاد سعيد"</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('9subB','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('9subB','dontknow',this)">/</button>
@@ -1428,7 +1428,7 @@
   </div>
 
   <!-- Subsection 3 – فهم القرائي (4 بطاقات) -->
-  <h3> فهم القرائي <button class="btn-info" onclick="showInfo('سمير وسامر أخوان. كلاهما شارك في بطولة كرة القدم على أمل الفوز بجائزة قدرها 1,000 دولار. فاز سمير بمباراته الأولى والثانية، لكنه خرج من البطولة بعد خسارته في المباراة الثالثة. سامر وصل حتى نصف النهائي. خسر هناك، لكن حصل على لباس رياضة كجائزة تعزية.')">?</button></h3>
+  <h3> الفهم القرائي <button class="btn-info" onclick="showInfo('سمير وسامر أخوان. كلاهما شارك في بطولة كرة القدم على أمل الفوز بجائزة قدرها 1,000 دولار. فاز سمير بمباراته الأولى والثانية، لكنه خرج من البطولة بعد خسارته في المباراة الثالثة. سامر وصل حتى نصف النهائي. خسر هناك، لكن حصل على لباس رياضة كجائزة تعزية.')">?</button></h3>
   <div class="card-row">
     <div class="card">
       <label>هل سامر وسمير أولاد عم؟</label>
@@ -1474,7 +1474,7 @@
 </h3>
   <div class="card-row">
     <div class="card">
-      <label>انتاج الوقت</label>
+      <label>كم الساعة؟</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('9subD','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('9subD','dontknow',this)">/</button>
@@ -1492,7 +1492,7 @@
   </div>
 
   <!-- Subsection 5 – إهمال بصري (1 بطاقة) -->
-  <h3> إهمال البصري     <button class="btn-info" 
+  <h3> الإهمال البصري     <button class="btn-info" 
     
         onclick="showInfo('اطلب من الشخص وضع علامة (×) على جميع الدوائر الموجودة في هذه الصفحة. لاحظ مدى انتباهه للنصف الأيسر من الصفحة.')">
         ؟
@@ -1584,7 +1584,7 @@
     </div>
 
     <div class="card">
-      <label>إذا كان سعر الطماطم 150 للكيلو واشتريت 2 كيلو، كم أنفقت على الطماطم؟</label>
+      <label>إذا كان سعر الطماطم 150 للكيلو واشتريت كيلوين، كم أنفقت على الطماطم؟</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('10','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('10','dontknow',this)">/</button>
@@ -1604,7 +1604,7 @@
     </div>
 
     <div class="card">
-      <label>إذا معك تفاحة واعطيتك 12 تفاحة كم تفاحة معك الآن؟</label>
+      <label>إذا كانت معك تفاحة وأعطيتك 12 تفاحة، كم تفاحة معك الآن؟</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('10','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('10','dontknow',this)">/</button>
@@ -1934,7 +1934,7 @@
       </div>
     </div>
     <div class="card">
-      <label>6، 1، 8, 3</label>
+      <label>6، 1، 8، 3</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('12sub1','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('12sub1','dontknow',this)">/</button>
@@ -1988,7 +1988,7 @@
   <h3> سرد قصة </h3>
   <div class="card-row">
     <div class="card">
-      <label>احتفلت هيلين بعيد ميلادها في حديقة الحيوانات الأليفة. حضر عشرة من أصدقائها.ضحك جميع الأطفال عندما وجدوا ماعزًا يأكل الكعكة والآيس كريم</label>
+      <label>احتفلت سلمى بعيد ميلادها في حديقة الحيوانات الأليفة. حضر عشرة من أصدقائها. ضحك جميع الأطفال عندما وجدوا ماعزًا يأكل الكعكة والآيس كريم</label>
       <div class="button-row">
         <button class="btn-correct" onclick="score('12sub2','correct',this)">+</button>
         <button class="btn-dontknow" onclick="score('12sub2','dontknow',this)">/</button>
@@ -2013,7 +2013,7 @@
     <div class="card"><label>ماذا فعلت أيضًا اليوم؟</label><div class="button-row"><button class="btn-correct" onclick="score('12sub3','correct',this)">+</button><button class="btn-dontknow" onclick="score('12sub3','dontknow',this)">/</button></div></div>
     <div class="card"><label>هل زارك أحد اليوم أو أمس؟</label><div class="button-row"><button class="btn-correct" onclick="score('12sub3','correct',this)">+</button><button class="btn-dontknow" onclick="score('12sub3','dontknow',this)">/</button></div></div>
     <div class="card"><label>ما العلاجات الأخرى التي تتلقاها؟</label><div class="button-row"><button class="btn-correct" onclick="score('12sub3','correct',this)">+</button><button class="btn-dontknow" onclick="score('12sub3','dontknow',this)">/</button></div></div>
-    <div class="card"><label>من هو طبيبك؟</label><div class="button-row"><button class="btn-correct" onclick="score('12sub3','correct',this)">+</button><button class="btn-dontknow" onclick="score('12sub3','dontknow',this)">/</button></div></div>
+    <div class="card"><label>كيف وصلت إلى هنا اليوم؟</label><div class="button-row"><button class="btn-correct" onclick="score('12sub3','correct',this)">+</button><button class="btn-dontknow" onclick="score('12sub3','dontknow',this)">/</button></div></div>
     <div class="card"><label>منذ متى وأنت هنا؟</label><div class="button-row"><button class="btn-correct" onclick="score('12sub3','correct',this)">+</button><button class="btn-dontknow" onclick="score('12sub3','dontknow',this)">/</button></div></div>
   </div>
 
@@ -2022,7 +2022,7 @@
   <h3>الذاكرة طويلة المدى </h3>
   <div class="card-row">
     <div class="card"><label>أين وُلدت؟</label><div class="button-row"><button class="btn-correct" onclick="score('12sub4','correct',this)">+</button><button class="btn-dontknow" onclick="score('12sub4','dontknow',this)">/</button></div></div>
-    <div class="card"><label>متى تاريخ ميلادك؟</label><div class="button-row"><button class="btn-correct" onclick="score('12sub4','correct',this)">+</button><button class="btn-dontknow" onclick="score('12sub4','dontknow',this)">/</button></div></div>
+    <div class="card"><label>ما تاريخ ميلادك؟</label><div class="button-row"><button class="btn-correct" onclick="score('12sub4','correct',this)">+</button><button class="btn-dontknow" onclick="score('12sub4','dontknow',this)">/</button></div></div>
     <div class="card"><label>اسم زوجك/زوجتك؟</label><div class="button-row"><button class="btn-correct" onclick="score('12sub4','correct',this)">+</button><button class="btn-dontknow" onclick="score('12sub4','dontknow',this)">/</button></div></div>
     <div class="card"><label>كم عدد أطفالك؟</label><div class="button-row"><button class="btn-correct" onclick="score('12sub4','correct',this)">+</button><button class="btn-dontknow" onclick="score('12sub4','dontknow',this)">/</button></div></div>
     <div class="card"><label>كم عدد أحفادك؟</label><div class="button-row"><button class="btn-correct" onclick="score('12sub4','correct',this)">+</button><button class="btn-dontknow" onclick="score('12sub4','dontknow',this)">/</button></div></div>
