@@ -85,3 +85,13 @@ html[dir=ltr] .floating-box,html[dir=ltr] .assessment-stage h3,html[dir=ltr] .as
 html[dir=ltr] body{text-align:left}
 html[dir=rtl] .report-toolbar [data-icon=back] svg{transform:scaleX(-1)}
 html[dir=ltr] .workspace-navigation button svg,html[dir=ltr] .icon-guide [data-guide-icon] svg{transform:none}
+
+/* The recorded questions, 30/12/2026 */
+.voice-row{display:flex;justify-content:center;gap:14px;margin:4px 0 16px}
+.voice-button{display:grid;place-items:center;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:#287d68;color:#fff}
+.voice-button svg{width:30px;height:30px}
+.voice-button:hover,.voice-button:active{background:#1f6655}
+.voice-button[aria-pressed=true]{background:#1b5f4e;box-shadow:0 0 0 6px #287d6833}
+.home-voice{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 12px}.home-voice[hidden]{display:none}
+#voiceDialog .voice-choice{display:flex;margin:8px 0}#voiceDialog .voice-choice button{flex:1;min-height:64px;font-size:20px}
+.voice-status{position:fixed;inset-inline:16px;bottom:16px;z-index:60;margin:0 auto;max-width:340px;padding:12px 18px;border-radius:14px;background:#22445a;color:#fff;text-align:center}

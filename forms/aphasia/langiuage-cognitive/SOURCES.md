@@ -62,6 +62,11 @@ These are my working choices, not taken from a source. You can change the numeri
 - Tasks that depend on the language (letters, made-up words, sayings, sentences and stories) were written for English. The rest are translated from the Arabic tasks.
 - The English version has no norms. English visits never enter the Arabic norm group, and their percentages are descriptive only.
 
+## The recorded questions
+
+- Every person hears the same words at the same speed. Arabic questions are Syrian and speak to a man or to a woman; sentences to repeat, correct, write or remember are read exactly as written.
+- Two questions are asked by the examiner because they are about the examiner: "What is my name?" and "Am I wearing a hat?".
+
 ## References
 
 1. ASHA Practice Portal: [Aphasia](https://www.asha.org/practice-portal/clinical-topics/aphasia/) and [Acquired Apraxia of Speech](https://www.asha.org/practice-portal/clinical-topics/acquired-apraxia-of-speech/).

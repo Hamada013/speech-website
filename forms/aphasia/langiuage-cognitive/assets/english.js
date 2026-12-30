@@ -655,6 +655,12 @@ const text={
  "سجّل الدخول بحساب العيادة لفتح هذه الحالة.": "Sign in with the clinic account to open this case.",
  "لم يتم تحميل الاتصال بالعيادة.": "The connection to the clinic did not load.",
  "حُفظ على هذا الجهاز في «غير مرتبطة» بلوحة العيادة.": "Kept on this device under \"Not linked\" on the clinic board.",
+ "نتكلم مع": "Speaking to",
+ "رجل": "A man",
+ "امرأة": "A woman",
+ "سماع السؤال": "Hear the question",
+ "سماع القصة": "Hear the story",
+ "تعذر تشغيل الصوت.": "The sound could not play.",
  "ملاحظات": "Notes"
 };
 const AR=/[\u0600-\u06ff]/,clean=s=>s.replace(/\s+/g,' ').trim(),look=s=>text[s]??text[s.replace(/[:：]$/,'').trim()]??reportEnglishItems[s];
