@@ -74,7 +74,7 @@
                 });
                 return { level: null, plan: child.intervention || null, sessions };
             } },
-        { id: 'aural', logo: SITE + 'aural-rehabilitation-/icons/icon-192.png', name: 'التأهيل السمعي', color: '#0369a1', key: 'aural-rehabilitation-children-v1', url: SITE + 'aural-rehabilitation-/', goals: [SITE + 'aural-rehabilitation-/assets/lessons.js', SITE + 'aural-rehabilitation-/assets/intervention-goals.js'],
+        { id: 'aural', logo: SITE + 'aural-rehabilitation-/icons/icon-192.png', name: 'روتيني', color: '#0369a1', key: 'aural-rehabilitation-children-v1', url: SITE + 'aural-rehabilitation-/', goals: [SITE + 'aural-rehabilitation-/assets/lessons.js', SITE + 'aural-rehabilitation-/assets/intervention-goals.js'],
             skills: { 'b-routines': 'روتين اليوم', 'b-mess': 'الفوضى', 'b-move': 'يلّا نتحرّك', 'my-house': 'بيتي', 'my-kitchen': 'مطبخي', transport: 'مواصلات', buses: 'الباصات', animals: 'الحيوانات', pets: 'قطط وكلاب', body: 'جسمي', faces: 'وجوه ومشاعر', food: 'طعامنا', fruits: 'فواكه وخضار', zoo: 'حديقة الحيوان', monkeys: 'القرود', birds: 'الطيور', nature: 'الطبيعة', bugs: 'الحشرات', ocean: 'البحر', sharks: 'القرش والحوت', clothes: 'الملابس', hats: 'القبّعات والأحذية', colours: 'الألوان', shapes: 'الأشكال والأعداد', jobs: 'المهن', fire: 'رجال الإطفاء', family: 'عائلتي', hobbies: 'هواياتنا', tales: 'الحكايات الخيالية', pony: 'سامي يركب المهر', shop: 'سامي يتسوّق', picnic: 'سيران عند النهر', birthday: 'عيد ميلاد سامي' },
             sources: { station: 'محطة' },
             // Each station play is one entry in child.aural.log ({t, l: lesson, v: level, s: station, pct}).
@@ -174,7 +174,7 @@
         arabicsounds: ['My Arabic Sounds', { pair: 'Speech sound discrimination', 'ling-detection': 'Ling sounds: detection', 'ling-identification': 'Ling sounds: identification', matching: 'Matching', memory: 'Memory' }],
         'auditory-rehabilitation': ['Sounds Around Me', { detection: 'Detection', discrimination: 'Discrimination', identification: 'Identification', duration: 'Long and short', memory: 'Memory' }],
         follow: ['Follow Directions', { one: 'One action', objects: 'Familiar objects', attributes: 'Colour and size', quantity: 'One, two, three', function: 'Object use', space: 'Place', two: 'Two steps in order', order: 'Objects in order', play: 'Two steps in play', condition: 'If…', three: 'Three steps' }, { practice: 'Practice', screen: 'Screening' }],
-        aural: ['Aural Rehabilitation', {}, { station: 'Station' }],
+        aural: ['My Routine', {}, { station: 'Station' }],
         articulation: ['Arabic Articulation', { syllables: 'Syllables', words: 'Words', phrases: 'Phrases', sentences: 'Sentences', stories: 'Stories', approaches: 'Approaches' }],
         'english-artic': ['My Artic', {}],
         bw: ['Before the Word', { A: 'Attention', B: 'Following a point', C: 'Sharing', D: 'Imitation', E: 'Turn-taking', F: 'Gestures', G: 'Sounds' }, { session: 'Session', assessment: 'Assessment' }],

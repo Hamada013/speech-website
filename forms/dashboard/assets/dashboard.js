@@ -564,7 +564,7 @@
         ['english-artic', 'My Artic', 'My Artic', 'English-speech-artic/', 'icons/icon-192.png', '#0284c7'],
         ['bw', 'قبل الكلمة', 'Before the Word', 'before-the-word/', 'icons/icon-192.png', '#2f7d8c'],
         ['fluency', 'كلام وطلاقة', 'Speech and Fluency', 'fluency-flow/kids.html', 'assets/icons/icon-192.png', '#3d7a6a'],
-        ['aural', 'التأهيل السمعي', 'Aural Rehabilitation', 'aural-rehabilitation-/', 'icons/icon-192.png', '#0369a1'],
+        ['aural', 'روتيني', 'My Routine', 'aural-rehabilitation-/', 'icons/icon-192.png', '#0369a1'],
         ['songs', 'يلا نغني', 'Yalla Sing', 'songs-builder/', 'assets/icons/icon-192.png', '#c026d3'],
         ['naming', 'ما اسمي؟', "What's My Name?", 'whats-my-name/', 'assets/icons/icon-192.png', '#6745ab'],
         ['board', 'لوحتي', 'My Board', 'my-board/', 'assets/icons/icon-192.png', '#0f766e']
