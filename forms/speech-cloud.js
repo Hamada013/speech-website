@@ -9,6 +9,11 @@
  *   await SpeechCloud.assessments(childId)      the child's saved assessments
  *   await SpeechCloud.saveAssessment(details)   saves a finished form under the right child (see below)
  *
+ * Specialists (2026-12-31): on a colleague's device (their link opened the portal apps/pro/, which keeps their details in
+ * speech-entry-v1) the same calls work without Google: user() is the specialist, children() lists only the children they
+ * added, and an assessment is saved only when the owner switched it on for them. Children are added in the portal only.
+ * The owner's own calls never mix the specialists' children in: everyChild() gives both.
+ *
  * Children: each has a random document id and a 6-digit code (e.g. 482-913, the last digit checks the others),
  * the number parents will type. Firebase's web settings are not secret; access is decided by the database rules. */
 ((root) => {
@@ -31,15 +36,22 @@
             return { auth, store, a: auth.getAuth(firebase), db: store.getFirestore(firebase) };
         })().catch(error => { loading = null; throw error; });
     }
+    // ---- A specialist's device ----
+    const pro = () => { try { const entry = JSON.parse(localStorage.getItem('speech-entry-v1')); return entry?.mode === 'specialist' && !entry.specialist?.refused ? entry.specialist : null; } catch { return null; } };
+    // The person using this page: the owner (Google), a specialist (their device's own quiet sign-in), or nobody.
+    const person = user => !user ? null : !user.isAnonymous ? user : pro() ? { uid: user.uid, email: '', displayName: pro().name, isAnonymous: false, specialist: pro().id } : null;
+    /** The specialist whose device this is, or null on the owner's own devices. */
+    async function specialist() { const { a } = await load(); await a.authStateReady?.(); return a.currentUser?.isAnonymous ? pro() : null; }
     const listeners = new Set();
     let current;
     async function watch() {
         const { auth, a } = await load();
-        auth.onAuthStateChanged(a, user => { current = user && !user.isAnonymous ? user : null; listeners.forEach(fn => fn(current)); });
+        auth.onAuthStateChanged(a, user => { current = person(user); listeners.forEach(fn => fn(current)); });
     }
     function onUser(fn) { listeners.add(fn); if (current !== undefined) fn(current); watch().catch(() => fn(null)); return () => listeners.delete(fn); }
     async function signIn() {
         const { auth, a } = await load(), provider = new auth.GoogleAuthProvider();
+        if (await specialist()) return person(a.currentUser);
         provider.setCustomParameters({ prompt: 'select_account' });
         try { return (await auth.signInWithPopup(a, provider)).user; }
         catch (error) {
@@ -48,10 +60,12 @@
         }
     }
     async function signOut() { const { auth, a } = await load(); await auth.signOut(a); }
-    async function user() { const { a } = await load(); await a.authStateReady?.(); return a.currentUser && !a.currentUser.isAnonymous ? a.currentUser : null; }
+    async function user() { const { a } = await load(); await a.authStateReady?.(); return person(a.currentUser); }
     // A friendly message for the errors a therapist can meet.
     function explain(error) {
         const code = String(error?.code || '');
+        if (pro() && (code === 'pro-form' || code.includes('permission-denied'))) return 'هذا التقييم غير مفتوح لكم الآن. يفتحه اختصاصي الكلام واللغة أحمد غانم من لوحته.';
+        if (pro() && code === 'no-child') return 'هذا الطفل غير موجود في بوابتكم. أضيفوه في البوابة أولاً.';
         if (code === 'no-child') return 'هذا الطفل غير موجود في صفحة التقارير. أضفه أولاً بزر + في صفحة التقارير، ثم احفظ بالاسم نفسه.';
         if (code.includes('permission-denied')) return 'هذا الحساب ليس حساب العيادة. سجّل الدخول بحساب Google الخاص بالعيادة.';
         if (code.includes('popup-closed')) return 'أُغلقت نافذة تسجيل الدخول.';
@@ -72,11 +86,12 @@
             if (!taken.has(code)) return code;
         }
     }
-    async function children() {
-        const { store, db } = await load();
-        const snap = await store.getDocs(store.collection(db, 'children'));
+    async function everyChild() {
+        const { store, db } = await load(), who = await specialist(), all = store.collection(db, 'children');
+        const snap = await store.getDocs(who ? store.query(all, store.where('specialist', '==', who.id)) : all);
         return snap.docs.map(entry => ({ id: entry.id, ...entry.data() })).filter(child => !child.removed);
     }
+    async function children() { const who = await specialist(); return (await everyChild()).filter(child => who || !child.specialist); }
     async function assessments(childId) {
         const { store, db } = await load();
         const snap = await store.getDocs(store.collection(db, 'children', childId, 'assessments'));
@@ -98,7 +113,7 @@
             return { child: { ...child, ...changes }, created: false };
         }
         // Children are added only on the reports page (+); forms never create them (decided 2026-11-26).
-        if (!create) throw Object.assign(Error('no child'), { code: 'no-child' });
+        if (!create || await specialist()) throw Object.assign(Error('no child'), { code: 'no-child' });
         const ref = store.doc(store.collection(db, 'children')), code = newCode(new Set(list.map(entry => entry.code)));
         const fresh = { name: String(name).trim(), code, apps: [], created: now, updated: now, ...(birth ? { birth } : {}), ...(gender ? { gender } : {}) };
         await store.setDoc(ref, fresh);
@@ -109,7 +124,10 @@
      *  replaces that assessment. Returns { child, created, assessmentId }. */
     async function saveAssessment(details) {
         if (!String(details.child?.name || '').trim()) throw Object.assign(Error('name'), { code: 'name' });
-        const { store, db } = await load();
+        const { store, db } = await load(), who = await specialist();
+        if (who && !(who.assess && (who.forms || []).includes(details.form))) throw Object.assign(Error('not open'), { code: 'pro-form' });
+        // A specialist's report carries the specialist's name.
+        if (who && (!details.examiner || /ghanem|غانم/i.test(details.examiner))) details = { ...details, examiner: who.name };
         // Forms attach the assessment to a child already on the reports page; they never add children or apps.
         const { child, created } = await childFor(details.child, false);
         const ref = details.assessmentId ? store.doc(db, 'children', child.id, 'assessments', details.assessmentId) : store.doc(store.collection(db, 'children', child.id, 'assessments'));
@@ -199,6 +217,43 @@
         await ticket({ ...child, until: until.toISOString() });
         return until.toISOString();
     }
-    root.SpeechCloud = { parentKey, ticket, setAccess, setUntil, load, onUser, signIn, signOut, user, explain, children, assessments, saveAssessment, childFor, normalizeName, formatCode, validCode, checkDigit,
+    // ---- Specialists (the owner's board) ----
+    // specialists/{id}: { name, place, until, months, apps[], assess, forms[], paused, agreed, agreedOn, seen, created, updated }.
+    // Their link's key is the id of a ticket, like the parents' one, so only the owner can list it.
+    async function specialists() { const { store, db } = await load(); return (await store.getDocs(store.collection(db, 'specialists'))).docs.map(entry => ({ id: entry.id, ...entry.data() })); }
+    /** Makes or keeps the specialist's ticket and returns the link's key. renew: a new key; the old link stops everywhere. */
+    async function specialistKey(who, renew = false) {
+        const { store, db } = await load(), tickets = (await store.getDocs(store.collection(db, 'joinCodes'))).docs.filter(entry => entry.data().specialist === who.id);
+        const key = !renew && tickets.find(entry => /^[A-HJ-NP-Z2-9]{12}$/.test(entry.id))?.id || newKey();
+        for (const entry of tickets) if (entry.id !== key) await store.deleteDoc(entry.ref);
+        await store.setDoc(store.doc(db, 'joinCodes', key), { all: false, children: [], role: 'specialist', specialist: who.id, created: new Date().toISOString(), expires: new Date(who.until) });
+        return key;
+    }
+    /** Adds a specialist (no id) or changes one. months (3, 6, 9, 12) sets a new end date from today. Returns the whole record. */
+    async function saveSpecialist(who, changes) {
+        const { store, db } = await load(), now = new Date().toISOString(), next = { ...changes, updated: now };
+        if (changes.months) { const until = new Date(); until.setMonth(until.getMonth() + changes.months); next.until = until.toISOString(); }
+        const ref = who?.id ? store.doc(db, 'specialists', who.id) : store.doc(store.collection(db, 'specialists'));
+        const value = who?.id ? next : { name: '', place: '', apps: [], assess: false, forms: [], paused: false, agreed: false, created: now, ...next };
+        await store.setDoc(ref, value, { merge: true });
+        const all = { ...(who || {}), ...value, id: ref.id }; if (!who?.id || changes.months) await specialistKey(all);
+        return all;
+    }
+    /** Deletes a specialist with everything: their link, their devices, and every child they added with all that was saved. */
+    async function removeSpecialist(id) {
+        const { store, db } = await load();
+        for (const part of ['joinCodes', 'devices']) for (const entry of (await store.getDocs(store.collection(db, part))).docs) if (entry.data().specialist === id) await store.deleteDoc(entry.ref);
+        for (const child of (await everyChild()).filter(entry => entry.specialist === id)) await removeChild(child.id);
+        await store.deleteDoc(store.doc(db, 'specialists', id));
+    }
+    // A form or a test on a specialist's device: no cloud button, and no way to the clinic board or its lists.
+    if (root.document && pro()) {
+        const page = document.documentElement, tag = document.createElement('style'); page.classList.add('suite-pro');
+        tag.textContent = '.suite-pro :is([data-pro-hide],[data-cloud-signin],[data-wcloud],[data-action=clinic],[data-cloud],#open-dashboard,#fd-cloud,a[href*="forms/dashboard"],a[href*="forms/hub"],a[href*="../dashboard"],a[href*="../hub"]){display:none!important}'; (document.head || page).append(tag);
+        // The house in the header leads to the portal, not to the owner's list of forms.
+        const home = () => document.querySelectorAll('header a[href$="../index.html"],header a[href$="../"],header a[href$="forms.html"]').forEach(a => { a.href = 'https://hamada013.github.io/apps/pro/'; for (const k of ['aria-label', 'title', 'data-label-ar']) if (a.hasAttribute(k)) a.setAttribute(k, 'البوابة'); });
+        document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', home) : home();
+    }
+    root.SpeechCloud = { specialist, everyChild, specialists, specialistKey, saveSpecialist, removeSpecialist, parentKey, ticket, setAccess, setUntil, load, onUser, signIn, signOut, user, explain, children, assessments, saveAssessment, childFor, normalizeName, formatCode, validCode, checkDigit,
         createChild, setApps, setGender, setProfile, rename, records, removeAssessment, removeChild, makeJoinCode, devices, removeDevice };
 })(globalThis);

@@ -22,7 +22,7 @@ window.FDProgress = api => {
     }
     // Minutes at home per day, from the phones' own records (kept for a year on each phone).
     function homeMinutes(c) {
-        const out = {}; for (const r of api.records(c.id) || []) if (r.role === 'parents' && r.child?._usage) for (const [d, s] of Object.entries(r.child._usage)) (out[d] ||= {})[`${r.device || r.id}|${r.app}`] = Math.round((Number(s) || 0) / 60);
+        const out = {}; for (const r of api.records(c.id) || []) if ((r.role === 'parents' || c.specialist) && r.child?._usage) for (const [d, s] of Object.entries(r.child._usage)) (out[d] ||= {})[`${r.device || r.id}|${r.app}`] = Math.round((Number(s) || 0) / 60);
         return Object.fromEntries(Object.entries(out).map(([d, parts]) => [d, sum(Object.values(parts))]));
     }
     const colName = (x, T) => T(...api.MONTHS[x.m]), colFull = x => `${x.m + 1}/${x.y}`;
@@ -54,15 +54,15 @@ window.FDProgress = api => {
         const mine = d.list.filter(x => !x.home).length + d.clinic.length, theirs = d.list.filter(x => x.home).length;
         if (!mine && !theirs && !d.met.length && !api.formsOf(c.id).some(a => api.dayOf(a) >= d.from)) return `<p class="fd-note">${T(`لا عمل مسجّل في آخر ${n} شهراً.`, `Nothing recorded in the last ${n} months.`)}</p>`;
         const cols = value => d.cols.map(col => ({ label: colName(col, T), full: colFull(col), v: value(col) }));
-        const sessions = cols(col => [d.list.filter(x => !x.home && x.day.startsWith(col.id)).length + d.clinic.filter(s => s.date.startsWith(col.id)).length, d.list.filter(x => x.home && x.day.startsWith(col.id)).length]);
+        const sessions = cols(col => c.specialist ? [d.list.filter(x => x.day.startsWith(col.id)).length + d.clinic.filter(s => s.date.startsWith(col.id)).length] : [d.list.filter(x => !x.home && x.day.startsWith(col.id)).length + d.clinic.filter(s => s.date.startsWith(col.id)).length, d.list.filter(x => x.home && x.day.startsWith(col.id)).length]);
         const goals = cols(col => [d.met.filter(g => g.on.startsWith(col.id)).length]);
         const lines = appLines(d, T, name), move = moving(c, d), forms = api.formsOf(c.id).filter(a => api.dayOf(a) >= d.from), first = [...d.list.map(x => x.day), ...d.clinic.map(s => s.date)].sort()[0];
         // At most four lines to a graph, so each one can be followed; more apps go on the next graph.
         const groups = []; for (let i = 0; i < lines.length; i += 4) groups.push(lines.slice(i, i + 4));
         const rows = (list, max) => `<ul class="pg-move">${list.slice(0, max).map(m => moveRow(m, m.app ? name(m.app) : T('خطة العيادة', 'Clinic plan'))).join('')}</ul>`;
-        return `<div class="fd-kpis">${kpi(T('أهداف تحققت', 'Goals achieved'), d.met.length, T('80% أو أكثر', '80% or more'))}${kpi(T('جلسات', 'Sessions'), mine + theirs, `${who[0]} ${mine} · ${who[1]} ${theirs}`)}
-                ${kpi(T('أيام عمل', 'Days of work'), d.days.size, first ? `${T('أولها', 'first')} ${dt(first)}` : '')}${kpi(T('تدريب في البيت', 'Practice at home'), d.homeSum ? `<bdi>${F.span(d.homeSum, T)}</bdi>` : '—', d.homeSum ? '' : T('لم يُسجَّل وقت', 'No time recorded'))}</div>
-            <div class="fm-two">${goals.some(x => x.v[0]) ? F.bars(goals, T('أهداف تحققت كل شهر', 'Goals achieved each month'), '', null, paper, undefined, true) : ''}${sessions.some(x => sum(x.v)) ? F.bars(sessions, T('الجلسات كل شهر', 'Sessions each month'), '', who, paper, undefined, true) : ''}</div>
+        return `<div class="fd-kpis">${kpi(T('أهداف تحققت', 'Goals achieved'), d.met.length, T('80% أو أكثر', '80% or more'))}${kpi(T('جلسات', 'Sessions'), mine + theirs, c.specialist ? '' : `${who[0]} ${mine} · ${who[1]} ${theirs}`)}
+                ${kpi(T('أيام عمل', 'Days of work'), d.days.size, first ? `${T('أولها', 'first')} ${dt(first)}` : '')}${kpi(c.specialist ? T('وقت العمل', 'Time at work') : T('تدريب في البيت', 'Practice at home'), d.homeSum ? `<bdi>${F.span(d.homeSum, T)}</bdi>` : '—', d.homeSum ? '' : T('لم يُسجَّل وقت', 'No time recorded'))}</div>
+            <div class="fm-two">${goals.some(x => x.v[0]) ? F.bars(goals, T('أهداف تحققت كل شهر', 'Goals achieved each month'), '', null, paper, undefined, true) : ''}${sessions.some(x => sum(x.v)) ? F.bars(sessions, T('الجلسات كل شهر', 'Sessions each month'), '', c.specialist ? null : who, paper, undefined, true) : ''}</div>
             ${groups.map((g, i) => api.lineChart(d.cols.map(col => `${col.y}-${pad(col.m + 1)}`), g.map(([a, b], k) => [a, b, api.COLORS[(i * 4 + k) % api.COLORS.length]]), T('النتائج في التطبيقات كل شهر', 'App results each month') + (groups.length > 1 ? ` (${i + 1})` : ''), paper, T('التطبيق', 'App'))).join('')}
             ${move.length ? `<h3 class="fd-h3">${T('من بداية المدة إلى الآن', 'From the start of the period to now')} <small>${T('الخط المتقطع:', 'Dashed line:')} <bdi dir="ltr">80%</bdi></small></h3>${rows(move, paper ? 40 : 6)}${!paper && move.length > 6 ? `<details class="fd-done"><summary>${W('أهداف أخرى', 'Other goals')} <b>${move.length - 6}</b></summary>${rows(move.slice(6), 60)}</details>` : ''}` : ''}
             ${d.met.length ? `<h3 class="fd-h3">${T('ما تحقق', 'Achieved')} <small>${d.met.length}</small></h3><ul class="pg-met">${d.met.slice(0, paper ? 80 : 8).map(g => `<li><span dir="auto">${esc(g.text)}</span><small>${dt(g.on)}</small></li>`).join('')}</ul>${!paper && d.met.length > 8 ? `<details class="fd-done"><summary>${W('الأقدم', 'Older')} <b>${d.met.length - 8}</b></summary><ul class="pg-met">${d.met.slice(8).map(g => `<li><span dir="auto">${esc(g.text)}</span><small>${dt(g.on)}</small></li>`).join('')}</ul></details>` : ''}` : ''}

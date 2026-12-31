@@ -236,8 +236,8 @@
         return list;
     }
     // Every app of one child: the database records plus this browser's accounts, joined per app.
-    function of(name, records = []) {
-        const list = [...local(name)];
+    function of(name, records = [], options = {}) {
+        const list = options.local === false ? [] : [...local(name)]; // a specialist's child is not this browser's child of the same name
         for (const rec of records) {
             const known = APPS.find(a => a.id === rec.app); if (!known || !rec.child) continue;
             const app = versionOf(known, rec.child), r = readOne(app, rec.child); if (!r) continue;

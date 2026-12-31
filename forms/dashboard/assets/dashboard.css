@@ -493,3 +493,12 @@ html[dir=ltr] .fd-dr > svg:last-child { transform: scaleX(-1); }
 .fm summary::after, .pg summary::after { content: ""; width: 8px; height: 8px; margin-inline-start: 6px; border: solid currentColor; border-width: 0 2.2px 2.2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .18s; } .fm details[open] > summary::after, .pg details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 .fd-dialog:focus-visible, .fd-panel:focus-visible { outline: 0; }
 @media (max-width: 400px) { .fd-header { gap: 4px; padding-inline: 10px; } .fd-header .fd-icon { width: 42px; min-width: 42px; } .fd-brand h1 { font-size: 15.5px; } }
+
+/* «الاختصاصيون» (2026-12-31): the switch above the list, and one specialist's page. */
+.fd-src { display: flex; gap: 6px; margin-bottom: 14px; padding: 5px; border-radius: 14px; background: var(--wash); } .fd-src[hidden] { display: none; }
+.fd-src a { flex: 1; display: grid; place-items: center; min-height: 44px; border-radius: 10px; color: var(--muted); font-weight: 800; text-decoration: none; }
+.fd-src a[aria-current=page] { background: #fff; box-shadow: var(--lift); color: var(--ink); }
+.pro-kids { display: grid; gap: 6px; } .pro-kids .fd-row { background: var(--wash); } .pro-kids .fd-row:hover { background: #e7f3f0; } .pro-last { font-size: 18px; }
+.pro-mins > div { grid-template-columns: minmax(80px, 140px) 1fr 48px; } .pro-assess { margin-top: 18px; }
+.pro-of { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; color: var(--muted); font-weight: 600; } .pro-of a { text-decoration: none; }
+.pro-seg { flex-wrap: wrap; justify-self: start; } .fd-dialog:has(#pro-name) { width: min(600px, calc(100% - 32px)); } .fd-label small { font-weight: 500; color: var(--muted); }

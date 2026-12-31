@@ -101,17 +101,19 @@
     const C = DEMO ? demoCloud() : window.SpeechCloud;
     const norm = s => (C?.normalizeName || (x => String(x).trim().toLowerCase()))(s);
     const code = c => c?.code ? (C?.formatCode ? C.formatCode(c.code) : c.code) : '';
-    let cases = [], assess = new Map(), recs = new Map(), user = null, state = 'idle', error = '', filter = 'all';
+    // cases: the owner's own. proKids: the children of the specialists (assets/specialists.js); they never mix.
+    let pros = [], proKids = [], cases = [], assess = new Map(), recs = new Map(), user = null, state = 'idle', error = '', filter = 'all';
     // quiet: «عيادتي» updates by itself in the background; the screen keeps the old data until the new arrives.
     async function refresh(quiet = false) {
         if (!C) { state = 'none'; return route(); }
         if (!quiet || state !== 'ready') { state = 'loading'; route(); }
         try {
-            const list = await C.children();
+            const list = C.everyChild ? await C.everyChild() : await C.children();
             const all = await Promise.all(list.map(c => C.assessments(c.id).catch(() => [])));
             const got = await Promise.all(list.map(c => C.records ? C.records(c.id).catch(() => []) : []));
             devs = C.devices ? await C.devices().catch(() => []) : [];
-            cases = list; assess = new Map(list.map((c, i) => [c.id, all[i]])); recs = new Map(list.map((c, i) => [c.id, got[i]])); appCache.clear(); autoSeen.clear(); state = 'ready';
+            pros = C.specialists ? await C.specialists().catch(() => []) : [];
+            cases = list.filter(c => !c.specialist); proKids = list.filter(c => c.specialist); assess = new Map(list.map((c, i) => [c.id, all[i]])); recs = new Map(list.map((c, i) => [c.id, got[i]])); appCache.clear(); autoSeen.clear(); state = 'ready';
             setTimeout(() => fam().publish(), 0); // the parents' boards follow by themselves (assets/family.js)
         } catch (e) { if (quiet && state === 'ready') return; state = 'error'; error = C.explain?.(e) || W('تعذّر التحميل.', 'Could not load.'); }
         route();
@@ -146,6 +148,9 @@
         if (tab === 'plan') tab = 'care'; else if (CATS[tab]) { kind = tab; tab = 'assess'; } else if (!['summary', 'assess', 'care', 'progress', 'home'].includes(tab)) tab = 'summary';
         return { id: decodeURIComponent(m[1]), tab, kind };
     }
+    const byId = id => cases.find(c => c.id === id) || proKids.find(c => c.id === id);
+    // «حالاتي / الاختصاصيون»: which list the side shows; the address says it (#pro, #pro/<id>, or a specialist's child).
+    const proAt = () => { if (HUB || !C?.specialists) return null; const m = /^#pro(?:\/([^/]+))?/.exec(location.hash); if (m) return m[1] ? decodeURIComponent(m[1]) : ''; const at = where(); return at && proKids.find(c => c.id === at.id)?.specialist || null; };
     const wide = () => matchMedia('(min-width: 900px)').matches;
     let drawer = false, which = 'ass';
     const sideOpen = () => get(SIDE_KEY, true) !== false;
@@ -157,13 +162,13 @@
         $('#fd-cloud').classList.toggle('on', !!user);
         const cloudLabel = user ? W('حساب العيادة: متصل', 'Clinic account: signed in') : W('تسجيل الدخول إلى قاعدة بيانات العيادة', 'Sign in to the clinic database');
         $('#fd-cloud').setAttribute('aria-label', cloudLabel); $('#fd-cloud').title = cloudLabel;
-        const found = at && cases.find(c => c.id === at.id), shell = $('#fd-shell');
+        const found = at && byId(at.id), side = proAt(), who = side ? pro().find(side) : null, shell = $('#fd-shell');
         shell.hidden = !open;
-        shell.classList.toggle('closed', !sideOpen()); shell.classList.toggle('drawer', drawer); shell.classList.toggle('has-case', !!found);
+        shell.classList.toggle('closed', !sideOpen()); shell.classList.toggle('drawer', drawer); shell.classList.toggle('has-case', !!found || !!who);
         const sideLabel = W('قائمة الحالات', 'Cases list'); $('#fd-side-toggle').setAttribute('aria-label', sideLabel); $('#fd-side-toggle').title = sideLabel;
         $('#fd-side-toggle').setAttribute('aria-expanded', String(wide() ? sideOpen() : drawer));
-        renderList(found);
-        if (found) renderCase(found, at.tab, at.kind); else $('#fd-case').innerHTML = overview();
+        renderList(found, side);
+        if (found) renderCase(found, at.tab, at.kind); else if (side !== null && state === 'ready') $('#fd-case').innerHTML = who ? pro().page(who) : pro().overview(); else $('#fd-case').innerHTML = overview();
         const door = $('#fd-welcome'), out = state === 'signed-out' || state === 'idle' || state === 'none';
         shell.hidden = !open || out; door.hidden = !out; $('#fd-side-toggle').hidden = !open || out; $('#fd-cloud').hidden = !open || !C || out;
         if (out) door.innerHTML = welcome();
@@ -211,10 +216,13 @@
         const ch = latestOf(id, 'case-history');
         return itemOf(ch, 'البحث', 'يوافق الأهل على استخدام نتائج الطفل في البحث بلا اسم') === 'نعم' && itemOf(ch, 'البحث', 'نمو طبيعي للبحث') === 'نعم';
     }
-    const tags = c => (tested(c.id) ? '' : `<i class="fd-tag need">${W('يحتاج تقييماً', 'Needs assessment')}</i>`) + (inStudy(c.id) ? `<i class="fd-tag in">${W('ضمن البحث', 'In the study')}</i>` : '') + (fam().unread(c).length ? `<i class="fd-tag in">${W('رسالة من الأهل', 'Message from the parents')}</i>` : '');
+    const tags = c => (tested(c.id) || c.specialist ? '' : `<i class="fd-tag need">${W('يحتاج تقييماً', 'Needs assessment')}</i>`) + (inStudy(c.id) ? `<i class="fd-tag in">${W('ضمن البحث', 'In the study')}</i>` : '') + (fam().unread(c).length ? `<i class="fd-tag in">${W('رسالة من الأهل', 'Message from the parents')}</i>` : '');
 
     // ---- Side list ----
-    function renderList(current) {
+    function renderList(current, side) {
+        const theirs = side !== null && side !== undefined, src = $('#fd-src');
+        if (src) { src.hidden = !C?.specialists; src.innerHTML = [['', W('حالاتي', 'My cases')], ['#pro', W('الاختصاصيون', 'Specialists')]].map(([to, name]) => `<a href="${to || '#'}" aria-current="${(to === '#pro') === theirs ? 'page' : 'false'}">${name}</a>`).join(''); }
+        $('#fd-merge').hidden = theirs; $('#fd-filters').hidden = theirs; const plus = $('#fd-add'), plusName = theirs ? W('إضافة اختصاصي', 'Add a specialist') : W('إضافة حالة', 'Add a case'); plus.setAttribute('aria-label', plusName); plus.title = plusName;
         const line = $('#fd-cloud-line');
         const say = text => { line.hidden = !text; line.innerHTML = text || ''; };
         if (state === 'none') say(W('قاعدة بيانات العيادة غير متاحة الآن.', 'The clinic database is not available now.'));
@@ -224,6 +232,11 @@
         else say(DEMO ? W('معاينة بحالات تجريبية: لا يُحفظ شيء.', 'Preview with sample cases: nothing is saved.') : '');
         $('#fd-list-title').textContent = W('الحالات', 'Cases');
         $('#fd-count').textContent = state === 'ready' ? `${cases.length}` : '';
+        if (theirs) {
+            $('#fd-list-title').textContent = W('الاختصاصيون', 'Specialists'); $('#fd-count').textContent = state === 'ready' ? String(pros.length) : '';
+            $('#fd-cases').innerHTML = state === 'ready' ? pro().rows(norm($('#fd-search').value.trim()), side) : ''; $('#fd-empty').hidden = true; $('#fd-unlinked').hidden = true;
+            $('#fd-search').placeholder = W('ابحث بالاسم', 'Search by name'); $('#fd-search').setAttribute('aria-label', $('#fd-search').placeholder); return;
+        }
         const raw = $('#fd-search').value.trim(), q = norm(raw), digits = raw.replace(/\D/g, '');
         const found = cases.filter(c => !raw || norm(c.name).includes(q) || (digits.length >= 2 && String(c.code || '').includes(digits)));
         const tests = { all: () => true, none: c => !tested(c.id), ...Object.fromEntries(Object.keys(CATS).map(k => [k, c => catsOf(c.id).includes(k)])) };
@@ -257,20 +270,22 @@
         const forms = formsOf(c.id);
         const meta = [code(c) ? `<bdi dir="ltr">${esc(code(c))}</bdi>` : '', esc(age(c.birth)), esc(genderName(c.gender))].filter(Boolean).join(' · ');
         const until = c.until ? `<i class="fd-tag">${W('الحساب حتى', 'Account until')}&nbsp;${dt(String(c.until).slice(0, 10))}</i>` : '';
-        const TABS = [['summary', W('الملخص', 'Summary')], ['assess', W('التقييمات', 'Assessments'), forms.length], ['care', W('التدخل', 'Intervention')], ['progress', W('التقدّم', 'Progress')], ['home', W('الأهل', 'Parents'), fam().unread(c).length]];
+        const by = c.specialist ? pro().find(c.specialist) : null;
+        const TABS = [['summary', W('الملخص', 'Summary')], ['assess', W('التقييمات', 'Assessments'), forms.length], ['care', W('التدخل', 'Intervention')], ['progress', W('التقدّم', 'Progress')], ['home', W('الأهل', 'Parents'), fam().unread(c).length]].filter(([k]) => !c.specialist || k !== 'home'); if (c.specialist && tab === 'home') tab = 'summary';
         $('#fd-case').innerHTML = `<div class="fd-case-head">
                 <div class="fd-case-title"><h2 id="fd-case-name">${esc(c.name)}</h2><p>${meta}</p></div>
                 <span class="fd-case-tags">${tags(c)}${until}</span>
-                <button type="button" class="fd-primary" data-new>${W('تقييم جديد', 'New assessment')}</button>
+                ${c.specialist ? '' : `<button type="button" class="fd-primary" data-new>${W('تقييم جديد', 'New assessment')}</button>`}
                 <button type="button" class="fd-icon fd-soft-icon" data-print-file ${forms.length ? '' : 'disabled'} aria-label="${W('PDF الملف كاملاً', 'PDF of the whole file')}" title="${W('PDF الملف كاملاً', 'PDF of the whole file')}">${icon(I.print)}</button>
                 <button type="button" class="fd-icon fd-soft-icon fd-danger" data-case-del aria-label="${W('حذف الحالة', 'Delete the case')}" title="${W('حذف الحالة', 'Delete the case')}">${icon(I.trash)}</button>
             </div>
             <nav class="fd-tabs" aria-label="${W('أقسام الملف', 'File sections')}">${TABS.map(([k, name, n]) => `<a href="#case/${encodeURIComponent(c.id)}/${k}" aria-current="${tab === k ? 'page' : 'false'}">${name}${n ? ` <b>${n}</b>` : ''}</a>`).join('')}</nav>
+            ${by ? `<p class="pro-of">${W('عند الاختصاصي', 'With the specialist')} <a class="fd-soft" href="#pro/${encodeURIComponent(by.id)}">${esc(by.name)}</a></p>` : ''}
             ${tab === 'summary' ? summaryTab(c, forms) : tab === 'assess' ? assessTab(c, forms, kind) : tab === 'home' ? fam().tab(c) : tab === 'progress' ? prog().view(c) : careTab(c, forms)}`;
     }
     // A form that has not been followed by any test yet: start with the case history, or pick the next test.
     function needBox(c) {
-        if (tested(c.id)) return '';
+        if (tested(c.id) || c.specialist) return '';
         const ch = latestOf(c.id, 'case-history');
         return `<div class="fd-need"><span><b>${W('لا يوجد تقييم بعد', 'No assessment yet')}</b><small>${ch ? W('تاريخ الحالة موجود: اختر الاختبار المقترح التالي.', 'The case history is done: choose the next suggested test.') : W('ابدأ بتاريخ الحالة لتُقترح الاختبارات وتُبنى الخطة.', 'Start with the case history so tests are suggested and the plan is built.')}</small></span>
             ${ch ? `<button type="button" class="fd-primary" data-new>${W('الاختبار التالي', 'Next test')}</button>` : `<a class="fd-primary" href="${FORMS['case-history'].url}?case=${encodeURIComponent(c.id)}">${W('تاريخ الحالة', 'Case history')}</a>`}</div>`;
@@ -330,10 +345,10 @@
         const shown = kind ? forms.filter(a => catOf(a.form) === kind) : forms;
         const chips = cats.length > 1 ? `<nav class="fd-kinds" aria-label="${W('أنواع التقييم', 'Kinds of assessment')}">${['', ...cats].map(k => `<a href="#case/${encodeURIComponent(c.id)}/assess${k ? '/' + k : ''}" aria-current="${kind === k ? 'page' : 'false'}">${k ? esc(catName(k)) : W('الكل', 'All')} <b>${k ? forms.filter(a => catOf(a.form) === k).length : forms.length}</b></a>`).join('')}</nav>` : '';
         return `${needBox(c)}${chips}${charts(forms, false, kind)}
-            <div class="fd-timeline">${shown.map(entry).join('') || `<p class="fd-empty">${W('لا توجد تقييمات محفوظة لهذه الحالة بعد. ابدأ بزر «تقييم جديد».', 'No saved assessments for this case yet. Start with «New assessment».')}</p>`}</div>`;
+            <div class="fd-timeline">${shown.map(entry).join('') || `<p class="fd-empty">${c.specialist ? W('لا توجد تقييمات محفوظة لهذه الحالة بعد.', 'No saved assessments for this case yet.') : W('لا توجد تقييمات محفوظة لهذه الحالة بعد. ابدأ بزر «تقييم جديد».', 'No saved assessments for this case yet. Start with «New assessment».')}</p>`}</div>`;
     }
     function careTab(c, forms) {
-        return `${accountCard(c)}${carePlan(c, forms)}`;
+        return `${c.specialist ? '' : accountCard(c)}${carePlan(c, forms)}`;
     }
     // ---- The apps' progress (step 3, 2026-12-21): read by assets/apps.js from the database and this browser ----
     const A = window.FDApps;
@@ -342,7 +357,7 @@
     function appsOf(c) {
         if (!A) return [];
         if (!appCache.has(c.id)) {
-            const found = A.of(c.name, recs.get(c.id) || []), ids = new Set(found.map(g => g.app.id));
+            const found = A.of(c.name, recs.get(c.id) || [], { local: !c.specialist }), ids = new Set(found.map(g => g.app.id));
             for (const id of [...new Set([...(c.apps || []), ...(c.locked || [])])]) { const app = A.APPS.find(a => a.id === id); if (app && !ids.has(id)) found.push({ app: A.versionFor(app, c), accounts: [], sessions: [], tests: [], plan: null, child: null, level: null }); }
             appCache.set(c.id, found);
         }
@@ -352,7 +367,7 @@
     const skillName = (app, id) => W(app.skills[id] || id, app.skillsEn?.[id] || app.skills[id] || id);
     // The aural app names the lesson of that day, not «محطة».
     const sourceName = (app, s) => (app.id === 'aural' && [...new Set((s.raw?.records || []).map(r => r.l).filter(l => app.skills[l]))].map(l => skillName(app, l)).join(W('، ', ', '))) || W(app.sources?.[s.source], app.sourcesEn?.[s.source] || app.sources?.[s.source]) || (s.kind === 'assessment' ? W('اختبار', 'Test') : W('تدريب', 'Practice'));
-    const whoName = by => ({ therapist: W('المعالج', 'Therapist'), parents: W('الأهل', 'Parents'), other: W('معالج آخر', 'Other therapist') }[by] || W('المعالج', 'Therapist'));
+    const whoName = (by, c) => c?.specialist ? pro().find(c.specialist)?.name || W('الاختصاصي', 'Specialist') : ({ therapist: W('المعالج', 'Therapist'), parents: W('الأهل', 'Parents'), other: W('معالج آخر', 'Other therapist') }[by] || W('المعالج', 'Therapist'));
     // The goal file loads once per app (from the app's own site); the page draws again when it arrives.
     function bankOf(app) {
         const id = app.goalsId || app.id;
@@ -409,7 +424,7 @@
             ${appChart(g, paper)}
             ${bars ? `<h3 class="fd-h3">${T('كل مهارة في كل الاختبارات', 'Each skill over all tests')}</h3>${bars}` : ''}
             <h3 class="fd-h3">${T('خطة التطبيق', 'App plan')}${st?.percent != null ? ` <small><bdi dir="ltr">${st.percent}%</bdi></small>` : ''}</h3>${goalsChart(g, st, paper)}${appGoalsHtml(g, st, paper)}
-            ${sessions.length ? `<h3 class="fd-h3">${T('كل الجلسات', 'Every session')} <small>${sessions.length}</small></h3><table class="fd-table"><thead><tr><th>${T('التاريخ', 'Date')}</th><th>${T('النشاط', 'Activity')}</th><th>${T('من', 'By')}</th><th>${T('النتيجة', 'Result')}</th></tr></thead><tbody>${sessions.map(s => { const v = A.scoreOf(s); return `<tr><td>${dt(dayIso(s.date))}</td><td>${esc(sourceName(g.app, s))}</td><td>${esc(whoName(s.by))}</td><td>${v == null ? '—' : `<bdi dir="ltr">${v}%</bdi>`}</td></tr>`; }).join('')}</tbody></table>` : `<p class="fd-note">${T('لا جلسات بعد.', 'No sessions yet.')}</p>`}`;
+            ${sessions.length ? `<h3 class="fd-h3">${T('كل الجلسات', 'Every session')} <small>${sessions.length}</small></h3><table class="fd-table"><thead><tr><th>${T('التاريخ', 'Date')}</th><th>${T('النشاط', 'Activity')}</th><th>${T('من', 'By')}</th><th>${T('النتيجة', 'Result')}</th></tr></thead><tbody>${sessions.map(s => { const v = A.scoreOf(s); return `<tr><td>${dt(dayIso(s.date))}</td><td>${esc(sourceName(g.app, s))}</td><td>${esc(whoName(s.by, c))}</td><td>${v == null ? '—' : `<bdi dir="ltr">${v}%</bdi>`}</td></tr>`; }).join('')}</tbody></table>` : `<p class="fd-note">${T('لا جلسات بعد.', 'No sessions yet.')}</p>`}`;
     }
     function openAppReport(c, id) {
         const g = appsOf(c).find(x => x.app.id === id); if (!g) return;
@@ -425,8 +440,10 @@
         draw(); panel.showModal(); panel.querySelector('[data-panel-close]').focus();
         if (appGoals(g) === undefined) A.bank(g.app).then(() => setTimeout(() => { if (panel.open) draw(); }, 0));
     }
+    // A specialist's child: the report names the specialist who works with the child.
+    const signed = c => c.specialist ? ` · ${esc(pro().find(c.specialist)?.name || '')}` : ' · اختصاصي الكلام واللغة أحمد غانم';
     function printApp(c, g) {
-        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>تقرير ${esc(g.app.name)} · اختصاصي الكلام واللغة أحمد غانم</p></div></header>
+        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>تقرير ${esc(g.app.name)}${signed(c)}</p></div></header>
             <table class="kv">${[['الاسم', c.name], ['الرقم', code(c)], ['العمر', age(c.birth)], ['التاريخ', new Date().toISOString().slice(0, 10)]].filter(r => r[1]).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
             ${appReportHtml(c, g, true)}</div>`;
         const title = document.title; document.title = `${c.name} - ${g.app.name}`;
@@ -506,7 +523,7 @@
             const offer = (tests.length || signs[k]) && !on.length && APP_FOR_AREA[k] && A ? A.APPS.find(a => a.id === APP_FOR_AREA[k]) : null;
             const from = [...(signs[k] && !tests.length ? [`<span class="pl-sign">${esc(W(signs[k], WHY_EN[signs[k]] || signs[k]))}</span>`] : []), ...tests.map(f => `<button type="button" class="fd-chip" data-report="${f}">${esc(formName(f))}</button>`), ...on.map(x => `<button type="button" class="fd-chip fd-chip-app" style="--app:${x.g.app.color}" data-app-report="${x.g.app.id}">${esc(appName(x.g.app))}</button>`)].join('');
             return `<section class="pl-area" style="--cat:${CATS[k].color}"><header><h3>${esc(catName(k))}</h3><span class="pl-from">${from}</span></header>
-                ${offer ? `<div class="pl-offer"><span>${OFFER_WHY[k] ? W(...OFFER_WHY[k]) : W(`لا يوجد تطبيق لهذا المجال بعد. المقترح: «${offer.name}».`, `No app for this area yet. Suggested: ${offer.en}.`)}</span><button type="button" class="fd-soft" data-app-on="${offer.id}">${W('فتح التطبيق للطفل', 'Turn the app on')}</button></div>` : ''}
+                ${offer && !c.specialist ? `<div class="pl-offer"><span>${OFFER_WHY[k] ? W(...OFFER_WHY[k]) : W(`لا يوجد تطبيق لهذا المجال بعد. المقترح: «${offer.name}».`, `No app for this area yet. Suggested: ${offer.en}.`)}</span><button type="button" class="fd-soft" data-app-on="${offer.id}">${W('فتح التطبيق للطفل', 'Turn the app on')}</button></div>` : ''}
                 ${act.length || next.length ? goalsOf(act, next) : `<p class="fd-note">${W('لا أهداف حالية في هذا المجال.', 'No current goals in this area.')}</p>`}
                 ${met.length ? `<details class="fd-done"><summary>${W('تحققت', 'Achieved')} <b>${met.length}</b></summary>${goalsOf(met)}</details>` : ''}</section>`;
         };
@@ -585,7 +602,7 @@
         try { await C.setProfile(c.id, change); } catch (e) { Object.assign(c, before); appCache.delete(c.id); route(); alert(C.explain?.(e) || W('تعذّر الحفظ.', 'Could not save.')); }
     }
     document.addEventListener('change', event => {
-        const field = event.target.closest?.('[data-birth]'), at = field && where(), c = at && cases.find(x => x.id === at.id); if (!c || !field.checkValidity()) return;
+        const field = event.target.closest?.('[data-birth]'), at = field && where(), c = at && byId(at.id); if (!c || !field.checkValidity()) return;
         if (field.value !== (c.birth || '')) saveProfile(c, { birth: field.value });
     });
     async function accountClick(c, t) {
@@ -617,6 +634,9 @@
     const fam = () => family ||= window.FDFamily({ W, esc, dt, dmy, A, C, SITE, demo: DEMO, qrSvg, mergedPlan, appsOf, bankOf, dayIso, openDialog, appName, sourceName, lineChart, printReport, records: id => recs.get(id), redraw: () => route(), forget: id => appCache.delete(id), APP_LIST, monthsLabel,
         get devs() { return devs; }, set devs(list) { devs = list; },
         get cases() { return cases; }, get dialog() { return dialog; }, get lang() { return lang; } });
+    let proView;
+    const pro = () => proView ||= window.FDPro({ W, esc, dt, A, C, SITE, FORMS, APP_LIST, I, icon, norm, age, appsOf, appName, formsOf, dayIso, monthsLabel, qrSvg, openDialog, refresh, records: id => recs.get(id), redraw: () => route(),
+        get list() { return pros; }, get children() { return proKids; }, get dialog() { return dialog; } });
     // «التقدّم» over 3, 6, 9 or 12 months lives in assets/progress.js.
     let progress;
     const prog = () => progress ||= window.FDProgress({ W, esc, dt, dmy, A, COLORS, mergedPlan, appsOf, appGoals, bankOf, dayIso, dayOf, formsOf, formName, charts, lineChart, appName, monthsLabel, MONTHS, printReport, records: id => recs.get(id), redraw: () => route(), get family() { return fam(); } });
@@ -712,7 +732,7 @@
     }
     const printPlan = c => printReport(c, 'خطة التدخل', planReport(c));
     function printReport(c, name, html) {
-        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>${esc(name)} · اختصاصي الكلام واللغة أحمد غانم</p></div></header>
+        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>${esc(name)}${signed(c)}</p></div></header>
             <table class="kv">${[['الاسم', c.name], ['الرقم', code(c)], ['العمر', age(c.birth)], ['التاريخ', dmy(new Date().toISOString().slice(0, 10))]].filter(r => r[1]).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
             ${html}</div>`;
         const title = document.title; document.title = `${c.name} - ${name}`;
@@ -721,7 +741,7 @@
     }
     function print(c, list) {
         const meta = [['الاسم', c.name], ['الرقم', code(c)], ['العمر', age(c.birth)], ['الجنس', genderName(c.gender)]].filter(r => r[1]);
-        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>ملف الحالة · اختصاصي الكلام واللغة أحمد غانم</p></div></header>
+        $('#fd-print').innerHTML = `<div class="rp"><header><img src="${LOGO}" alt=""><div><h1>${esc(c.name)}</h1><p>ملف الحالة${signed(c)}</p></div></header>
             <table class="kv">${meta.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>
             ${printChart(c, list)}
             ${list.map(a => `<article><h2>${esc(a.title || a.form)} <small>${dt(dayOf(a))}${a.examiner ? ` · ${esc(a.examiner)}` : ''}</small></h2>${sectionsHtml(a)}</article>`).join('')}</div>`;
@@ -892,7 +912,7 @@
             try {
                 await C.removeChild(c.id);
                 try { if (JSON.parse(localStorage.getItem('speech-hub-child-v1'))?.id === c.id) localStorage.removeItem('speech-hub-child-v1'); } catch {}
-                dialog.close(); location.hash = ''; await refresh();
+                dialog.close(); location.hash = c.specialist ? `#pro/${encodeURIComponent(c.specialist)}` : ''; await refresh();
             } catch (e) { submit.disabled = false; submit.textContent = W('حذف نهائي', 'Delete for good'); const err = dialog.querySelector('.fd-error'); err.textContent = C.explain?.(e) || W('تعذّر الحذف.', 'Could not delete.'); err.hidden = false; }
         };
     }
@@ -921,7 +941,9 @@
         const t = event.target;
         if (t.closest('[data-signin]')) { C.signIn().catch(() => {}); return; }
         const f = t.closest('[data-filter]'); if (f) { filter = f.dataset.filter; renderList(); return; }
-        const at = where(), c = at && cases.find(x => x.id === at.id);
+        const at = where(), c = at && byId(at.id);
+        if (t.closest('[data-pro-add]')) return pro().add();
+        const who = !c && proAt(); if (who && t.closest('#fd-case')) { const one = pro().find(who); if (one && pro().click(one, t)) return; }
         const sw = t.closest('[data-which]'); if (sw && c) { which = sw.dataset.which; return route(); }
         const rp = t.closest('[data-report]'); if (rp && c) return openReport(c, rp.dataset.report);
         const ar = t.closest('[data-app-report]'); if (ar && c) return openAppReport(c, ar.dataset.appReport);
@@ -972,7 +994,7 @@
             $('#fd-panel').addEventListener('click', event => { if (event.target === $('#fd-panel')) $('#fd-panel').close(); });
             dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
             if (!C) { state = 'none'; return route(); }
-            C.onUser(u => { user = u; if (u) refresh(); else { cases = []; assess = new Map(); state = 'signed-out'; route(); } });
+            C.onUser(u => { user = u; if (u) refresh(); else { cases = []; proKids = []; pros = []; assess = new Map(); state = 'signed-out'; route(); } });
             return route();
         }
         $('#fd-cloud').onclick = async () => {
@@ -981,7 +1003,7 @@
                 <footer><button type="button" class="fd-soft" data-signout>تسجيل الخروج</button><button type="button" class="fd-primary" data-close>تم</button></footer>`);
             dialog.querySelector('[data-signout]').onclick = async () => { await C.signOut?.(); dialog.close(); };
         };
-        $('#fd-add').onclick = addCase;
+        $('#fd-add').onclick = () => proAt() === null ? addCase() : pro().add();
         $('#fd-case').addEventListener('click', event => { if (event.target.closest('[data-add-case]')) addCase(); });
         $('#fd-merge').onclick = mergeDialog;
         $('#fd-search').oninput = renderList;
@@ -1002,7 +1024,7 @@
         $('#fd-panel').addEventListener('click', event => { if (event.target === $('#fd-panel')) $('#fd-panel').close(); });
         dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
         if (!C) { state = 'none'; route(); return; }
-        C.onUser(u => { user = u; if (u) refresh(); else { cases = []; assess = new Map(); state = 'signed-out'; route(); } });
+        C.onUser(u => { user = u; if (u) refresh(); else { cases = []; proKids = []; pros = []; assess = new Map(); state = 'signed-out'; route(); } });
         route();
     });
 
@@ -1135,7 +1157,7 @@
 
     // What «عيادتي» uses (forms/hub/hub.js): the same cases, reports, charts, dialogs and saving.
     window.FDBoard = {
-        get cases() { return cases; }, get state() { return state; }, get error() { return error; }, get user() { return user; }, get lang() { return lang; },
+        get cases() { return cases; }, get pros() { return pros; }, get proKids() { return proKids; }, get state() { return state; }, get error() { return error; }, get user() { return user; }, get lang() { return lang; },
         get demo() { return DEMO; }, dmy, get dialog() { return dialog; }, C, A, CATS, FORMS, CHARTS, POINTS, COLORS, PLAN_ID, I, icon, esc, dt, W, age, code, catOf, catName, formName, dayOf, dayIso,
         refresh, formsOf, catsOf, appsOf, appGoals, bankOf, appName, skillName, sourceName, appGoalsHtml, appChart, appReportHtml,
         charts, chart, lineChart, seriesOf, sectionsHtml, newAssessment, openDialog, openReport, print, printApp, areasOf, monthsOld,
