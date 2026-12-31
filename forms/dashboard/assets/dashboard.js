@@ -263,6 +263,7 @@
                 <span class="fd-case-tags">${tags(c)}${until}</span>
                 <button type="button" class="fd-primary" data-new>${W('تقييم جديد', 'New assessment')}</button>
                 <button type="button" class="fd-icon fd-soft-icon" data-print-file ${forms.length ? '' : 'disabled'} aria-label="${W('PDF الملف كاملاً', 'PDF of the whole file')}" title="${W('PDF الملف كاملاً', 'PDF of the whole file')}">${icon(I.print)}</button>
+                <button type="button" class="fd-icon fd-soft-icon fd-danger" data-case-del aria-label="${W('حذف الحالة', 'Delete the case')}" title="${W('حذف الحالة', 'Delete the case')}">${icon(I.trash)}</button>
             </div>
             <nav class="fd-tabs" aria-label="${W('أقسام الملف', 'File sections')}">${TABS.map(([k, name, n]) => `<a href="#case/${encodeURIComponent(c.id)}/${k}" aria-current="${tab === k ? 'page' : 'false'}">${name}${n ? ` <b>${n}</b>` : ''}</a>`).join('')}</nav>
             ${tab === 'summary' ? summaryTab(c, forms) : tab === 'assess' ? assessTab(c, forms, kind) : tab === 'home' ? fam().tab(c) : tab === 'progress' ? prog().view(c) : careTab(c, forms)}`;
@@ -875,6 +876,26 @@
             catch (e) { submit.disabled = false; submit.textContent = W('دمج', 'Merge'); const err = dialog.querySelector('.fd-error'); err.textContent = C.explain?.(e) || W('تعذّر الدمج.', 'Could not merge.'); err.hidden = false; }
         };
     }
+    // Deletes a case from the board and the database, after one confirmation that counts what goes with it (2026-12-31).
+    function deleteDialog(c) {
+        const forms = formsOf(c.id).length, apps = new Set((recs.get(c.id) || []).map(r => r.app)).size;
+        openDialog(`<h2 id="fd-dialog-title">${W('حذف الحالة', 'Delete the case')}</h2><form class="fd-form">
+            <div class="fd-merge-sum"><p><b>${esc(c.name)}</b> <bdi dir="ltr">${esc(code(c))}</bdi></p>
+                <ul><li>${W('التقييمات', 'Assessments')}: ${forms}</li><li>${W('تطبيقات فيها تقدّم محفوظ', 'Apps with saved progress')}: ${apps}</li><li>${W('خطة التدخل ورابط الأهل', 'The intervention plan and the parents’ link')}</li></ul>
+                <p>${W('يُحذف كل هذا من اللوحة ومن قاعدة البيانات نهائياً، ولا يمكن استرجاعه.', 'All of this is deleted from the board and the database for good. It cannot be brought back.')}</p></div>
+            <p class="fd-error" role="alert" hidden></p>
+            <footer><button type="submit" class="fd-primary fd-danger-fill">${W('حذف نهائي', 'Delete for good')}</button><button type="button" class="fd-soft" data-close>${W('إلغاء', 'Cancel')}</button></footer></form>`);
+        const submit = dialog.querySelector('[type=submit]');
+        setTimeout(() => dialog.querySelector('footer [data-close]')?.focus(), 80);
+        dialog.querySelector('form').onsubmit = async event => {
+            event.preventDefault(); submit.disabled = true; submit.textContent = W('جارٍ الحذف…', 'Deleting…');
+            try {
+                await C.removeChild(c.id);
+                try { if (JSON.parse(localStorage.getItem('speech-hub-child-v1'))?.id === c.id) localStorage.removeItem('speech-hub-child-v1'); } catch {}
+                dialog.close(); location.hash = ''; await refresh();
+            } catch (e) { submit.disabled = false; submit.textContent = W('حذف نهائي', 'Delete for good'); const err = dialog.querySelector('.fd-error'); err.textContent = C.explain?.(e) || W('تعذّر الحذف.', 'Could not delete.'); err.hidden = false; }
+        };
+    }
     // Moves the duplicate's assessments and app progress to the case that stays, then deletes the duplicate.
     async function merge(keep, drop) {
         const { store, db } = await C.load(), now = new Date().toISOString();
@@ -929,6 +950,7 @@
             const sd = t.closest('[data-session-del]');
             if (sd) return two(sd, () => { plan.sessions = plan.sessions.filter(x => x.id !== sd.dataset.sessionDel); save().catch(fail); });
         }
+        if (t.closest('[data-case-del]') && c) return deleteDialog(c);
         if (t.closest('[data-print-file]') && c) return print(c, formsOf(c.id).slice().reverse());
         const one = t.closest('[data-print-one]'); if (one && c) return print(c, formsOf(c.id).filter(a => a.id === one.dataset.printOne));
         const del = t.closest('[data-del]');
@@ -1095,6 +1117,7 @@
             },
             async saveAssessment(d) { const a = { ...d, id: id(), saved: new Date().toISOString() }; delete a.child; (store[d.child.id] ||= []).push(a); return { assessmentId: a.id }; },
             async removeAssessment(cid, aid) { store[cid] = (store[cid] || []).filter(a => a.id !== aid); },
+            async removeChild(cid) { const i = kids.findIndex(k => k.id === cid); if (i >= 0) kids.splice(i, 1); delete store[cid]; },
             async setApps(cid, apps, locked = []) { Object.assign(kids.find(k => k.id === cid), { apps: [...apps], locked: [...locked] }); },
             async setAccess(child, on) { kids.find(k => k.id === child.id).paused = !on; },
             async setGender(cid, gender) { kids.find(k => k.id === cid).gender = gender; },
