@@ -16,7 +16,7 @@
         }
         return skills;
     };
-    // The two sound apps keep sessions per app (child.soundApps[app]); only tests have right/wrong answers.
+    // «أصوات من حولي» keeps its sessions under child.soundApps[app]; only tests have right/wrong answers.
     function soundRead(child, app) {
         const own = child.soundApps?.[app] || {};
         return { level: child.level, plan: own.intervention || null, roadmap: own.details?.road || null,
@@ -53,10 +53,23 @@
                 const now = (child.taffaha?.sessions || []).filter(s => s.records?.length).map(s => { const session = { date: s.date, kind: s.records.some(r => r.ok != null) ? 'assessment' : 'practice', source: s.mode, by: s.by, skills: {}, raw: s }; for (const r of s.records) if (r.ok != null) count(session, r.s, r.ok === 1); return session; });
                 return { level: child.level || child.taffaha?.level, plan: child.taffaha?.intervention || null, sessions: [...groups.values(), ...now] };
             } },
-        { id: 'arabicsounds', logo: SITE + 'arabic-sounds/icons/icon-192.png', name: 'أصواتي العربية', color: '#d97706', key: 'arabicsounds-children-v1', url: SITE + 'arabic-sounds/', goals: SITE + 'arabic-sounds/assets/intervention-goals.js',
-            skills: { pair: 'تمييز أصوات الكلام', 'ling-detection': 'اكتشاف أصوات لينغ', 'ling-identification': 'التعرف على أصوات لينغ', matching: 'المطابقة', memory: 'الذاكرة' },
-            sources: { pair: 'تمييز أصوات الكلام', 'ling-detection': 'اكتشاف أصوات لينغ', 'ling-identification': 'التعرف على أصوات لينغ', matching: 'المطابقة', memory: 'الذاكرة' },
-            read: child => soundRead(child, 'arabicsounds') },
+        { id: 'arabicsounds', logo: SITE + 'arabic-sounds/icons/icon-192.png', name: 'أصواتي العربية', color: '#be185d', key: 'arabicsounds-children-v1', url: SITE + 'arabic-sounds/', goals: SITE + 'arabic-sounds/assets/intervention-goals.js',
+            // Eight listening stations, shown here as four skills; what was done in English is one skill of its own. Every first
+            // answer counts (kind assessment). Sessions with s.skill are from the app before 2027: only their tests count.
+            skills: { hear: 'سماع الصوت', different: 'تمييز الأصوات المختلفة', similar: 'تمييز الأصوات المتشابهة', judge: 'سماع الخطأ في الكلمة', en: 'أصوات الإنكليزية' },
+            sources: { road: 'الطريق', practice: 'لعبة', test: 'اختبار', old: 'تدريب' },
+            read: child => {
+                const own = child.soundApps?.arabicsounds || {}, SKILL = { hear: 'hear', vowel: 'different', far: 'different', manner: 'different', voice: 'similar', place: 'similar', close: 'similar', judge: 'judge' }, plan = own.intervention || own.en?.intervention || null;
+                const sessions = (own.sessions || []).filter(s => !s.partial && s.records?.length).map(s => {
+                    const old = !!s.skill, session = { date: s.date, source: old ? s.kind === 'assessment' ? 'test' : 'old' : s.mode, by: s.by, skills: {}, raw: s };
+                    for (const r of s.records) {
+                        const id = old ? s.kind !== 'assessment' ? '' : /^ling/.test(s.skill) ? 'hear' : s.skill === 'pair' ? 'different' : '' : r.ok == null ? '' : s.lang === 'en' ? 'en' : SKILL[r.s]; if (!id) continue;
+                        const skill = session.skills[id] ||= { correct: 0, total: 0 }; skill.total++; if (old ? r.correct : r.ok === 1) skill.correct++;
+                    }
+                    session.kind = Object.keys(session.skills).length ? 'assessment' : 'practice'; return session;
+                });
+                return { level: child.level, plan: plan && { ...plan, goals: [...(own.intervention?.goals || []), ...(own.en?.intervention?.goals || [])] }, sessions }; // the goals of both languages (English ids: en-...)
+            } },
         { id: 'auditory-rehabilitation', logo: SITE + 'non-speech-sounds-rehab/icons/icon-192.png', name: 'أصوات من حولي', color: '#0891b2', key: 'auditory-rehabilitation-children-v1', url: SITE + 'non-speech-sounds-rehab/', goals: SITE + 'non-speech-sounds-rehab/assets/intervention-goals.js',
             skills: { detection: 'اكتشاف الصوت', discrimination: 'التمييز السمعي', identification: 'التعرف على الصوت', duration: 'طويل وقصير', memory: 'الذاكرة' },
             sources: { detection: 'اكتشاف الصوت', discrimination: 'التمييز السمعي', identification: 'التعرف على الصوت', duration: 'طويل وقصير', memory: 'الذاكرة' },
@@ -171,7 +184,7 @@
         voc: ['Vocabulary Builder', { receptive: 'Understanding', expressive: 'Naming' }, { workplace: 'Workplace', test: 'Understanding test', rapid: 'Naming test', matching: 'Matching', memory: 'Memory', where: 'Where?' }],
         senb: ['Sentence Builder', { receptive: 'Understanding sentences', expressive: 'Saying sentences' }, { workplace: 'Sentence board', comprehension: 'Understanding test', expressive: 'Expression test', game: 'Missing card', repetition: 'Repetition' }],
         taffaha: ['Sound Train', { units: 'Words and syllables', rhyme: 'Rhyme', edges: 'First and last sound', phonemes: 'Blending, segmenting, changing sounds' }, { road: 'Train', practice: 'Practice', test: 'Test' }],
-        arabicsounds: ['My Arabic Sounds', { pair: 'Speech sound discrimination', 'ling-detection': 'Ling sounds: detection', 'ling-identification': 'Ling sounds: identification', matching: 'Matching', memory: 'Memory' }],
+        arabicsounds: ['My Sounds', { hear: 'Hearing sounds', different: 'Telling different sounds apart', similar: 'Telling similar sounds apart', judge: 'Hearing a mistake in a word', en: 'English sounds' }, { road: 'Road', practice: 'Game', test: 'Test', old: 'Practice' }],
         'auditory-rehabilitation': ['Sounds Around Me', { detection: 'Detection', discrimination: 'Discrimination', identification: 'Identification', duration: 'Long and short', memory: 'Memory' }],
         follow: ['Follow Directions', { one: 'One action', objects: 'Familiar objects', attributes: 'Colour and size', quantity: 'One, two, three', function: 'Object use', space: 'Place', two: 'Two steps in order', order: 'Objects in order', play: 'Two steps in play', condition: 'If…', three: 'Three steps' }, { practice: 'Practice', screen: 'Screening' }],
         aural: ['My Routine', {}, { station: 'Station' }],

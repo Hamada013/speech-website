@@ -558,7 +558,7 @@
         ['senb', 'جملة', 'Sentence Builder', 'sentences-builder/', 'assets/icons/icon-192.png', '#7c3aed'],
         ['taffaha', 'مقطع', 'Sound Train', 'syllables-builder/', 'assets/icons/icon-192.png', '#059669'],
         ['follow', 'اتبع التعليمات', 'Follow Directions', 'follow-direction/', 'assets/icon-192.png', '#16a34a'],
-        ['arabicsounds', 'أصواتي العربية', 'My Arabic Sounds', 'arabic-sounds/', 'icons/icon-192.png', '#d97706'],
+        ['arabicsounds', 'أصواتي العربية', 'My Sounds', 'arabic-sounds/', 'icons/icon-192.png', '#be185d'],
         ['auditory-rehabilitation', 'أصوات من حولي', 'Sounds Around Me', 'non-speech-sounds-rehab/', 'icons/icon-192.png', '#0891b2'],
         ['articulation', 'نطقي', 'Arabic Articulation', 'speech-sound-arctic-/', 'icons/icon-192.png', '#e11d48'],
         ['english-artic', 'My Artic', 'My Artic', 'English-speech-artic/', 'icons/icon-192.png', '#0284c7'],
