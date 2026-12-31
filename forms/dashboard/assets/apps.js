@@ -88,7 +88,7 @@
                 const played = [...new Set(log.map(play => `${play.l}.${play.v}`))];
                 return { level: null, plan: child.intervention || (played.length ? { goals: played.map(key => ({ prefix: key })) } : null), sessions: [...days.values()] };
             } },
-        { id: 'articulation', logo: SITE + 'speech-sound-arctic-/icons/icon-192.png', name: 'تدريب النطق', color: '#e11d48', key: 'articulation-children-v1', url: SITE + 'speech-sound-arctic-/',
+        { id: 'articulation', logo: SITE + 'speech-sound-arctic-/icons/icon-192.png', name: 'نطقي', color: '#e11d48', key: 'articulation-children-v1', url: SITE + 'speech-sound-arctic-/',
             // The goal file reads the plan engine's patterns, so the engine runs first.
             goals: [SITE + 'speech-sound-arctic-/assets/therapy.js', SITE + 'speech-sound-arctic-/assets/intervention-goals.js'],
             skills: { syllables: 'المقاطع', words: 'الكلمات', phrases: 'العبارات', sentences: 'الجمل', stories: 'القصص', approaches: 'المناهج' },
@@ -97,8 +97,8 @@
             // every sound by level for the table below. Home practice is shown apart and never counts here.
             read: child => ({ level: null, plan: child.intervention || null, sessions: (child.summary?.sessions || []).map(s => ({ date: s.date, kind: 'assessment', source: s.part, skills: { [s.part]: { correct: s.percent ?? 0, total: 100 } }, raw: s })) }),
             },
-        { id: 'english-artic', logo: SITE + 'English-speech-artic/icons/icon-192.png', name: 'Speech Sounds', color: '#0284c7', key: 'english-artic-children-v1', url: SITE + 'English-speech-artic/',
-            // English articulation (General American): the same plan engine and summary as تدريب النطق, sounds by id (p, th, s+C…).
+        { id: 'english-artic', logo: SITE + 'English-speech-artic/icons/icon-192.png', name: 'My Artic', color: '#0284c7', key: 'english-artic-children-v1', url: SITE + 'English-speech-artic/',
+            // English articulation (General American): the same plan engine and summary as نطقي, sounds by id (p, th, s+C…).
             goals: [SITE + 'English-speech-artic/assets/therapy.js', SITE + 'English-speech-artic/assets/intervention-goals.js'],
             skills: { syllables: 'Syllables', words: 'Words', phrases: 'Phrases', sentences: 'Sentences', stories: 'Stories', approaches: 'Approaches' },
             sources: { syllables: 'Syllables', words: 'Words', phrases: 'Phrases', sentences: 'Sentences', stories: 'Stories', approaches: 'Approaches' },
@@ -176,7 +176,7 @@
         follow: ['Follow Directions', { one: 'One action', objects: 'Familiar objects', attributes: 'Colour and size', quantity: 'One, two, three', function: 'Object use', space: 'Place', two: 'Two steps in order', order: 'Objects in order', play: 'Two steps in play', condition: 'If…', three: 'Three steps' }, { practice: 'Practice', screen: 'Screening' }],
         aural: ['Aural Rehabilitation', {}, { station: 'Station' }],
         articulation: ['Arabic Articulation', { syllables: 'Syllables', words: 'Words', phrases: 'Phrases', sentences: 'Sentences', stories: 'Stories', approaches: 'Approaches' }],
-        'english-artic': ['Speech Sounds', {}],
+        'english-artic': ['My Artic', {}],
         bw: ['Before the Word', { A: 'Attention', B: 'Following a point', C: 'Sharing', D: 'Imitation', E: 'Turn-taking', F: 'Gestures', G: 'Sounds' }, { session: 'Session', assessment: 'Assessment' }],
         fluency: ['Speech and Fluency', { B: 'Breathing', T: 'Turtle talk', O: 'Easy start', P: 'Smooth speech with pictures' }, { session: 'Session', assessment: 'Assessment' }],
         songs: ['Yalla Sing', { tap: 'Word with the card', said: 'Word aloud' }, { words: 'Finishing the word', sing: 'The song' }],

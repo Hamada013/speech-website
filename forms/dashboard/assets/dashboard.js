@@ -54,7 +54,7 @@
         'blaf': { cat: 'asd', name: 'ملاحظة مهارات التواصل BLAF', about: 'نقطة البدء في 12 مجالاً للتواصل', en: 'Communication skills BLAF', aboutEn: 'Starting point in 12 communication domains', url: '../ASD/BALF/index.html', withCase: true },
         // The articulation app's own test (repo articulation, same site), also listed here so it can start from the case; it
     // opens the case from ?case= and sends every test here by itself (2026-12-21).
-        'articulation-test': { cat: 'speech', name: 'اختبار النطق', about: 'كل صوت في أول الكلمة ووسطها وآخرها · في تطبيق تدريب النطق', en: 'Articulation test', aboutEn: 'Each sound at the start, middle and end of words, in the articulation app', url: 'https://hamada013.github.io/speech-sound-arctic-/test/', withCase: true },
+        'articulation-test': { cat: 'speech', name: 'اختبار النطق', about: 'كل صوت في أول الكلمة ووسطها وآخرها · في تطبيق نطقي', en: 'Articulation test', aboutEn: 'Each sound at the start, middle and end of words, in the articulation app', url: 'https://hamada013.github.io/speech-sound-arctic-/test/', withCase: true },
         // The English articulation app's test (repo English-speech-artic, test/clinic-link.js, 2026-12-26), linked the same way.
         'english-articulation-test': { cat: 'speech', name: 'اختبار النطق بالإنجليزية', about: 'أصوات الإنجليزية في أول الكلمة ووسطها وآخرها · في تطبيق النطق الإنجليزي', en: 'English articulation test', aboutEn: 'English sounds at the start, middle and end of words, in the English articulation app', url: 'https://hamada013.github.io/English-speech-artic/test/', withCase: true },
         // VB-MAPP is its own app (repo vb-mapp, same site); it sends every finished assessment here (2026-12-10).
@@ -560,8 +560,8 @@
         ['follow', 'اتبع التعليمات', 'Follow Directions', 'follow-direction/', 'assets/icon-192.png', '#16a34a'],
         ['arabicsounds', 'أصواتي العربية', 'My Arabic Sounds', 'arabic-sounds/', 'icons/icon-192.png', '#d97706'],
         ['auditory-rehabilitation', 'أصوات من حولي', 'Sounds Around Me', 'non-speech-sounds-rehab/', 'icons/icon-192.png', '#0891b2'],
-        ['articulation', 'تدريب النطق', 'Arabic Articulation', 'speech-sound-arctic-/', 'icons/icon-192.png', '#e11d48'],
-        ['english-artic', 'Speech Sounds', 'Speech Sounds', 'English-speech-artic/', 'icons/icon-192.png', '#0284c7'],
+        ['articulation', 'نطقي', 'Arabic Articulation', 'speech-sound-arctic-/', 'icons/icon-192.png', '#e11d48'],
+        ['english-artic', 'My Artic', 'My Artic', 'English-speech-artic/', 'icons/icon-192.png', '#0284c7'],
         ['bw', 'قبل الكلمة', 'Before the Word', 'before-the-word/', 'icons/icon-192.png', '#2f7d8c'],
         ['fluency', 'كلام وطلاقة', 'Speech and Fluency', 'fluency-flow/kids.html', 'assets/icons/icon-192.png', '#3d7a6a'],
         ['aural', 'التأهيل السمعي', 'Aural Rehabilitation', 'aural-rehabilitation-/', 'icons/icon-192.png', '#0369a1'],
