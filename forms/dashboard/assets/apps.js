@@ -121,16 +121,20 @@
             read: child => ({ level: null, plan: child.intervention || null, sessions: (child.summary?.sessions || []).map(s => ({ date: s.date, kind: 'assessment', source: s.part, skills: { [s.part]: { correct: s.percent ?? 0, total: 100 } }, raw: s })) }),
             },
         { id: 'bw', logo: SITE + 'before-the-word/icons/icon-192.png', name: 'قبل الكلمة', color: '#2f7d8c', key: 'before-word-children-v1', url: SITE + 'before-the-word/', goals: SITE + 'before-the-word/assets/intervention-goals.js',
-            // Prelinguistic skills: 16 sessions; sessions 1 and 16 are probe assessments (✓ 2, ◐ 1, ✗ 0).
-            skills: { A: 'الانتباه', B: 'اتباع الإشارة', C: 'المشاركة', D: 'التقليد', E: 'تبادل الأدوار', F: 'الإشارات', G: 'الأصوات' },
-            sources: { session: 'جلسة', assessment: 'تقييم' },
-            read: child => ({ level: null, plan: child.bw?.intervention || null, program: { sessions: child.bw?.sessions || {}, checks: child.bw?.checks || {} },
-                sessions: Object.values(child.bw?.sessions || {}).filter(s => s.date && !s.skipped).map(s => {
-                    const skills = {};
-                    if (s.probes) for (const [id, v] of Object.entries(s.probes)) { const k = skills[id[0]] ||= { correct: 0, total: 0 }; k.correct += v; k.total += 2; }
-                    for (const b of s.blocks || []) { const k = skills[b.skill] ||= { correct: 0, total: 0 }; for (const v of b.trials || []) { k.correct += v; k.total += 2; } }
-                    return { date: s.date, kind: s.probes ? 'assessment' : 'session', source: s.probes ? 'assessment' : 'session', skills, raw: s };
-                }) }) },
+            // Eight stations of communication before words, and what was done in English as one skill of its own. Alone counts 2, with
+            // help 1, not yet 0. A five-minute count has no score. child.bw.sessions and checks are from the app before 2027 (seven
+            // skills A to G, F2 was asking for help); its home play never counted.
+            skills: { look: 'النظر إلى الوجه', ask: 'الطلب', copy: 'التقليد', turns: 'تبادل الأدوار', point: 'اتباع الإشارة', sign: 'الإشارات', show: 'المشاركة', say: 'الأصوات', en: 'بالإنكليزية' },
+            sources: { road: 'الطريق', practice: 'لعبة', test: 'اختبار', count: 'عدّ التواصل', old: 'جلسة' },
+            read: child => {
+                const own = child.bw || {}, OLD = { A: 'look', B: 'point', C: 'show', D: 'copy', E: 'turns', F: 'sign', G: 'say' }, plan = own.intervention || own.app?.en?.intervention || null, was = id => id === 'F2' ? 'ask' : OLD[id[0]];
+                const make = (s, source, marks, raw, free) => { const skills = {}; if (!free) for (const [id, v] of marks) { if (!id || v == null) continue; const k = skills[id] ||= { correct: 0, total: 0 }; k.correct += v; k.total += 2; } return { date: s.date, kind: Object.keys(skills).length ? 'assessment' : 'practice', source, by: s.by, skills, raw }; };
+                const probes = (s, id) => make(s, 'test', Object.entries(s.probes).map(([q, v]) => [was(q), v]), { ...s, id }), sessions = [
+                    ...Object.entries(own.sessions || {}).filter(([, s]) => s?.date && !s.skipped).map(([n, s]) => s.probes ? probes(s, 'old-' + n) : make(s, 'old', (s.blocks || []).flatMap(b => (b.trials || []).map(v => [OLD[b.skill], v])), { ...s, id: 'old-' + n }, s.home)),
+                    ...Object.entries(own.checks || {}).filter(([, s]) => s?.date && s.probes).map(([n, s]) => probes(s, 'check-' + n)),
+                    ...(own.app?.sessions || []).filter(s => s.records?.length || s.count).map(s => make(s, s.mode, (s.records || []).map(r => [s.lang === 'en' ? 'en' : r.s, r.v]), s))];
+                return { level: child.level, plan: plan && { ...plan, goals: [...(own.intervention?.goals || []), ...(own.app?.en?.intervention?.goals || [])] }, sessions };
+            } },
         { id: 'fluency', logo: SITE + 'fluency-flow/assets/icons/icon-192.png', name: 'كلام وطلاقة', color: '#3d7a6a', key: 'fluency-children-v1', url: SITE + 'fluency-flow/kids.html', goals: SITE + 'fluency-flow/assets/kids/intervention-goals.js',
             // Young children's mode: 16 sessions of smooth-speech games (✓ 2, ◐ 1, ✗ 0) and the parents' daily 0–9 rating.
             skills: { B: 'التنفس', T: 'كلام السلحفاة', O: 'البداية السهلة', P: 'كلام سلس بالصور' },
@@ -193,7 +197,7 @@
         aural: ['My Routine', {}, { station: 'Station' }],
         articulation: ['Arabic Articulation', { syllables: 'Syllables', words: 'Words', phrases: 'Phrases', sentences: 'Sentences', stories: 'Stories', approaches: 'Approaches' }],
         'english-artic': ['My Artic', {}],
-        bw: ['Before the Word', { A: 'Attention', B: 'Following a point', C: 'Sharing', D: 'Imitation', E: 'Turn-taking', F: 'Gestures', G: 'Sounds' }, { session: 'Session', assessment: 'Assessment' }],
+        bw: ['Before Words', { look: 'Looking at faces', ask: 'Asking', copy: 'Imitation', turns: 'Turn-taking', point: 'Following a point', sign: 'Gestures', show: 'Sharing', say: 'Sounds', en: 'In English' }, { road: 'Road', practice: 'Game', test: 'Test', count: 'Communication count', old: 'Session' }],
         fluency: ['Speech and Fluency', { B: 'Breathing', T: 'Turtle talk', O: 'Easy start', P: 'Smooth speech with pictures' }, { session: 'Session', assessment: 'Assessment' }],
         songs: ['Yalla Sing', { tap: 'Word with the card', said: 'Word aloud' }, { words: 'Finishing the word', sing: 'The song' }],
         naming: ["What's My Name?", { alone: 'Names it alone', helped: 'Name with clues', clues: 'Clue answers', known: 'Knows the picture' }, { road: 'Road', practice: 'Practice', test: 'Test' }]
@@ -219,7 +223,7 @@
     // Practice at home and in the clinic count together (2026-12-26): one child made of every device's saved answers, so the
     // app's own rule (three sessions in a row at 80%, every station…) sees all of them. The rest stays as on the main device.
     const LISTS = { voc: ['sessions'], senb: ['senb', 'sessions'], taffaha: [['taffaha', 'attempts'], ['taffaha', 'sessions']], follow: ['sessions'], songs: ['sessions'], naming: ['sessions'], aural: ['aural', 'log'],
-        arabicsounds: ['soundApps', 'arabicsounds', 'sessions'], 'auditory-rehabilitation': ['soundApps', 'auditory-rehabilitation', 'sessions'] };
+        arabicsounds: ['soundApps', 'arabicsounds', 'sessions'], 'auditory-rehabilitation': ['soundApps', 'auditory-rehabilitation', 'sessions'], bw: ['bw', 'app', 'sessions'] };
     const at = (child, path) => path.reduce((o, k) => o?.[k], child), when = x => x.t || Date.parse(x.finished || x.date || x.started || x.startedAt || 0) || 0;
     // Articulation (Arabic and English) sends each goal's numbers with the child: the newest of every therapist device.
     function withGoals(main, accounts) {

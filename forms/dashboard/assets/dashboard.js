@@ -460,7 +460,7 @@
     const AREAS_OF_APP = { voc: ['language'], senb: ['language'], follow: ['language'], songs: ['language'], naming: ['language'], bw: ['language', 'asd'], taffaha: ['speech'], articulation: ['speech'], 'english-artic': ['speech'], arabicsounds: ['hearing'], 'auditory-rehabilitation': ['hearing'], aural: ['hearing'], fluency: ['fluency', 'voice'] };
     const APP_FOR_AREA = { hearing: 'aural', language: 'voc', speech: 'articulation', fluency: 'fluency', asd: 'bw', voice: 'fluency' };
     // Why the offered app fits, where it is not the obvious one.
-    const OFFER_WHY = { asd: ['المقترح «قبل الكلمة»: الانتباه المشترك والتقليد وتبادل الأدوار والإشارات.', 'Suggested: Before the Word, for joint attention, imitation, turn-taking and gestures.'],
+    const OFFER_WHY = { asd: ['المقترح «قبل الكلمة»: الانتباه المشترك والتقليد وتبادل الأدوار والإشارات.', 'Suggested: Before Words, for joint attention, imitation, turn-taking and gestures.'],
         voice: ['لا يوجد تطبيق للصوت بعد. الأقرب «كلام وطلاقة» لتمارين التنفس والبداية السهلة فقط.', 'There is no voice app yet. The closest is Speech and Fluency, for its breathing and easy-start practice only.'] };
     const areasOf = id => AREAS_OF_APP[id] || ['other'];
     const areaOfApp = (c, id) => { const own = areasOf(id), tested = new Set(formsOf(c.id).map(a => catOf(a.form))); return own.find(k => tested.has(k)) || own[0]; };
@@ -562,7 +562,7 @@
         ['auditory-rehabilitation', 'أصوات من حولي', 'Sounds Around Me', 'non-speech-sounds-rehab/', 'icons/icon-192.png', '#0891b2'],
         ['articulation', 'نطقي', 'Arabic Articulation', 'speech-sound-arctic-/', 'icons/icon-192.png', '#e11d48'],
         ['english-artic', 'My Artic', 'My Artic', 'English-speech-artic/', 'icons/icon-192.png', '#0284c7'],
-        ['bw', 'قبل الكلمة', 'Before the Word', 'before-the-word/', 'icons/icon-192.png', '#2f7d8c'],
+        ['bw', 'قبل الكلمة', 'Before Words', 'before-the-word/', 'icons/icon-192.png', '#2f7d8c'],
         ['fluency', 'كلام وطلاقة', 'Speech and Fluency', 'fluency-flow/kids.html', 'assets/icons/icon-192.png', '#3d7a6a'],
         ['aural', 'روتيني', 'My Routine', 'aural-rehabilitation-/', 'icons/icon-192.png', '#0369a1'],
         ['songs', 'يلا نغني', 'Yalla Sing', 'songs-builder/', 'assets/icons/icon-192.png', '#c026d3'],
