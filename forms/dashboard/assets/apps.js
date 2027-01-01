@@ -16,13 +16,6 @@
         }
         return skills;
     };
-    // «أصوات من حولي» keeps its sessions under child.soundApps[app]; only tests have right/wrong answers.
-    function soundRead(child, app) {
-        const own = child.soundApps?.[app] || {};
-        return { level: child.level, plan: own.intervention || null, roadmap: own.details?.road || null,
-            sessions: (own.sessions || []).filter(s => !s.partial).map(s => ({ date: s.date, kind: s.kind, source: s.skill,
-                skills: s.kind === 'assessment' ? { [s.skill]: { correct: s.records.filter(r => r.correct).length, total: s.records.length } } : {}, raw: s })) };
-    }
     const APPS = [
         { id: 'voc', logo: SITE + 'vocabulary-builder/icons/icon-192.png', name: 'كلمة', color: '#0284c7', key: 'vocabulary-builder-v1', url: SITE + 'vocabulary-builder/', goals: SITE + 'vocabulary-builder/assets/intervention-goals.js',
             skills: { receptive: 'الفهم', expressive: 'التعبير' },
@@ -71,9 +64,19 @@
                 return { level: child.level, plan: plan && { ...plan, goals: [...(own.intervention?.goals || []), ...(own.en?.intervention?.goals || [])] }, sessions }; // the goals of both languages (English ids: en-...)
             } },
         { id: 'auditory-rehabilitation', logo: SITE + 'non-speech-sounds-rehab/icons/icon-192.png', name: 'أصوات من حولي', color: '#0891b2', key: 'auditory-rehabilitation-children-v1', url: SITE + 'non-speech-sounds-rehab/', goals: SITE + 'non-speech-sounds-rehab/assets/intervention-goals.js',
-            skills: { detection: 'اكتشاف الصوت', discrimination: 'التمييز السمعي', identification: 'التعرف على الصوت', duration: 'طويل وقصير', memory: 'الذاكرة' },
-            sources: { detection: 'اكتشاف الصوت', discrimination: 'التمييز السمعي', identification: 'التعرف على الصوت', duration: 'طويل وقصير', memory: 'الذاكرة' },
-            read: child => soundRead(child, 'auditory-rehabilitation') },
+            // Ten listening stations, shown here as six skills; what was done in English is one skill of its own. Every first answer
+            // counts (kind assessment). Sessions with s.skill are from the app before 2027: only their tests count, without the memory game.
+            skills: { hear: 'سماع الصوت والسكوت', know: 'معرفة الأصوات', near: 'تمييز الأصوات المتشابهة', noise: 'الصوت وسط الضجة', order: 'تذكّر الترتيب', act: 'معنى الصوت', en: 'بالإنكليزية' },
+            sources: { road: 'الطريق', practice: 'لعبة', test: 'اختبار', old: 'تدريب' },
+            read: child => {
+                const own = child.soundApps?.['auditory-rehabilitation'] || {}, SKILL = { hear: 'hear', length: 'hear', far: 'know', farm: 'know', home: 'know', street: 'know', own: 'know', near: 'near', noise: 'noise', order: 'order', act: 'act' }, plan = own.intervention || own.en?.intervention || null;
+                const sessions = (own.sessions || []).filter(s => !s.partial && s.records?.length).map(s => {
+                    const old = !!s.skill, test = s.kind === 'assessment', was = { detection: 'hear', duration: 'hear', identification: 'know', discrimination: /2/.test(s.activity || '') ? 'near' : 'know' }[s.skill], session = { date: s.date, source: old ? test ? 'test' : 'old' : s.mode, by: s.by, skills: {}, raw: s };
+                    for (const r of s.records) { const id = old ? test && was : r.ok == null ? '' : s.lang === 'en' ? 'en' : SKILL[r.s]; if (!id) continue; const skill = session.skills[id] ||= { correct: 0, total: 0 }; skill.total++; if (old ? r.correct : r.ok === 1) skill.correct++; }
+                    session.kind = Object.keys(session.skills).length ? 'assessment' : 'practice'; return session;
+                });
+                return { level: child.level, plan: plan && { ...plan, goals: [...(own.intervention?.goals || []), ...(own.en?.intervention?.goals || [])] }, sessions };
+            } },
         { id: 'follow', logo: SITE + 'follow-direction/assets/icon-192.png', name: 'اتبع التعليمات', color: '#16a34a', key: 'follow-direction-children-v1', url: SITE + 'follow-direction/', goals: [SITE + 'follow-direction/assets/bank.js', SITE + 'follow-direction/assets/intervention-goals.js'],
             skills: { one: 'حركة واحدة', objects: 'أشياء مألوفة', attributes: 'لون وحجم', quantity: 'واحد واثنان وثلاثة', function: 'استخدام الأشياء', space: 'المكان', two: 'حركتان بالترتيب', order: 'أشياء بالترتيب', play: 'خطوتان في اللعب', condition: 'إذا…', three: 'ثلاث خطوات' },
             sources: { practice: 'التدريب', screen: 'الفرز' },
@@ -185,7 +188,7 @@
         senb: ['Sentence Builder', { receptive: 'Understanding sentences', expressive: 'Saying sentences' }, { workplace: 'Sentence board', comprehension: 'Understanding test', expressive: 'Expression test', game: 'Missing card', repetition: 'Repetition' }],
         taffaha: ['Sound Train', { units: 'Words and syllables', rhyme: 'Rhyme', edges: 'First and last sound', phonemes: 'Blending, segmenting, changing sounds' }, { road: 'Train', practice: 'Practice', test: 'Test' }],
         arabicsounds: ['My Sounds', { hear: 'Hearing sounds', different: 'Telling different sounds apart', similar: 'Telling similar sounds apart', judge: 'Hearing a mistake in a word', en: 'English sounds' }, { road: 'Road', practice: 'Game', test: 'Test', old: 'Practice' }],
-        'auditory-rehabilitation': ['Sounds Around Me', { detection: 'Detection', discrimination: 'Discrimination', identification: 'Identification', duration: 'Long and short', memory: 'Memory' }],
+        'auditory-rehabilitation': ['Sounds Around Me', { hear: 'Hearing sound and silence', know: 'Knowing sounds', near: 'Telling close sounds apart', noise: 'A sound in the noise', order: 'Remembering the order', act: 'What a sound means', en: 'In English' }, { road: 'Road', practice: 'Game', test: 'Test', old: 'Practice' }],
         follow: ['Follow Directions', { one: 'One action', objects: 'Familiar objects', attributes: 'Colour and size', quantity: 'One, two, three', function: 'Object use', space: 'Place', two: 'Two steps in order', order: 'Objects in order', play: 'Two steps in play', condition: 'If…', three: 'Three steps' }, { practice: 'Practice', screen: 'Screening' }],
         aural: ['My Routine', {}, { station: 'Station' }],
         articulation: ['Arabic Articulation', { syllables: 'Syllables', words: 'Words', phrases: 'Phrases', sentences: 'Sentences', stories: 'Stories', approaches: 'Approaches' }],
