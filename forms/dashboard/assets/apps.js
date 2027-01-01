@@ -135,16 +135,46 @@
                     ...(own.app?.sessions || []).filter(s => s.records?.length || s.count).map(s => make(s, s.mode, (s.records || []).map(r => [s.lang === 'en' ? 'en' : r.s, r.v]), s))];
                 return { level: child.level, plan: plan && { ...plan, goals: [...(own.intervention?.goals || []), ...(own.app?.en?.intervention?.goals || [])] }, sessions };
             } },
-        { id: 'fluency', logo: SITE + 'fluency-flow/assets/icons/icon-192.png', name: 'كلام وطلاقة', color: '#3d7a6a', key: 'fluency-children-v1', url: SITE + 'fluency-flow/kids.html', goals: SITE + 'fluency-flow/assets/kids/intervention-goals.js',
-            // Young children's mode: 16 sessions of smooth-speech games (✓ 2, ◐ 1, ✗ 0) and the parents' daily 0–9 rating.
-            skills: { B: 'التنفس', T: 'كلام السلحفاة', O: 'البداية السهلة', P: 'كلام سلس بالصور' },
-            sources: { session: 'جلسة', assessment: 'تقييم' },
-            read: child => ({ level: null, plan: child.ff?.intervention || null, program: { sessions: child.ff?.sessions || {}, checks: child.ff?.checks || {} },
-                sessions: Object.values(child.ff?.sessions || {}).filter(s => s.date && !s.skipped).map(s => {
-                    const skills = {};
-                    for (const b of s.blocks || []) { const k = skills[b.skill] ||= { correct: 0, total: 0 }; for (const v of b.trials || []) { k.correct += v; k.total += 2; } }
-                    return { date: s.date, kind: s.test ? 'assessment' : 'session', source: s.test ? 'assessment' : 'session', skills, raw: s };
-                }) }) },
+        { id: 'fluency', logo: SITE + 'fluency-flow/assets/icons/icon-192.png', name: 'كلام وطلاقة', color: '#3d7a6a', key: 'fluency-children-v1', url: SITE + 'fluency-flow/', goals: SITE + 'fluency-flow/assets/intervention-goals.js',
+            // Three levels chosen by the therapist, for any age: child.ff.app.{kids, school, adult}. After each turn: easy 2, with help 1,
+            // stuttered 0. "ease" is the daily rating: severity 0 is 100%. One session per day, made from everything practised that day.
+            // child.ff.sessions, ratings and older are from the app before 2027 (the last four skills, severity 0 to 9, own rating 1 to 5).
+            skills: { slow: 'كلام بطيء وناعم', beat: 'كلام بالمقاطع', tools: 'أدوات الكلام', brave: 'الثقة مع الآخرين', studio: 'النمط المختار في القراءة', saying: 'يخبر عن التأتأة', ease: 'سهولة الكلام في التقييم اليومي', T: 'كلام السلحفاة (قبل 2027)', O: 'البداية السهلة (قبل 2027)', B: 'التنفس (قبل 2027)', P: 'كلام سلس بالصور (قبل 2027)' },
+            sources: { day: 'تدريب اليوم', session: 'جلسة', assessment: 'تقييم', practice: 'تدريب', self: 'تقييم الكلام' },
+            read: child => {
+                const ff = child.ff || {}, now = ff.app || {}, K = { words: 'slow', sentences: 'slow', stories: 'slow', asks: 'slow', frogs: 'beat' }, S = { soft: 'tools', flights: 'tools', light: 'tools', bumps: 'tools', asks: 'brave', clouds: 'brave', interview: 'brave' }, A = { studio: 'studio', saying: 'saying' }, days = {}, sessions = [];
+                const on = d => days[d] ||= { skills: {}, games: new Set() }, add = (day, id, right, of) => { const k = day.skills[id] ||= { correct: 0, total: 0 }; k.correct += right; k.total += of; };
+                for (const lv of ['kids', 'school', 'adult']) {
+                    const part = now[lv] || {}; for (const t of part.talks || []) { const id = (lv === 'kids' ? K : S[t.k] ? S : A)[t.k] || K[t.k]; if (t.d && id) add(on(t.d), id, t.v, 2); }
+                    for (const [d, x] of Object.entries(part.days || {})) for (const g of [...(x.all || []), x.game, x.home && 'home']) if (g) on(d).games.add(g);
+                    for (const [list, easy] of [[part.rate, v => 10 - v], [part.sev, v => 10 - v], [part.ease, v => v]]) for (const [d, v] of Object.entries(list || {})) if (Number.isFinite(v)) add(on(d), 'ease', easy(v), 10);
+                    for (const [d, v] of [...(part.tried || []), ...(part.tries || [])].map(t => [t.d, t.p || 'step'])) if (d) on(d).games.add(v);
+                }
+                for (const [d, x] of Object.entries(days)) sessions.push({ date: d, kind: Object.keys(x.skills).length ? 'assessment' : 'practice', source: 'day', skills: x.skills, raw: { id: 'day-' + d, n: x.games.size } });
+                for (const s of Object.values(ff.sessions || {})) if (s?.date && !s.skipped) { const day = { skills: {} }; for (const b of s.blocks || []) for (const v of b.trials || []) add(day, b.skill, v, 2); sessions.push({ date: s.date, kind: s.test || Object.keys(day.skills).length ? 'assessment' : 'session', source: s.test ? 'assessment' : 'session', skills: day.skills, raw: s }); }
+                for (const r of ff.ratings || []) if (r?.date && Number.isFinite(r.value)) sessions.push({ date: r.date, kind: 'assessment', source: 'self', by: r.by, skills: { ease: { correct: 9 - r.value, total: 9 } }, raw: { id: 'rating-' + r.date } });
+                for (const d of ff.older?.days || []) if (d.n) sessions.push({ date: d.at, kind: 'practice', source: 'practice', by: d.by, skills: {}, raw: { id: 'older-' + d.day, ...d } });
+                for (const r of ff.older?.self || []) sessions.push({ date: new Date(r.at).toISOString(), kind: 'assessment', source: 'self', skills: { ease: { correct: 5 - r.value, total: 4 } }, raw: { id: 'self-' + r.at } });
+                const was = Object.keys(ff.older?.goals || {}), plan = ff.intervention || null, have = new Set((plan?.goals || []).map(g => g.id)), goals = [...(plan?.goals || []), ...was.filter(id => !have.has(id)).map(id => ({ id }))];
+                return { level: now.level || null, plan: goals.length ? { ...plan, goals } : null, sessions };
+            },
+            // Several devices keep the same days, so they are put together before they are counted (the app does it the same way: its store.js).
+            join: children => {
+                const out = structuredClone(children[0]), ff = out.ff ||= {}, app = ff.app ||= {}, keyOf = x => x.t ? 't' + x.t : JSON.stringify(x);
+                for (const more of children.slice(1)) {
+                    const from = more.ff || {}; for (const lv of ['kids', 'school', 'adult']) {
+                        const b = from.app?.[lv]; if (!b) continue; const a = app[lv] ||= {};
+                        for (const f of ['talks', 'tried', 'tries', 'judge', 'beliefs']) if (b[f]?.length) { const have = new Set((a[f] ||= []).map(keyOf)); for (const x of b[f]) if (!have.has(keyOf(x))) a[f].push(x); }
+                        for (const f of ['rate', 'sev', 'ease', 'clinic', 'mood']) if (b[f]) a[f] = { ...b[f], ...a[f] };
+                        for (const f of ['brave', 'said', 'left', 'praised']) for (const [d, n] of Object.entries(b[f] || {})) (a[f] ||= {})[d] = Math.max(a[f][d] || 0, n);
+                        for (const [d, x] of Object.entries(b.days || {})) { const y = (a.days ||= {})[d] ||= {}; for (const f of ['film', 'home', 'game']) y[f] ||= x[f]; if (x.all) y.all = [...new Set([...(y.all || []), ...x.all])]; }
+                    }
+                    for (const [n, s] of Object.entries(from.sessions || {})) (ff.sessions ||= {})[ff.sessions[n] && ff.sessions[n].date !== s?.date ? n + '-' + s?.date : n] ||= s;
+                    if (from.ratings?.length) { const have = new Set((ff.ratings ||= []).map(r => r.date)); ff.ratings.push(...from.ratings.filter(r => !have.has(r.date))); }
+                    if (from.older) { const o = ff.older ||= {}; for (const [f, k] of [['days', 'day'], ['self', 'at']]) { const have = new Set((o[f] ||= []).map(x => x[k])); o[f].push(...(from.older[f] || []).filter(x => !have.has(x[k]))); } o.goals = { ...from.older.goals, ...o.goals }; }
+                }
+                return out;
+            } },
         { id: 'songs', logo: SITE + 'songs-builder/assets/icons/icon-192.png', name: 'يلا نغني', color: '#c026d3', key: 'songs-children-v1', url: SITE + 'songs-builder/', goals: SITE + 'songs-builder/assets/intervention-goals.js',
             // Songs with picture cards. Where the song stops for a word, the word counts as right when the child gave it without
             // a hint, with the card or aloud. Listening without stops is a session, not a test.
@@ -171,20 +201,8 @@
             }) }) },
     ];
 
-    // «كلام وطلاقة» has two versions. Teens and adults practise in the second one (fluency-flow/index.html): its own goals,
-    // practice days, and how easy talking felt that day, rated by the person (1 very easy … 5 very hard).
-    const FLUENCY = APPS.find(app => app.id === 'fluency'), OLDER = { ...FLUENCY, goalsId: 'fluency-older', url: SITE + 'fluency-flow/', goals: SITE + 'fluency-flow/assets/older-goals.js',
-        skills: { ...FLUENCY.skills, ease: 'سهولة الكلام في تقييمه لنفسه' }, sources: { ...FLUENCY.sources, practice: 'تدريب', self: 'تقييمه لكلامه' },
-        read: child => {
-            const o = child.ff?.older || {}, before = FLUENCY.read(child), ids = Object.keys(o.goals || {});
-            return { level: null, plan: ids.length ? { goals: ids.map(id => ({ id })) } : null,
-                sessions: [...before.sessions, ...(o.days || []).filter(d => d.n).map(d => ({ date: d.at, kind: 'practice', source: 'practice', by: d.by, skills: {}, raw: { id: 'older-' + d.day, ...d } })),
-                    ...(o.self || []).map(r => ({ date: new Date(r.at).toISOString(), kind: 'assessment', source: 'self', skills: { ease: { correct: 5 - r.value, total: 4 } }, raw: { id: 'self-' + r.at } }))] };
-        } };
-    const older = child => child?.group ? child.group !== 'child' : !!child?.birth && Date.now() - Date.parse(child.birth) >= 13 * 365.25 * 864e5;
-    /** The version of an app for one child of the clinic (its boy/girl and age are on the account card). */
-    const versionFor = (app, child) => app === FLUENCY && older(child) ? OLDER : app;
-    const versionOf = (app, saved) => app === FLUENCY && saved.ff?.older ? OLDER : app;
+    /** The version of an app for one child. Since 2027 every app has one version for all ages; the pages still ask here. */
+    const versionFor = app => app;
 
     // English names (the Arabic ones above are what the apps show).
     const EN = {
@@ -198,12 +216,11 @@
         articulation: ['Arabic Articulation', { syllables: 'Syllables', words: 'Words', phrases: 'Phrases', sentences: 'Sentences', stories: 'Stories', approaches: 'Approaches' }],
         'english-artic': ['My Artic', {}],
         bw: ['Before Words', { look: 'Looking at faces', ask: 'Asking', copy: 'Imitation', turns: 'Turn-taking', point: 'Following a point', sign: 'Gestures', show: 'Sharing', say: 'Sounds', en: 'In English' }, { road: 'Road', practice: 'Game', test: 'Test', count: 'Communication count', old: 'Session' }],
-        fluency: ['Speech and Fluency', { B: 'Breathing', T: 'Turtle talk', O: 'Easy start', P: 'Smooth speech with pictures' }, { session: 'Session', assessment: 'Assessment' }],
+        fluency: ['Fluency Flow', { slow: 'Slow, easy talking', beat: 'Syllable talking', tools: 'Speech tools', brave: 'Confidence with others', studio: 'Chosen technique in reading', saying: 'Telling others about stuttering', ease: 'How easy talking was (daily rating)', T: 'Turtle talk (before 2027)', O: 'Easy start (before 2027)', B: 'Breathing (before 2027)', P: 'Smooth speech with pictures (before 2027)' }, { day: 'Practice of the day', session: 'Session', assessment: 'Assessment', practice: 'Practice', self: 'Rating of talking' }],
         songs: ['Yalla Sing', { tap: 'Word with the card', said: 'Word aloud' }, { words: 'Finishing the word', sing: 'The song' }],
         naming: ["What's My Name?", { alone: 'Names it alone', helped: 'Name with clues', clues: 'Clue answers', known: 'Knows the picture' }, { road: 'Road', practice: 'Practice', test: 'Test' }]
     };
     for (const app of APPS) { const [name, skills = {}, sources = {}] = EN[app.id] || []; app.en = name || app.name; app.skillsEn = skills; app.sourcesEn = sources; }
-    Object.assign(OLDER, { en: FLUENCY.en, skillsEn: { ...FLUENCY.skillsEn, ease: 'How easy talking felt (own rating)' }, sourcesEn: { ...FLUENCY.sourcesEn, practice: 'Practice', self: 'Own rating' } });
 
     const normalizeName = name => String(name || '').normalize('NFKC').replace(/[\u064B-\u0670\u065F\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
     const sessionKey = s => { const r = s.raw; const id = r && typeof r === 'object' ? (r.id ?? r.started ?? r.startedAt ?? r.at ?? '') : ''; return `${id || ''}|${String(s.date || '').slice(0, 16)}|${s.source || ''}`; };
@@ -215,7 +232,7 @@
             let data = null; try { data = JSON.parse(localStorage.getItem(app.key)); } catch { /* none */ }
             for (const child of data?.children || []) {
                 if (!child?.id || child.role === 'admin' || data.deletedChildren?.[child.id] || normalizeName(child.name) !== key) continue;
-                const own = versionOf(app, child), r = readOne(own, child); if (r) out.push({ app: own, child, from: null, updated: '', ...r });
+                const r = readOne(app, child); if (r) out.push({ app, child, from: null, updated: '', ...r });
             }
         }
         return out;
@@ -232,6 +249,7 @@
         return { ...main.child, summary: { ...main.child.summary, goals } };
     }
     function joined(main, accounts) {
+        if (main.app.join) return main.app.join([main.child, ...accounts.filter(a => a !== main).map(a => a.child)]);
         const lists = LISTS[main.app.id]; if (accounts.length < 2 || !lists) return withGoals(main, accounts);
         const child = structuredClone(main.child); let box = child;
         for (const path of Array.isArray(lists[0]) ? lists : [lists]) {
@@ -260,18 +278,22 @@
         const list = options.local === false ? [] : [...local(name)]; // a specialist's child is not this browser's child of the same name
         for (const rec of records) {
             const known = APPS.find(a => a.id === rec.app); if (!known || !rec.child) continue;
-            const app = versionOf(known, rec.child), r = readOne(app, rec.child); if (!r) continue;
+            const app = known, r = readOne(app, rec.child); if (!r) continue;
             const by = rec.child._by || {}; for (const s of r.sessions) s.by = by[sessionKey(s).split('|')[0]] || by[String(s.raw?.id ?? s.raw?.started ?? s.raw?.date ?? '')] || s.by || null;
             list.push({ app, child: rec.child, from: { role: rec.role, name: rec.label }, updated: rec.updated || '', ...r });
         }
         const byApp = new Map();
         for (const acc of list) {
             const g = byApp.get(acc.app.id) || { app: acc.app, accounts: [], sessions: [], seen: new Set() };
-            g.accounts.push(acc); if (acc.app.goalsId) g.app = acc.app;
+            g.accounts.push(acc);
             for (const s of acc.sessions) { const k = sessionKey(s); if (g.seen.has(k)) continue; g.seen.add(k); g.sessions.push({ ...s, by: s.by || acc.from?.role || 'therapist' }); }
             byApp.set(acc.app.id, g);
         }
         return [...byApp.values()].map(g => {
+            if (g.app.join) { // devices of the clinic together, phones at home together
+                const home = a => a.from?.role === 'parents'; g.sessions = [false, true].flatMap(side => { const list = g.accounts.filter(a => home(a) === side), r = list.length && readOne(g.app, g.app.join(list.map(a => a.child))); return r ? r.sessions.map(s => ({ ...s, by: s.by || (side ? 'parents' : list[0].from?.role || 'therapist') })) : []; });
+                if (g.accounts.length > 1) { const seen = new Set(); g.sessions = g.sessions.filter(s => { const k = s.raw?.id?.startsWith?.('day-') ? Symbol() : sessionKey(s); return !seen.has(k) && seen.add(k); }); } // what both sides kept from the app before 2027 counts once
+            }
             g.sessions.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
             // The plan and level: the therapist's own plan first (a phone at home builds its own automatic plan, which must
             // not replace it), else the one updated last (this browser's counts as newest).
@@ -304,7 +326,7 @@
     const banks = new Map();
     function bank(app) {
         if (!app.goals) return Promise.resolve(null);
-        const id = app.goalsId || app.id;
+        const id = app.id;
         if (!banks.has(id)) banks.set(id, Promise.all([].concat(app.goals).map(url => fetch(url).then(r => r.ok ? r.text() : Promise.reject(new Error(url))))).then(parts => parts.join(';\n'))
             .then(code => { const sandbox = {}; new Function('globalThis', 'window', 'self', 'module', code)(sandbox, sandbox, sandbox, undefined); return sandbox.InterventionGoals || null; })
             .catch(() => null));
@@ -316,7 +338,7 @@
         if (!b) return null;
         let temporary = false;
         if (!plan?.goals?.length) {
-            const ready = b.PLANS?.[{ easy: 0, moderate: 1, advanced: 2 }[level] ?? 0];
+            const ready = b.PLANS?.[{ easy: 0, moderate: 1, advanced: 2, kids: 0, school: 1, adult: 2 }[level] ?? 0];
             if (!ready?.goals?.length) return null;
             plan = { goals: ready.goals.map(id => ({ id })) }; temporary = true;
         }

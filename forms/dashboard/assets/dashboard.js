@@ -430,7 +430,7 @@
         const g = appsOf(c).find(x => x.app.id === id); if (!g) return;
         const panel = $('#fd-panel');
         const draw = () => {
-            panel.innerHTML = `<div class="fd-panel-box"><header><img class="fd-panel-logo" src="${g.app.logo}" alt=""><span><b id="fd-panel-title">${W('تقرير', 'Report:')} ${esc(appName(g.app))}</b><small>${esc(c.name)}${g.level ? ` · ${esc({ easy: W('سهل', 'easy'), moderate: W('متوسط', 'moderate'), advanced: W('متقدم', 'advanced') }[g.level] || g.level)}` : ''}</small></span>
+            panel.innerHTML = `<div class="fd-panel-box"><header><img class="fd-panel-logo" src="${g.app.logo}" alt=""><span><b id="fd-panel-title">${W('تقرير', 'Report:')} ${esc(appName(g.app))}</b><small>${esc(c.name)}${g.level ? ` · ${esc({ easy: W('سهل', 'easy'), moderate: W('متوسط', 'moderate'), advanced: W('متقدم', 'advanced'), kids: W('المستوى 1', 'level 1'), school: W('المستوى 2', 'level 2'), adult: W('المستوى 3', 'level 3') }[g.level] || g.level)}` : ''}</small></span>
                 <a class="fd-soft" href="${g.app.url}" target="_blank" rel="noopener">${W('فتح التطبيق', 'Open the app')}</a>
                 <button type="button" class="fd-icon" data-panel-pdf aria-label="PDF" title="PDF">${icon(I.print)}</button><button type="button" class="fd-icon" data-panel-close aria-label="${W('إغلاق', 'Close')}" title="${W('إغلاق', 'Close')}">${icon('<path d="M6 6l12 12M18 6 6 18"/>')}</button></header>
                 <div class="fd-panel-body">${appReportHtml(c, g)}</div></div>`;
@@ -563,7 +563,7 @@
         ['articulation', 'نطقي', 'Arabic Articulation', 'speech-sound-arctic-/', 'icons/icon-192.png', '#e11d48'],
         ['english-artic', 'My Artic', 'My Artic', 'English-speech-artic/', 'icons/icon-192.png', '#0284c7'],
         ['bw', 'قبل الكلمة', 'Before Words', 'before-the-word/', 'icons/icon-192.png', '#2f7d8c'],
-        ['fluency', 'كلام وطلاقة', 'Speech and Fluency', 'fluency-flow/kids.html', 'assets/icons/icon-192.png', '#3d7a6a'],
+        ['fluency', 'كلام وطلاقة', 'Fluency Flow', 'fluency-flow/', 'assets/icons/icon-192.png', '#3d7a6a'],
         ['aural', 'روتيني', 'My Routine', 'aural-rehabilitation-/', 'icons/icon-192.png', '#0369a1'],
         ['songs', 'يلا نغني', 'Yalla Sing', 'songs-builder/', 'assets/icons/icon-192.png', '#c026d3'],
         ['naming', 'ما اسمي؟', "What's My Name?", 'whats-my-name/', 'assets/icons/icon-192.png', '#6745ab'],
