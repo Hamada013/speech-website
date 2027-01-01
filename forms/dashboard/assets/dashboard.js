@@ -103,20 +103,66 @@
     const code = c => c?.code ? (C?.formatCode ? C.formatCode(c.code) : c.code) : '';
     // cases: the owner's own. proKids: the children of the specialists (assets/specialists.js); they never mix.
     let pros = [], proKids = [], cases = [], assess = new Map(), recs = new Map(), user = null, state = 'idle', error = '', filter = 'all';
-    // quiet: «عيادتي» updates by itself in the background; the screen keeps the old data until the new arrives.
+    // Everything is read once when the page opens, then only what changes arrives, by itself (2027-01-02): the board and
+    // «عيادتي» used to read every file of every child again and again. Nothing is kept on the computer: it lives in this
+    // page's memory only. quiet: the screen keeps the old data until the new arrives.
     async function refresh(quiet = false) {
         if (!C) { state = 'none'; return route(); }
+        if (DEMO) return refreshDemo();
+        if (live && state === 'ready') return route(); // the change that asked for this is already here
         if (!quiet || state !== 'ready') { state = 'loading'; route(); }
+        if (live) return;
+        const mine = live = { stops: [], kids: new Map(), waits: new Set(['children', 'devices', 'specialists']), timer: 0, late: 0 };
+        mine.late = setTimeout(() => { if (live === mine && state === 'loading') { state = 'error'; error = C.explain?.({ code: 'unavailable' }) || W('تعذّر التحميل.', 'Could not load.'); route(); } }, 15000);
         try {
-            const list = C.everyChild ? await C.everyChild() : await C.children();
-            const all = await Promise.all(list.map(c => C.assessments(c.id).catch(() => [])));
-            const got = await Promise.all(list.map(c => C.records ? C.records(c.id).catch(() => []) : []));
-            devs = C.devices ? await C.devices().catch(() => []) : [];
-            pros = C.specialists ? await C.specialists().catch(() => []) : [];
-            cases = list.filter(c => !c.specialist); proKids = list.filter(c => c.specialist); assess = new Map(list.map((c, i) => [c.id, all[i]])); recs = new Map(list.map((c, i) => [c.id, got[i]])); appCache.clear(); autoSeen.clear(); state = 'ready';
-            setTimeout(() => fam().publish(), 0); // the parents' boards follow by themselves (assets/family.js)
-        } catch (e) { if (quiet && state === 'ready') return; state = 'error'; error = C.explain?.(e) || W('تعذّر التحميل.', 'Could not load.'); }
-        route();
+            const { store, db } = await C.load(); if (live !== mine) return;
+            const all = (...path) => store.collection(db, ...path), follow = (ref, name, take, optional) => {
+                const first = () => { if (mine.waits.delete(name)) arrived(mine); };
+                return store.onSnapshot(ref, { includeMetadataChanges: true }, snap => { if (live !== mine || snap.metadata?.fromCache) return; if (take(snap.docs)) changed(mine, name); first(); },
+                    e => { if (live !== mine) return; if (optional) return first(); lost(e); });
+            };
+            const sorted = (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v, same = (a, b) => JSON.stringify(a, sorted) === JSON.stringify(b, sorted), list = docs => docs.map(d => ({ id: d.id, ...d.data() }));
+            // The same object stays for the same child or specialist: open windows and buttons hold on to it.
+            const keep = (old, now) => { let news = old.length !== now.length; const out = now.map(x => { const was = old.find(o => o.id === x.id); if (!was) { news = true; return x; } if (same(was, x)) return was; news = true; for (const k of Object.keys(was)) if (!(k in x)) delete was[k]; return Object.assign(was, x); }); return [out, news]; };
+            mine.stops.push(follow(all('devices'), 'devices', docs => { const now = list(docs), news = !same(now, devs); devs = now; return news; }, true));
+            mine.stops.push(follow(all('specialists'), 'specialists', docs => { const [now, news] = keep(pros, list(docs)); pros = now; return news; }, true));
+            mine.stops.push(follow(all('children'), 'children', docs => {
+                const before = [...cases, ...proKids], [now, news] = keep(before, list(docs).filter(c => !c.removed)), ids = new Set(now.map(c => c.id));
+                for (const [id, stop] of mine.kids) if (!ids.has(id)) { stop(); mine.kids.delete(id); assess.delete(id); recs.delete(id); appCache.delete(id); mine.waits.delete('r' + id); mine.waits.delete('a' + id); }
+                for (const { id } of now) {
+                    if (mine.kids.has(id)) continue; mine.waits.add('r' + id).add('a' + id);
+                    const a = follow(all('children', id, 'assessments'), 'a' + id, docs => { const now = list(docs).sort((x, y) => String(x.date || x.created).localeCompare(String(y.date || y.created))), news = !same(now, assess.get(id)); assess.set(id, now); return news; }, true);
+                    const r = follow(all('children', id, 'records'), 'r' + id, docs => { recs.set(id, docs.flatMap(d => { const v = d.data(); try { return [{ id: d.id, ...v, child: JSON.parse(v.data) }]; } catch { return []; } }).filter(x => x.child)); appCache.delete(id); autoSeen.delete(id); return true; }, true);
+                    mine.kids.set(id, () => { a(); r(); });
+                }
+                if (news) now.forEach(c => appCache.delete(c.id));
+                cases = now.filter(c => !c.specialist); proKids = now.filter(c => c.specialist); return news;
+            }));
+        } catch (e) { if (live === mine) lost(e); }
+    }
+    let live = null;
+    function stopLive() { if (!live) return; clearTimeout(live.timer); clearTimeout(live.late); live.stops.forEach(stop => stop()); live.kids.forEach(stop => stop()); live = null; }
+    function lost(e) { stopLive(); if (state === 'ready') { setTimeout(() => { if (!live && user) refresh(true); }, 60000); return; } state = 'error'; error = C.explain?.(e) || W('تعذّر التحميل.', 'Could not load.'); route(); }
+    function arrived(mine) { if (live !== mine || mine.waits.size || state === 'ready') return; clearTimeout(mine.late); appCache.clear(); autoSeen.clear(); state = 'ready'; setTimeout(() => fam().publish(), 0); route(); } // publish: the parents' boards follow by themselves (assets/family.js)
+    // Something new arrived. The screen waits while the therapist is writing, reading a window or pressing a button.
+    const busy = () => !!document.querySelector('dialog[open]') || /^(input|textarea|select)$/i.test(document.activeElement?.tagName || '') && !!document.activeElement.closest('#fd-case,.hub-view') || pressing;
+    let pressing = false; for (const [type, on] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) document.addEventListener(type, () => { pressing = on; }, true);
+    function changed(mine, name) {
+        if (state !== 'ready') return; const at = where(); (mine.names ||= new Set()).add(name);
+        clearTimeout(mine.timer); mine.timer = setTimeout(function draw() {
+            if (live !== mine) return; if (busy()) { mine.timer = setTimeout(draw, 1500); return; }
+            const names = mine.names; mine.names = null; setTimeout(() => fam().publish(), 0);
+            // Another child's practice: the open file stays as it is, only the list beside it is drawn again.
+            if (!HUB && at && [...names].every(n => /^[ra]/.test(n) && n.slice(1) !== at.id)) return renderList(byId(at.id), proAt());
+            const open = [...document.querySelectorAll('#fd-case details')].map(d => d.open), y = scrollY; route();
+            const now = [...document.querySelectorAll('#fd-case details')]; if (now.length === open.length) now.forEach((d, i) => { d.open = open[i]; }); if (!HUB) scrollTo(0, y);
+        }, 500);
+    }
+    async function refreshDemo() {
+        state = 'loading'; route(); const list = C.everyChild ? await C.everyChild() : await C.children(), all = await Promise.all(list.map(c => C.assessments(c.id).catch(() => []))), got = await Promise.all(list.map(c => C.records ? C.records(c.id).catch(() => []) : []));
+        devs = C.devices ? await C.devices().catch(() => []) : []; pros = C.specialists ? await C.specialists().catch(() => []) : [];
+        cases = list.filter(c => !c.specialist); proKids = list.filter(c => c.specialist); assess = new Map(list.map((c, i) => [c.id, all[i]])); recs = new Map(list.map((c, i) => [c.id, got[i]])); appCache.clear(); autoSeen.clear(); state = 'ready';
+        setTimeout(() => fam().publish(), 0); route();
     }
     // The rehab plan is kept with the assessments (id 'rehab-plan') but is not a form: it has its own tab.
     const PLAN_ID = 'rehab-plan';
@@ -911,7 +957,8 @@
             event.preventDefault(); submit.disabled = true; submit.textContent = W('جارٍ الحذف…', 'Deleting…');
             try {
                 await C.removeChild(c.id);
-                try { if (JSON.parse(localStorage.getItem('speech-hub-child-v1'))?.id === c.id) localStorage.removeItem('speech-hub-child-v1'); } catch {}
+                // This computer's own apps forget the child too; the other devices do it by themselves (speech-sync.js in each app).
+                try { if (!DEMO) { await import('/apps/assets/forget.js'); await window.SpeechForget.kids([{ id: c.id }]); } } catch { /* opened from a file */ }
                 dialog.close(); location.hash = c.specialist ? `#pro/${encodeURIComponent(c.specialist)}` : ''; await refresh();
             } catch (e) { submit.disabled = false; submit.textContent = W('حذف نهائي', 'Delete for good'); const err = dialog.querySelector('.fd-error'); err.textContent = C.explain?.(e) || W('تعذّر الحذف.', 'Could not delete.'); err.hidden = false; }
         };
@@ -933,7 +980,7 @@
         const apps = [...new Set([...(keep.apps || []), ...(drop.apps || [])])];
         await C.setApps(keep.id, apps, [...new Set([...(keep.locked || []), ...(drop.locked || [])])].filter(id => !apps.includes(id)));
         await store.setDoc(store.doc(db, 'children', keep.id), { updated: now, ...(!keep.birth && drop.birth ? { birth: drop.birth } : {}), ...(!keep.gender && drop.gender ? { gender: drop.gender } : {}) }, { merge: true });
-        await C.removeChild(drop.id);
+        await C.removeChild(drop.id, { gone: false });
     }
 
     // ---- Taps ----
@@ -994,7 +1041,7 @@
             $('#fd-panel').addEventListener('click', event => { if (event.target === $('#fd-panel')) $('#fd-panel').close(); });
             dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
             if (!C) { state = 'none'; return route(); }
-            C.onUser(u => { user = u; if (u) refresh(); else { cases = []; proKids = []; pros = []; assess = new Map(); state = 'signed-out'; route(); } });
+            C.onUser(u => { user = u; if (u) refresh(true); else { stopLive(); cases = []; proKids = []; pros = []; assess = new Map(); state = 'signed-out'; route(); } });
             return route();
         }
         $('#fd-cloud').onclick = async () => {
@@ -1024,7 +1071,7 @@
         $('#fd-panel').addEventListener('click', event => { if (event.target === $('#fd-panel')) $('#fd-panel').close(); });
         dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
         if (!C) { state = 'none'; route(); return; }
-        C.onUser(u => { user = u; if (u) refresh(); else { cases = []; proKids = []; pros = []; assess = new Map(); state = 'signed-out'; route(); } });
+        C.onUser(u => { user = u; if (u) refresh(true); else { stopLive(); cases = []; proKids = []; pros = []; assess = new Map(); state = 'signed-out'; route(); } });
         route();
     });
 

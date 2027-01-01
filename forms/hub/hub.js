@@ -468,18 +468,7 @@
         catch (e) { c.status = before; render(); alert(b.C.explain?.(e) || b.W('تعذّر الحفظ.', 'Could not save.')); }
     }
 
-    // ---- Updates by itself: the children list live, and everything else quietly every 90 seconds and on return ----
-    let live = null, timer = 0;
-    function startLive() {
-        const b = B(); if (b.demo || !b.C || live) return;
-        live = 'starting';
-        b.C.load().then(({ store, db }) => {
-            let first = true;
-            live = store.onSnapshot(store.collection(db, 'children'), () => { if (first) { first = false; return; } clearTimeout(timer); timer = setTimeout(() => B().refresh(true), 1200); }, () => { live = null; });
-        }).catch(() => { live = null; });
-    }
-    setInterval(() => { if (document.visibilityState === 'visible' && B()?.state === 'ready' && !sheet()?.open && !$('#fd-dialog')?.open) B().refresh(true); }, 90000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && B()?.state === 'ready') B().refresh(true); });
+    // Updates arrive by themselves: dashboard.js follows the database and calls render() when something changed.
 
     // ---- Language ----
     function applyLang() {
@@ -534,6 +523,6 @@
 
     window.FDHub = {
         childId: () => picked?.id || null,
-        render() { if (B()?.state === 'ready') startLive(); render(); }
+        render() { render(); }
     };
 })();

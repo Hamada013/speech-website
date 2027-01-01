@@ -501,4 +501,4 @@ html[dir=ltr] .fd-dr > svg:last-child { transform: scaleX(-1); }
 .pro-kids { display: grid; gap: 6px; } .pro-kids .fd-row { background: var(--wash); } .pro-kids .fd-row:hover { background: #e7f3f0; } .pro-last { font-size: 18px; }
 .pro-mins > div { grid-template-columns: minmax(80px, 140px) 1fr 48px; } .pro-assess { margin-top: 18px; }
 .pro-of { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; color: var(--muted); font-weight: 600; } .pro-of a { text-decoration: none; }
-.pro-seg { flex-wrap: wrap; justify-self: start; } .fd-dialog:has(#pro-name) { width: min(600px, calc(100% - 32px)); } .fd-label small { font-weight: 500; color: var(--muted); }
+.pro-seg { flex-wrap: wrap; justify-self: start; } .pro-seg:has([data-c]) button, .pro-cases button { min-width: 52px; padding: 0 12px; } @media (max-width: 560px) { .fm-access .pro-cases { grid-template-columns: repeat(5, 1fr); } .fm-access .pro-cases button { min-width: 0; } } .fd-dialog:has(#pro-name) { width: min(600px, calc(100% - 32px)); } .fd-label small { font-weight: 500; color: var(--muted); }

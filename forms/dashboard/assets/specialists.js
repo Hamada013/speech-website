@@ -9,6 +9,8 @@
 window.FDPro = api => {
     'use strict';
     const { W, esc, dt, A, C } = api, PORTAL = 'https://hamada013.github.io/apps/pro/', DAYS = 14;
+    // How many children the specialist may add: chosen with the access, changed here at any time. Lowering it deletes nothing.
+    const CASES = [5, 10, 15, 20, 30], casesOf = who => who.cases || 10, caseWord = n => W(n > 10 ? 'حالة' : 'حالات', 'cases');
     const FORMS = Object.entries(api.FORMS).filter(([id]) => id !== 'ssi-4'); // SSI-4 runs on the owner's own computer only
     const linkOf = key => `${PORTAL}?s=${key}`, day = v => v ? String(v).slice(0, 10) : '';
     const kids = who => api.children.filter(c => c.specialist === who.id), find = id => api.list.find(x => x.id === id);
@@ -36,12 +38,13 @@ window.FDPro = api => {
         return `<div class="fd-case-head"><div class="fd-case-title"><h2 id="fd-case-name">${esc(who.name)}</h2><p>${[esc(who.place || ''), `${W('حتى', 'until')} ${dt(day(who.until))}`, who.agreed && who.agreedOn ? `${W('وافق على المتابعة', 'agreed')} ${dt(day(who.agreedOn))}` : ''].filter(Boolean).join(' · ')}</p></div>
                 <span class="fd-case-tags">${tag(who)}</span><button type="button" class="fd-primary" data-pro-share>${W('مشاركة الرابط', 'Share the link')}</button>
                 <button type="button" class="fd-icon fd-soft-icon fd-danger" data-pro-del aria-label="${W('حذف الاختصاصي', 'Delete the specialist')}" title="${W('حذف الاختصاصي', 'Delete the specialist')}">${api.icon(api.I.trash)}</button></div>
-            <section class="fd-card"><header class="fd-card-head"><h3>${W('الأطفال', 'Children')} <small>${list.length || ''}</small></h3></header>
+            <section class="fd-card"><header class="fd-card-head"><h3>${W('الأطفال', 'Children')} <small>${W(`${list.length} من ${casesOf(who)}`, `${list.length} of ${casesOf(who)}`)}</small></h3></header>
                 ${list.length ? `<div class="pro-kids">${list.map(c => { const all = sessions(c), used = [...new Set(all.map(x => api.appName(x.g.app)))], tests = api.formsOf(c.id).length, scored = all.map(x => A.scoreOf(x.s)).find(v => v != null); return `<a class="fd-row" href="#case/${encodeURIComponent(c.id)}"><span class="fd-row-name"><b>${esc(c.name)}</b><small>${[esc(api.age(c.birth)), all[0] ? `${W('آخر جلسة', 'last session')} ${dt(all[0].day)}` : W('لا جلسات بعد', 'no sessions yet'), tests ? `${W('التقييمات', 'assessments')}: ${tests}` : ''].filter(Boolean).join(' · ')}</small>${used.length ? `<small>${esc(used.join(W('، ', ', ')))}</small>` : ''}</span>${scored == null ? '' : `<b class="pro-last"><bdi dir="ltr">${scored}%</bdi></b>`}</a>`; }).join('')}</div>`
                     : `<p class="fd-note">${W('لم يضف أطفالاً بعد.', 'No children added yet.')}</p>`}</section>
             ${mins.some(x => x.n) ? `<section class="fd-card"><header class="fd-card-head"><h3>${W('دقائق العمل في آخر أسبوعين', 'Minutes of work in the last two weeks')}</h3></header><div class="fd-ov-kinds pro-mins">${mins.map(x => `<div style="--cat:#0e7490"><span>${esc(x.c.name)}</span><em><i style="width:${x.n / top * 100}%"></i></em><b>${x.n}</b></div>`).join('')}</div></section>` : ''}
             <section class="fd-card fm-access"><div class="fm-line fm-main"><span><b>${W('البوابة', 'The portal')}</b><small>${say}</small></span>${st === 'ended' ? '' : toggle(!who.paused, 'data-pro-lock', W('البوابة مفتوحة', 'The portal is open'), `pro-${who.id}`)}</div>
                 <div class="fm-line"><span id="pro-months"><b>${W('مدة الحساب', 'Account period')}</b></span><div class="fd-seg2" role="group" aria-labelledby="pro-months">${[3, 6, 9, 12].map(m => `<button type="button" data-pro-months="${m}" aria-pressed="${who.months === m}">${api.monthsLabel(m)}</button>`).join('')}</div></div>
+                <div class="fm-line"><span id="pro-cases"><b>${W('عدد الحالات المسموح', 'Cases allowed')}</b><small>${list.length > casesOf(who) ? W(`عنده ${list.length}: تبقى كلها، ولا يضيف جديداً`, `They have ${list.length}: all stay, no new ones`) : list.length === casesOf(who) ? W('اكتمل العدد: لا يضيف جديداً', 'Full: no new ones') : W(`أضاف ${list.length}`, `${list.length} added`)}</small></span><div class="fd-seg2 pro-cases" role="group" aria-labelledby="pro-cases">${CASES.map(n => `<button type="button" data-pro-cases="${n}" aria-pressed="${casesOf(who) === n}" aria-label="${n} ${caseWord(n)}">${n}</button>`).join('')}</div></div>
                 <h4 class="fd-h4">${W('التطبيقات', 'Apps')} <b>${apps.length}</b></h4><div class="fd-apps">${api.APP_LIST.map(a => chip(`data-pro-app="${a.id}"`, apps.includes(a.id), nameOfApp(a))).join('')}</div>
                 <div class="fm-line pro-assess"><span><b>${W('التقييمات', 'Assessments')}</b><small>${who.assess ? W('يفتح ما اخترته هنا فقط، وتصل نتائجه إليك', 'Only the chosen ones open, and you get their results') : W('مغلقة ما لم تفتحها أنت', 'Closed unless you open them')}</small></span>${toggle(!!who.assess, 'data-pro-assess', W('التقييمات', 'Assessments'), `pro-a-${who.id}`)}</div>
                 ${who.assess ? `<div class="fd-apps">${FORMS.map(([id, f]) => chip(`data-pro-form="${id}"`, forms.includes(id), nameOfForm(f))).join('')}</div>` : ''}</section>`;
@@ -61,6 +64,7 @@ window.FDPro = api => {
         if (t.closest('[data-pro-share]')) share(who); else if (t.closest('[data-pro-del]')) remove(who);
         else if (t.closest('[data-pro-lock]')) change(who, { paused: !who.paused });
         else if (at('data-pro-months')) change(who, { months: Number(at('data-pro-months')) });
+        else if (at('data-pro-cases')) change(who, { cases: Number(at('data-pro-cases')) });
         else if (at('data-pro-app')) change(who, { apps: flip(who.apps, at('data-pro-app')) });
         else if (at('data-pro-form')) change(who, { forms: flip(who.forms, at('data-pro-form')) });
         // Opened for the first time: every assessment, then the owner takes off what is not wanted.
@@ -93,11 +97,12 @@ window.FDPro = api => {
     }
 
     function add() {
-        let months = 6, assess = false; const apps = new Set(api.APP_LIST.map(a => a.id)), forms = new Set(FORMS.map(([id]) => id));
+        let months = 6, cases = 10, assess = false; const apps = new Set(api.APP_LIST.map(a => a.id)), forms = new Set(FORMS.map(([id]) => id));
         api.openDialog(`<h2 id="fd-dialog-title">${W('إضافة اختصاصي', 'Add a specialist')}</h2><form class="fd-form" novalidate>
             <label for="pro-name">${W('الاسم', 'Name')}</label><input id="pro-name" autocomplete="off" dir="auto" maxlength="60">
             <label for="pro-place">${W('مكان العمل', 'Workplace')} <small>${W('(اختياري)', '(optional)')}</small></label><input id="pro-place" autocomplete="off" dir="auto" maxlength="80">
             <span class="fd-label" id="pro-m">${W('مدة الحساب', 'Account period')}</span><div class="fd-seg2 pro-seg" role="group" aria-labelledby="pro-m">${[3, 6, 9, 12].map(m => `<button type="button" data-m="${m}" aria-pressed="${m === months}">${api.monthsLabel(m)}</button>`).join('')}</div>
+            <span class="fd-label" id="pro-c">${W('عدد الحالات المسموح', 'Cases allowed')} <small>${W('تغيّره من بطاقته متى شئت', 'you can change it on their card')}</small></span><div class="fd-seg2 pro-seg" role="group" aria-labelledby="pro-c">${CASES.map(n => `<button type="button" data-c="${n}" aria-pressed="${n === cases}" aria-label="${n} ${caseWord(n)}">${n}</button>`).join('')}</div>
             <span class="fd-label" id="pro-a">${W('التطبيقات', 'Apps')} <small>${W('كلها مفتوحة: اضغط ما تريد إغلاقه', 'All open: tap the ones to close')}</small></span><div class="fd-apps" role="group" aria-labelledby="pro-a">${api.APP_LIST.map(a => chip(`data-a="${a.id}"`, true, nameOfApp(a))).join('')}</div>
             <div class="fm-line"><span><b>${W('التقييمات', 'Assessments')}</b><small>${W('مغلقة ما لم تفتحها أنت', 'Closed unless you open them')}</small></span>${toggle(false, 'data-as', W('التقييمات', 'Assessments'), 'pro-add')}</div>
             <div class="fd-apps" data-forms hidden>${FORMS.map(([id, f]) => chip(`data-f="${id}"`, true, nameOfForm(f))).join('')}</div>
@@ -107,6 +112,7 @@ window.FDPro = api => {
         form.onclick = event => {
             const t = event.target, m = t.closest('[data-m]'), a = t.closest('[data-a]'), f = t.closest('[data-f]'), s = t.closest('[data-as]');
             if (m) { months = Number(m.dataset.m); form.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', String(b === m))); }
+            const n = t.closest('[data-c]'); if (n) { cases = Number(n.dataset.c); form.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', String(b === n))); }
             for (const [b, set, id] of [[a, apps, a?.dataset.a], [f, forms, f?.dataset.f]]) if (b) { set.has(id) ? set.delete(id) : set.add(id); b.setAttribute('aria-pressed', String(set.has(id))); }
             if (s) { assess = !assess; s.setAttribute('aria-checked', String(assess)); form.querySelector('[data-forms]').hidden = !assess; }
         };
@@ -116,7 +122,7 @@ window.FDPro = api => {
             if (!name) return fail(W('اكتب الاسم.', 'Type the name.')); if (!apps.size) return fail(W('اختر تطبيقاً واحداً على الأقل.', 'Choose at least one app.'));
             if (api.list.some(x => api.norm(x.name) === api.norm(name))) return fail(W('يوجد اختصاصي بهذا الاسم.', 'A specialist with this name exists.'));
             submit.disabled = true;
-            try { const who = await C.saveSpecialist(null, { name, place: clean('#pro-place'), months, apps: [...apps], assess, forms: assess ? [...forms] : [] }); api.list.push(who); dialog.close(); location.hash = `#pro/${encodeURIComponent(who.id)}`; api.redraw(); share(who); }
+            try { const who = await C.saveSpecialist(null, { name, place: clean('#pro-place'), months, cases, apps: [...apps], assess, forms: assess ? [...forms] : [] }); if (!find(who.id)) api.list.push(who); dialog.close(); location.hash = `#pro/${encodeURIComponent(who.id)}`; api.redraw(); share(who); }
             catch (e) { submit.disabled = false; fail(explain(e)); }
         };
     }
