@@ -8,6 +8,8 @@
     'use strict';
     const SITE = 'https://hamada013.github.io/';
     const sum = (list, field) => list.reduce((total, item) => total + (Number(item[field]) || 0), 0);
+    /** One point for each day (an app may give the time of every session): the last one of the day. */
+    const daily = list => [...new Map(list.map(h => { const d = new Date(h.date), at = String(h.date).length > 10 && !Number.isNaN(+d) ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : h.date; return [at, { ...h, date: at }]; })).values()];
     const skillsOf = (records, fallbackDomain) => {
         const skills = {};
         for (const record of records || []) {
@@ -83,8 +85,10 @@
                 return { level: child.level, plan: plan && { ...plan, goals: [...(own.intervention?.goals || []), ...(own.en?.intervention?.goals || [])] }, sessions };
             } },
         { id: 'follow', logo: SITE + 'follow-direction/assets/icon-192.png', name: 'اتبع التعليمات', color: '#16a34a', key: 'follow-direction-children-v1', url: SITE + 'follow-direction/', goals: [SITE + 'follow-direction/assets/bank.js', SITE + 'follow-direction/assets/intervention-goals.js'],
-            skills: { one: 'حركة واحدة', objects: 'أشياء مألوفة', attributes: 'لون وحجم', quantity: 'واحد واثنان وثلاثة', function: 'استخدام الأشياء', space: 'المكان', two: 'حركتان بالترتيب', order: 'أشياء بالترتيب', play: 'خطوتان في اللعب', condition: 'إذا…', three: 'ثلاث خطوات' },
-            sources: { practice: 'التدريب', screen: 'الفرز' },
+            // Since 2027: child.follow, sessions with a language and one of 36 stops; in the room and for real are measured every day,
+            // English apart. child.sessions is the app before 2027 and stays readable.
+            skills: { room: 'تعليمات في الغرفة', real: 'بالجسم وبأشياء حقيقية', 'en-room': 'في الغرفة، بالإنكليزية', 'en-real': 'في الحقيقة، بالإنكليزية', one: 'حركة واحدة', objects: 'أشياء مألوفة', attributes: 'لون وحجم', quantity: 'واحد واثنان وثلاثة', function: 'استخدام الأشياء', space: 'المكان', two: 'حركتان بالترتيب', order: 'أشياء بالترتيب', play: 'خطوتان في اللعب', condition: 'إذا…', three: 'ثلاث خطوات' },
+            sources: { road: 'تدريب اليوم', test: 'اختبار قبل وبعد', practice: 'التدريب السابق', screen: 'الفرز السابق' },
             // Answers count when done without help; the plan is the therapist's intervention plan (goal bank in the app).
             read: child => {
                 const skillOf = item => String(item || '').replace(/[-_]?\d+$/, '');
@@ -93,7 +97,8 @@
                     for (const r of s.results || []) { if (r.outcome === 'skip') continue; const k = skills[skillOf(r.item)] ||= { correct: 0, total: 0 }; k.total++; if (r.outcome === 'independent') k.correct++; }
                     return { date: s.finished || s.started, kind: s.mode === 'screen' ? 'assessment' : 'practice', source: s.mode, skills, raw: s };
                 });
-                return { level: null, plan: child.intervention || null, sessions };
+                for (const s of child.follow?.sessions || []) if (s.records?.length) sessions.push({ date: s.date, kind: 'assessment', source: s.mode, by: s.by, skills: skillsOf(s.lang === 'en' ? s.records.map(x => ({ ...x, domain: 'en-' + x.domain })) : s.records), raw: s });
+                return { level: child.follow ? child.level || null : null, plan: child.follow?.intervention || child.intervention || null, sessions };
             } },
         { id: 'aural', logo: SITE + 'aural-rehabilitation-/icons/icon-192.png', name: 'روتيني', color: '#0369a1', key: 'aural-rehabilitation-children-v1', url: SITE + 'aural-rehabilitation-/', goals: [SITE + 'aural-rehabilitation-/assets/lessons.js', SITE + 'aural-rehabilitation-/assets/intervention-goals.js'],
             skills: { 'b-routines': 'روتين اليوم', 'b-mess': 'الفوضى', 'b-move': 'يلّا نتحرّك', 'my-house': 'بيتي', 'my-kitchen': 'مطبخي', transport: 'مواصلات', buses: 'الباصات', animals: 'الحيوانات', pets: 'قطط وكلاب', body: 'جسمي', faces: 'وجوه ومشاعر', food: 'طعامنا', fruits: 'فواكه وخضار', zoo: 'حديقة الحيوان', monkeys: 'القرود', birds: 'الطيور', nature: 'الطبيعة', bugs: 'الحشرات', ocean: 'البحر', sharks: 'القرش والحوت', clothes: 'الملابس', hats: 'القبّعات والأحذية', colours: 'الألوان', shapes: 'الأشكال والأعداد', jobs: 'المهن', fire: 'رجال الإطفاء', family: 'عائلتي', hobbies: 'هواياتنا', tales: 'الحكايات الخيالية', pony: 'سامي يركب المهر', shop: 'سامي يتسوّق', picnic: 'سيران عند النهر', birthday: 'عيد ميلاد سامي' },
@@ -216,7 +221,7 @@
         taffaha: ['Sound Train', { units: 'Words and syllables', rhyme: 'Rhyme', edges: 'First and last sound', phonemes: 'Blending, segmenting, changing sounds' }, { road: 'Train', practice: 'Practice', test: 'Test' }],
         arabicsounds: ['My Sounds', { hear: 'Hearing sounds', different: 'Telling different sounds apart', similar: 'Telling similar sounds apart', judge: 'Hearing a mistake in a word', en: 'English sounds' }, { road: 'Road', practice: 'Game', test: 'Test', old: 'Practice' }],
         'auditory-rehabilitation': ['Sounds Around Me', { hear: 'Hearing sound and silence', know: 'Knowing sounds', near: 'Telling close sounds apart', noise: 'A sound in the noise', order: 'Remembering the order', act: 'What a sound means', en: 'In English' }, { road: 'Road', practice: 'Game', test: 'Test', old: 'Practice' }],
-        follow: ['Follow Directions', { one: 'One action', objects: 'Familiar objects', attributes: 'Colour and size', quantity: 'One, two, three', function: 'Object use', space: 'Place', two: 'Two steps in order', order: 'Objects in order', play: 'Two steps in play', condition: 'If…', three: 'Three steps' }, { practice: 'Practice', screen: 'Screening' }],
+        follow: ['Follow Directions', { room: 'Directions in the room', real: 'With the body and real things', 'en-room': 'In the room, in English', 'en-real': 'For real, in English', one: 'One action', objects: 'Familiar objects', attributes: 'Colour and size', quantity: 'One, two, three', function: 'Object use', space: 'Place', two: 'Two steps in order', order: 'Objects in order', play: 'Two steps in play', condition: 'If…', three: 'Three steps' }, { road: 'Day', test: 'Before and after test', practice: 'Earlier practice', screen: 'Earlier screening' }],
         aural: ['My Routine', {}, { station: 'Station' }],
         articulation: ['Arabic Articulation', { syllables: 'Syllables', words: 'Words', phrases: 'Phrases', sentences: 'Sentences', stories: 'Stories', approaches: 'Approaches' }],
         'english-artic': ['My Artic', {}],
@@ -244,7 +249,7 @@
     }
     // Practice at home and in the clinic count together (2026-12-26): one child made of every device's saved answers, so the
     // app's own rule (three sessions in a row at 80%, every station…) sees all of them. The rest stays as on the main device.
-    const LISTS = { voc: ['sessions'], senb: ['senb', 'sessions'], taffaha: [['taffaha', 'attempts'], ['taffaha', 'sessions']], follow: ['sessions'], songs: ['sessions'], naming: ['sessions'], aural: ['aural', 'log'],
+    const LISTS = { voc: ['sessions'], senb: ['senb', 'sessions'], taffaha: [['taffaha', 'attempts'], ['taffaha', 'sessions']], follow: [['sessions'], ['follow', 'sessions']], songs: ['sessions'], naming: ['sessions'], aural: ['aural', 'log'],
         arabicsounds: ['soundApps', 'arabicsounds', 'sessions'], 'auditory-rehabilitation': ['soundApps', 'auditory-rehabilitation', 'sessions'], bw: ['bw', 'app', 'sessions'] };
     const at = (child, path) => path.reduce((o, k) => o?.[k], child), when = x => x.t || Date.parse(x.finished || x.date || x.started || x.startedAt || 0) || 0;
     // Articulation (Arabic and English) sends each goal's numbers with the child: the newest of every therapist device.
@@ -358,7 +363,7 @@
             const manualFirst = goal.rating != null && (!est?.last || (manualAt && manualAt >= est.last));
             const value = manualFirst ? goal.rating : est?.percent ?? goal.rating ?? null;
             const long = b.short(goal.id).long;
-            return { id: goal.id, text: b.short(goal.id).text, long: long?.title || '', longId: long?.id || '', area: long?.area || '', percent: value, history: est?.history || null, name: [long?.title, b.short(goal.id).where].filter(Boolean).join(' · '), achieved: goal.achieved || est?.achieved || null, by: manualFirst ? 'therapist' : est ? 'app' : null };
+            return { id: goal.id, text: b.short(goal.id).text, long: long?.title || '', longId: long?.id || '', area: long?.area || '', percent: value, history: est?.history ? daily(est.history) : null, name: [long?.title, b.short(goal.id).where].filter(Boolean).join(' · '), achieved: goal.achieved || est?.achieved || null, by: manualFirst ? 'therapist' : est ? 'app' : null };
         });
         const done = rows.filter(r => r.achieved), working = rows.filter(r => !r.achieved);
         let next = []; try { next = (b.suggest?.(plan.goals.map(g => g.id), done.map(r => r.id)) || []).map(id => ({ id, text: b.short(id)?.text || id, long: b.short(id)?.long?.title || '', longId: b.short(id)?.long?.id || '', area: b.short(id)?.long?.area || '' })); } catch { /* none */ }
