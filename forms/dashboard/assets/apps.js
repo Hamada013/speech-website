@@ -23,10 +23,15 @@
             read: child => ({ level: child.level, plan: child.intervention || null, roadmap: child.roadmap || null,
                 sessions: (child.sessions || []).filter(s => !s.partial).map(s => ({ date: s.date || s.started, kind: s.kind, source: s.source, skills: skillsOf(s.records, s.domain), raw: s })) }) },
         { id: 'senb', logo: SITE + 'sentences-builder/assets/icons/icon-192.png', name: 'جملة', color: '#7c3aed', key: 'sentences-builder-v1', url: SITE + 'sentences-builder/', goals: SITE + 'sentences-builder/assets/intervention-goals.js',
-            skills: { receptive: 'فهم الجمل', expressive: 'التعبير بالجمل' },
-            sources: { workplace: 'لوحة الجمل', comprehension: 'اختبار الفهم', expressive: 'اختبار التعبير', game: 'البطاقة الناقصة', repetition: 'التكرار' },
+            // Since 2027 a session has a language, a mode and one of 36 stops; understanding, building and saying are measured in every
+            // day of practice. English is counted apart. Before 2027, and on the sentence board: records without a language.
+            skills: { receptive: 'فهم الجمل', build: 'بناء الجمل', expressive: 'قول الجمل', 'en-receptive': 'الفهم بالإنكليزية', 'en-build': 'البناء بالإنكليزية', 'en-expressive': 'القول بالإنكليزية' },
+            sources: { road: 'تدريب اليوم', practice: 'قول جمل من صور', test: 'اختبار قبل وبعد', workplace: 'لوحة الجمل', comprehension: 'اختبار الفهم', expressive: 'اختبار التعبير', game: 'البطاقة الناقصة', repetition: 'التكرار' },
             read: child => ({ level: child.level || child.senb?.level, plan: child.senb?.intervention || null, roadmap: child.senb?.roadmap || null,
-                sessions: (child.senb?.sessions || []).filter(s => !s.partial).map(s => ({ date: s.date || s.startedAt, kind: s.kind, source: s.source || s.mode || s.activity, skills: skillsOf(s.records), raw: s })) }) },
+                sessions: (child.senb?.sessions || []).filter(s => !s.partial).map(s => {
+                    const fresh = !!s.lang && ['road', 'practice', 'test'].includes(s.mode), skills = skillsOf(fresh && s.lang === 'en' ? s.records.map(r => ({ ...r, domain: 'en-' + r.domain })) : s.records);
+                    return { date: s.date || s.startedAt, kind: fresh ? 'assessment' : s.kind, source: fresh ? s.mode : s.source || s.mode || s.activity, by: s.by, skills, raw: s };
+                }) }) },
         { id: 'taffaha', logo: SITE + 'syllables-builder/assets/icons/icon-192.png', name: 'مقطع', color: '#059669', key: 'syllables-builder-v1', url: SITE + 'syllables-builder/', goals: SITE + 'syllables-builder/assets/intervention-goals.js',
             // The sound train: eight stations, shown here as four skills. Every measured session counts (kind assessment); what the
             // child says at home is not marked (ok: null) and does not count. attempts are the answers from before 2026-12-27.
@@ -207,7 +212,7 @@
     // English names (the Arabic ones above are what the apps show).
     const EN = {
         voc: ['Vocabulary Builder', { receptive: 'Understanding', expressive: 'Naming' }, { workplace: 'Workplace', test: 'Understanding test', rapid: 'Naming test', matching: 'Matching', memory: 'Memory', where: 'Where?' }],
-        senb: ['Sentence Builder', { receptive: 'Understanding sentences', expressive: 'Saying sentences' }, { workplace: 'Sentence board', comprehension: 'Understanding test', expressive: 'Expression test', game: 'Missing card', repetition: 'Repetition' }],
+        senb: ['Sentences', { receptive: 'Understanding sentences', build: 'Building sentences', expressive: 'Saying sentences', 'en-receptive': 'Understanding, in English', 'en-build': 'Building, in English', 'en-expressive': 'Saying, in English' }, { road: 'Day', practice: 'Saying from pictures', test: 'Before and after test', workplace: 'Sentence board', comprehension: 'Understanding test', expressive: 'Expression test', game: 'Missing card', repetition: 'Repetition' }],
         taffaha: ['Sound Train', { units: 'Words and syllables', rhyme: 'Rhyme', edges: 'First and last sound', phonemes: 'Blending, segmenting, changing sounds' }, { road: 'Train', practice: 'Practice', test: 'Test' }],
         arabicsounds: ['My Sounds', { hear: 'Hearing sounds', different: 'Telling different sounds apart', similar: 'Telling similar sounds apart', judge: 'Hearing a mistake in a word', en: 'English sounds' }, { road: 'Road', practice: 'Game', test: 'Test', old: 'Practice' }],
         'auditory-rehabilitation': ['Sounds Around Me', { hear: 'Hearing sound and silence', know: 'Knowing sounds', near: 'Telling close sounds apart', noise: 'A sound in the noise', order: 'Remembering the order', act: 'What a sound means', en: 'In English' }, { road: 'Road', practice: 'Game', test: 'Test', old: 'Practice' }],
